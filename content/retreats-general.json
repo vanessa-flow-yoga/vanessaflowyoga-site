@@ -13,6 +13,6 @@
   "quote": "Vanessa's retreats are very special. She creates such a beautiful environment that gives people flexibility to do whatever they want to do.",
   "interest_heading": "Be first to hear.",
   "interest_description": "Leave your details and we'll share the destination and all the lovely details when they're ready. Plus you'll get the Early bird rate!",
-  "hero_video": "/videos/retreat-coast.mp4",
+  "hero_video": "/videos/retreats/1795976423976-download.mp4",
   "momence_form_code": "<div id=\"momence-plugin-lead-form\"></div>\n<script async type=\"module\" id=\"momence-plugin-lead-form-src\" host_id=\"13063\" fields=\"firstName,lastName,email,phoneNumber\" token=\"3AXePpg8PE\" country_code=\"gb\" source_id=\"274907\" data_collect_consent=\"required\" data-field-def='{\"firstName\":{\"type\":\"text\",\"label\":\"First name\",\"required\":true},\"lastName\":{\"type\":\"text\",\"label\":\"Last name\",\"required\":true},\"email\":{\"type\":\"email\",\"label\":\"Email\",\"required\":true},\"phoneNumber\":{\"type\":\"phone-number\",\"label\":\"Phone number\",\"required\":true}}' data-on-success-msg=\"This is exciting! We’ll be in touch soon with more details &amp; an early bird special just for you!✨☀️\" src=\"https://momence.com/plugin/lead-form/lead-form.js\"></script>\n<style>:root { --momenceColorBackground: #FBFBFB; --momenceColorPrimary: 230,229,193; --momenceColorBlack: 3,1,13; }</style>"
 }
