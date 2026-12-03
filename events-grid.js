@@ -15,8 +15,24 @@
 
   // Upcoming window: from now, generous page size (we filter + sort client-side).
   var from = new Date().toISOString();
+  // Momence requires a page number and caps pageSize at 100, so walk the pages.
   var url = 'https://api.momence.com/host-plugins/host/' + host +
-    '/host-schedule/sessions?startsAfter=' + encodeURIComponent(from) + '&pageSize=200';
+    '/host-schedule/sessions?startsAfter=' + encodeURIComponent(from) + '&pageSize=100&page=';
+  var MAX_PAGES = 5;
+
+  function fetchAll(page, acc) {
+    return fetch(url + page, { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var items = (data && data.payload) || [];
+        acc = acc.concat(items);
+        var total = data && data.pagination && data.pagination.totalCount;
+        if (items.length === 100 && page + 1 < MAX_PAGES && (!total || acc.length < total)) {
+          return fetchAll(page + 1, acc);
+        }
+        return acc.length || page > 0 ? { payload: acc } : data;
+      });
+  }
 
   function safeUrl(u, prefix) {
     return (typeof u === 'string' && u.indexOf(prefix) === 0) ? u : '';
@@ -167,8 +183,7 @@
     return a;
   }
 
-  fetch(url, { credentials: 'omit' })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  fetchAll(0, [])
     .then(function (data) {
       var list = (data && data.payload) || [];
       var events = list

@@ -30,7 +30,7 @@
   var from = new Date(now.getTime() - 31 * 86400000).toISOString();
   var url = 'https://api.momence.com/host-plugins/host/' + host +
     '/host-schedule/sessions?teacherIds[]=' + encodeURIComponent(teacher) +
-    '&startsAfter=' + encodeURIComponent(from) + '&pageSize=100';
+    '&startsAfter=' + encodeURIComponent(from) + '&pageSize=100&page=0';
 
   function safeUrl(u, prefix) {
     return (typeof u === 'string' && u.indexOf(prefix) === 0) ? u : '';

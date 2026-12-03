@@ -233,7 +233,7 @@
       var from = new Date(Date.now() - 62 * 86400000).toISOString();
       var scheduleUrl = 'https://api.momence.com/host-plugins/host/13063/host-schedule/sessions'
         + '?teacherIds%5B%5D=9368&startsAfter=' + encodeURIComponent(from)
-        + '&pageSize=100';
+        + '&pageSize=100&page=0';
       return fetch(scheduleUrl, { credentials: 'omit' })
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (data) {
