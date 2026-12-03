@@ -118,7 +118,42 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
   if(reviewsPage){const host=/id=["']reviewsGrid["'][^>]*data-host=["'](\d+)["']/i.exec(reviewsPage.html)?.[1];const signature=/id=["']reviewsGrid["'][^>]*data-signature=["']([a-f0-9]+)["']/i.exec(reviewsPage.html)?.[1]
     if(host&&signature){const url=`https://api.momence.com/host-plugins/host/${host}/reviews?pageSize=27&page=0&isFullLastNameVisible=false&isTextOnlyEnabled=true&s=${signature}`;const check=await probe(url);add('integrations','Momence reviews feed',check.ok?'pass':check.warning?'warn':'fail',check.detail||`HTTP ${check.status}`,url)}
     else add('integrations','Momence reviews feed','warn','Reviews embed settings not found')}
+  await parallel(scheduleRequests(),2,async request=>{
+    try{const response=await get(request.url);const data=await response.json().catch(()=>null);const verdict=judgeSchedule(response.status,data,{pregnancy:request.pregnancy});add('integrations',request.name,verdict.status,verdict.detail,request.url)}
+    catch(error){add('integrations',request.name,'warn',`Momence did not respond: ${error.message}`,request.url)}
+  })
   return {checkedAt,site,results,summary:{pass:results.filter(r=>r.status==='pass').length,fail:results.filter(r=>r.status==='fail').length,warn:results.filter(r=>r.status==='warn').length},categories:CATEGORIES}
+}
+
+/* Momence schedule feed: the pregnancy blocks, events grid and thank-you purchase
+ * check all read this public endpoint. Momence changed it once without notice
+ * (Dec 2026: page became required, pageSize capped at 100) and the pages went
+ * blank. These requests mirror the site's own, so a red here means visitors are
+ * seeing empty calendars. */
+export const MOMENCE_SCHEDULE='https://api.momence.com/host-plugins/host/13063/host-schedule/sessions'
+export const PREGNANCY_TEACHER=9368
+export function scheduleRequests(now=new Date()){
+  const from=days=>encodeURIComponent(new Date(now.getTime()-days*86400000).toISOString())
+  return [
+    {name:'Momence schedule feed (pregnancy blocks)',url:`${MOMENCE_SCHEDULE}?teacherIds[]=${PREGNANCY_TEACHER}&startsAfter=${from(31)}&pageSize=100&page=0`,pregnancy:true},
+    {name:'Momence schedule feed (events)',url:`${MOMENCE_SCHEDULE}?startsAfter=${from(0)}&pageSize=100&page=0`,pregnancy:false},
+  ]
+}
+export function judgeSchedule(httpStatus,data,{pregnancy=false,now=new Date()}={}){
+  if(httpStatus<200||httpStatus>=300)return {status:httpStatus===429?'warn':'fail',detail:`Momence rejected the request (HTTP ${httpStatus}${data?.message?`: ${data.message}`:''}). The website calendars will be empty until the request is updated.`}
+  const list=data?.payload
+  if(!Array.isArray(list))return {status:'fail',detail:'Momence response format changed: no session list. The website calendars will be empty.'}
+  const broken=list.find(x=>!x||typeof x.type!=='string'||typeof x.startsAt!=='string'||Number.isNaN(Date.parse(x.startsAt)))
+  if(broken)return {status:'fail',detail:'Momence session format changed (type or start time missing). The website calendars may be empty or wrong.'}
+  if(pregnancy){
+    const ours=list.filter(x=>x.teacherId===PREGNANCY_TEACHER&&x.locationId===9097&&!x.isCancelled)
+    const blocks=ours.filter(x=>x.type==='semester'&&Date.parse(x.semester?.lastSessionEndsAt||x.endsAt)>=now.getTime())
+    if(ours.some(x=>x.type==='semester'&&!x.semester?.firstSessionStartsAt))return {status:'fail',detail:'Momence block format changed (course dates missing). Pregnancy block dates may show wrongly.'}
+    if(!blocks.length)return {status:'warn',detail:'Feed works, but no upcoming pregnancy blocks are on the Momence calendar, so the page shows "not on the calendar yet".'}
+    return {status:'pass',detail:`${blocks.length} upcoming pregnancy block${blocks.length===1?'':'s'}`}
+  }
+  const events=list.filter(x=>x.type==='special-event-new'&&!x.isCancelled)
+  return events.length?{status:'pass',detail:`${events.length} upcoming event${events.length===1?'':'s'} in the first 100 sessions`}:{status:'warn',detail:'Feed works, but no upcoming events were found, so the events page shows "No events on the calendar".'}
 }
 
 export {CATEGORIES,FORMS}
