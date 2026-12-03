@@ -22,6 +22,8 @@ test('cookie audit distinguishes a gated iframe from an active third-party ifram
   assert.equal(hasPrematureThirdParty('<iframe data-consent-src="https://maps.google.com/maps"></iframe>'),false)
   assert.equal(hasPrematureThirdParty('<iframe src="https://maps.google.com/maps"></iframe>'),true)
   assert.equal(hasPrematureThirdParty('<script src="https://www.googletagmanager.com/gtag/js"></script>'),true)
+  assert.equal(hasPrematureThirdParty('<script src="https://momence.com/plugin/lead-form/lead-form.js"></script>'),false)
+  assert.equal(hasPrematureThirdParty('<script src="https://momence.com/plugin/webchat/webchat.js"></script>'),true)
 })
 
 test('saved Instagram reports link to the Behold account, not the raw feed',()=>{

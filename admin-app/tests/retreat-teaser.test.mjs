@@ -17,15 +17,18 @@ test('new Momence settings are rendered without executing pasted HTML or handler
  assert.throws(()=>teaser.parseForm(code.replace('data_collect_consent="required"','data_collect_consent="optional"')))
  assert.throws(()=>teaser.parseForm(code.replace('</script>','alert(1)</script>')))
 })
-test('unsaved video, poster and form replacements render together behind consent',()=>{
+test('unsaved video, poster and form replacements render together and the form needs no consent',()=>{
  const draft={...content,hero_video:'/videos/retreats/new.mp4',hero_image:'/images/new-poster.webp',momence_form_code:content.momence_form_code.replace('274907','111111')}
  const output=teaser.renderTeaser(html,draft)
  assert.match(output,/data-src="\/videos\/retreats\/new.mp4"/)
  assert.match(output,/poster="\/images\/new-poster.webp"/)
  assert.match(output,/source_id="111111"/)
- assert.match(output,/vfyConsent.onReady\('functional'/)
+ // The lead form sets no cookies, so it loads for every visitor, with a visible fallback if it fails.
+ assert.doesNotMatch(output,/vfyConsent.onReady\('functional'/)
+ assert.match(output,/id="retreat-form-fallback" hidden/)
  assert.equal(hasPrematureThirdParty(output),false)
- assert.equal(hasPrematureThirdParty(output+'<script src="https://momence.com/plugin/lead-form/lead-form.js"></script>'),true)
+ assert.equal(hasPrematureThirdParty(output+'<script src="https://momence.com/plugin/lead-form/lead-form.js"></script>'),false)
+ assert.equal(hasPrematureThirdParty(output+'<script src="https://momence.com/plugin/webchat/webchat.js"></script>'),true)
  assert.equal(validateContent('content/retreats-general.json',JSON.stringify(draft)),null)
  assert.ok(validateContent('content/retreats-general.json',JSON.stringify({...draft,hero_video:'javascript:alert(1)'})))
  assert.ok(validateContent('content/retreats-general.json',JSON.stringify({...draft,momence_form_code:'<script src="https://evil.example"></script>'})))

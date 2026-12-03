@@ -31,7 +31,7 @@ function urls(html, base, expression) {
 }
 function pagePath(url) {try{return new URL(url).pathname}catch{return ''}}
 function result(category, name, status, detail = '', url = '') {return {category,name,status,detail,url}}
-export function hasPrematureThirdParty(html){return /<(?:script|iframe)\b[^>]*\ssrc=["']https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|connect\.facebook\.net|www\.facebook\.com\/tr|maps\.google\.com|momence\.com\/plugin)/i.test(html.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi,''))}
+export function hasPrematureThirdParty(html){return /<(?:script|iframe)\b[^>]*\ssrc=["']https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|connect\.facebook\.net|www\.facebook\.com\/tr|maps\.google\.com|momence\.com\/plugin\/(?!lead-form\/))/i.test(html.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi,''))}
 
 export async function runAudit({site=SITE,admin=ADMIN}={}) {
   const checkedAt=new Date().toISOString(), results=await credentialChecks()
