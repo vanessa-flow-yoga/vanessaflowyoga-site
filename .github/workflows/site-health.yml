@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 8 * * *'
+  # Also check straight after every site change goes live.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -11,7 +14,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,13 +26,29 @@ jobs:
         env:
           HEALTH_REPORT_PATH: health-report.json
         run: node scripts/health-check.cjs
+      # A visitor's-eye check: runs the pages in a real browser so it sees what
+      # the HTML check cannot (live calendars filled, forms showing without
+      # cookie consent, buttons not covered). Read-only; submits nothing.
+      - name: Install the test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Wait for Netlify to publish the change
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: Check the public site in a browser
+        id: browser
+        continue-on-error: true
+        env:
+          HEALTH_REPORT_PATH: health-report.json
+        run: node scripts/browser-check.mjs
       - name: Email Charlie and Vanessa when anything fails
-        if: steps.check.outcome == 'failure'
+        if: steps.check.outcome == 'failure' || steps.browser.outcome == 'failure'
         env:
           HEALTH_REPORT_PATH: health-report.json
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           HEALTH_ALERT_FROM: ${{ secrets.HEALTH_ALERT_FROM }}
         run: node scripts/send-health-alert.cjs
       - name: Keep the failing check visible in GitHub
-        if: steps.check.outcome == 'failure'
+        if: steps.check.outcome == 'failure' || steps.browser.outcome == 'failure'
         run: exit 1
