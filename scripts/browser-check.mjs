@@ -203,6 +203,8 @@ function finish() {
     report.results.push(...results)
     fs.writeFileSync(file, JSON.stringify(report, null, 2))
   }
+  // Browser results on their own, for the admin's Site health page.
+  if (process.env.BROWSER_REPORT_PATH) fs.writeFileSync(path.resolve(process.env.BROWSER_REPORT_PATH), JSON.stringify({ checked_at: new Date().toISOString(), site: SITE, results }, null, 2))
   const failed = results.filter(r => !r.ok)
   process.stdout.write(`\nBrowser check: ${results.length - failed.length} passed, ${failed.length} failed.\n`)
   if (failed.length) process.exitCode = 1

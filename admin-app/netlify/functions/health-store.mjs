@@ -39,3 +39,5 @@ export async function readNotificationState(){return await store().get('notifica
 export async function writeNotificationState(value){await store().setJSON('notification-state',value)}
 export async function readEssentialReport(){return await store().get('essential-report',{type:'json'})}
 export async function writeEssentialReport(value){await store().setJSON('essential-report',value)}
+export async function readBrowserReport(){return await store().get('browser-report',{type:'json'})}
+export async function writeBrowserReport(value){await store().setJSON('browser-report',value)}

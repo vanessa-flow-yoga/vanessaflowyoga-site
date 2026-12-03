@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: read
+  # Lets the run prove to the admin that it is this workflow (no stored secret).
+  id-token: write
 
 jobs:
   audit:
@@ -41,7 +43,11 @@ jobs:
         continue-on-error: true
         env:
           HEALTH_REPORT_PATH: health-report.json
+          BROWSER_REPORT_PATH: browser-report.json
         run: node scripts/browser-check.mjs
+      - name: Show the browser results in the admin's Site health page
+        if: always() && hashFiles('browser-report.json') != ''
+        run: node scripts/send-browser-report.mjs browser-report.json
       - name: Email Charlie and Vanessa when anything fails
         if: steps.check.outcome == 'failure' || steps.browser.outcome == 'failure'
         env:
