@@ -80,7 +80,7 @@ async function loadMode(){if(demo)return;const result=await resolveEditorMode(()
 async function openSection(id){const section=sections.find(s=>s.id===id);state.view=id;activeNav(section.title);const content=document.getElementById('content');content.replaceChildren(heading(section.title,section.intro),el('div','loading','Loading…'));try{await loadMode();if(id==='media'){await openMedia(section);return}if(id==='health'){await openHealth(section);return}if(section.collection){await listEntries(section);return}const entry=await api({path:section.path});state.path=section.path;state.sha=entry.sha;state.data=JSON.parse(entry.content);renderEditor(section)}catch(error){content.appendChild(message(error.message,true))}}
 
 function formatBytes(bytes){return bytes<1024?`${bytes} B`:bytes<1048576?`${Math.round(bytes/1024)} KB`:`${(bytes/1048576).toFixed(1)} MB`}
-function mediaCard(asset){
+function mediaCard(asset,onRemove){
   const card=el('details','media-card');const summary=el('summary','media-card__summary');const thumb=el('span','media-card__thumb');let dimensions=null
   if(asset.type==='image'){const image=el('img');image.src=asset.thumb||asset.path;image.alt='';image.loading='lazy';image.onload=()=>{if(dimensions)dimensions.textContent=`${image.naturalWidth} × ${image.naturalHeight} px`};thumb.appendChild(image)}
   else thumb.appendChild(el('span','media-card__video','▶ Video'))
@@ -96,7 +96,8 @@ function mediaCard(asset){
   body.appendChild(el('h3','','Image title'))
   body.appendChild(el('p','muted',titles.length?titles.join(' · '):'No separate image title is set. Page and article titles are listed below.'))
   body.appendChild(el('h3','','Used on'))
-  if(!asset.uses.length)body.appendChild(el('p','muted',asset.library?'Saved in the photo library and not used on a page yet. Choose it from any photo field.':'No reference found in the current site build. It may be unused or loaded dynamically.'))
+  if(!asset.uses.length)body.appendChild(el('p','muted',asset.library?'Saved in the photo library and not used on a page yet. Choose it from any photo field.':asset.pending?'Uploaded recently. Its page references show here after the website next updates.':'No reference found in the current site build. It may be unused or loaded dynamically.'))
+  if(asset.library&&!asset.uses.length&&!demo&&onRemove){const status=el('p','muted');const remove=button('Remove from the photo library','subpanel__remove',async()=>{if(!confirm(`Remove ${asset.filename} from the photo library? This cannot be undone here.`))return;remove.disabled=true;status.textContent='Checking it is not used anywhere…';try{await api({'media-file':asset.path.slice(1)},{method:'DELETE'});libraryUploads.splice(0,libraryUploads.length,...libraryUploads.filter(item=>item.path!==asset.path));onRemove(asset)}catch(error){status.textContent=error.message;remove.disabled=false}});body.append(remove,status)}
   else {
     const list=el('ul','media-uses');for(const use of asset.uses){const item=el('li');const label=use.pageTitle||use.page;const link=el('a','',label);link.href=use.page;link.target='_blank';link.rel='noopener';item.appendChild(link);item.appendChild(el('small','',`${use.kind}${use.alt===null?'':use.alt===''?' · decorative':` · alt: ${use.alt}`}`));list.appendChild(item)}body.appendChild(list)
   }
@@ -114,11 +115,11 @@ function libraryUploadPanel(onAdded){
   return panel
 }
 async function openMedia(section){
-  const content=document.getElementById('content');const loaded=await libraryPhotos();const data={...loaded.data,assets:[...loaded.assets.filter(asset=>asset.library&&!loaded.data.assets.some(item=>item.path===asset.path)),...loaded.data.assets]};
+  const content=document.getElementById('content');const loaded=await libraryPhotos();const data={...loaded.data,assets:[...loaded.assets.filter(asset=>!loaded.data.assets.some(item=>item.path===asset.path)),...loaded.data.assets]};
   content.replaceChildren(heading(section.title,section.intro));content.appendChild(libraryUploadPanel(asset=>{data.assets.unshift(asset);render()}));const note=el('div','note','Alt text belongs to each page placement, so one photo may have several descriptions. Add the description where you use the photo.');content.appendChild(note)
   const controls=el('div','media-controls');const search=el('input');search.type='search';search.placeholder='Search filename, page or alt text';search.setAttribute('aria-label','Search media');const filter=el('select');filter.setAttribute('aria-label','Filter media');for(const [value,label] of [['all','All media'],['images','Images'],['videos','Videos'],['unreferenced','No references found'],['missing-alt','Missing alt text']]){const option=el('option','',label);option.value=value;filter.appendChild(option)}controls.append(search,filter);content.appendChild(controls)
   const count=el('p','media-count');const grid=el('div','media-grid');content.append(count,grid)
-  function render(){const term=search.value.trim().toLowerCase();const matches=data.assets.filter(asset=>{if(filter.value==='images'&&asset.type!=='image')return false;if(filter.value==='videos'&&asset.type!=='video')return false;if(filter.value==='unreferenced'&&asset.uses.length)return false;if(filter.value==='missing-alt'&&!asset.uses.some(use=>use.kind==='Image'&&use.alt===null))return false;return !term||[asset.path,...asset.uses.flatMap(use=>[use.pageTitle,use.page,use.alt,use.title])].some(value=>String(value||'').toLowerCase().includes(term))});count.textContent=`${matches.length} of ${data.assets.length} files`;grid.replaceChildren(...matches.map(mediaCard));if(!matches.length)grid.appendChild(el('p','muted','No media matches this search.'))}
+  function render(){const term=search.value.trim().toLowerCase();const matches=data.assets.filter(asset=>{if(filter.value==='images'&&asset.type!=='image')return false;if(filter.value==='videos'&&asset.type!=='video')return false;if(filter.value==='unreferenced'&&asset.uses.length)return false;if(filter.value==='missing-alt'&&!asset.uses.some(use=>use.kind==='Image'&&use.alt===null))return false;return !term||[asset.path,...asset.uses.flatMap(use=>[use.pageTitle,use.page,use.alt,use.title])].some(value=>String(value||'').toLowerCase().includes(term))});count.textContent=`${matches.length} of ${data.assets.length} files`;grid.replaceChildren(...matches.map(asset=>mediaCard(asset,removed=>{data.assets=data.assets.filter(item=>item.path!==removed.path);render()})));if(!matches.length)grid.appendChild(el('p','muted','No media matches this search.'))}
   search.addEventListener('input',render);filter.addEventListener('change',render);render()
 }
 
@@ -197,7 +198,7 @@ async function libraryPhotos(){
   const data=await response.json();const assets=data.assets.filter(asset=>asset.type==='image'&&WEB_IMAGE.test(asset.path))
   const known=new Set(assets.map(asset=>asset.path));const extra=[]
   for(const asset of libraryUploads)if(!known.has(asset.path)){extra.push(asset);known.add(asset.path)}
-  if(!demo){try{const live=await api({media:'library'});for(const entry of live.entries)if(!known.has(entry.path)){extra.push({path:entry.path,filename:entry.name,type:'image',format:entry.name.split('.').pop().toUpperCase(),bytes:entry.size,uses:[],thumb:'/.netlify/functions/admin-content?'+new URLSearchParams({'media-file':entry.path.slice(1)}),library:true});known.add(entry.path)}}catch{}}
+  if(!demo){try{const live=await api({media:'uploads'});for(const entry of live.entries)if(!known.has(entry.path)){extra.push({path:entry.path,filename:entry.name,type:'image',format:entry.name.split('.').pop().toUpperCase(),bytes:entry.size,uses:[],thumb:'/.netlify/functions/admin-content?'+new URLSearchParams({'media-file':entry.path.slice(1)}),library:entry.library,pending:!entry.library});known.add(entry.path)}}catch{}}
   return {data,assets:[...extra,...assets]}
 }
 function photoPicker(onPick){

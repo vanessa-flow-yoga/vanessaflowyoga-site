@@ -12,6 +12,17 @@ const BRANCH = process.env.VFY_ADMIN_WRITE_BRANCH || 'codex/vanessa-content-edit
 // the photo yet; it ships with the next publish that does.
 export const LIBRARY_FOLDER = 'images/library'
 export const libraryFile = (value) => /^images\/library\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|jpeg|png|webp)$/.test(value || '')
+// Photos the admin can upload: the library and each photo field's folder.
+// Listed live so the picker shows photos added since the admin was last built.
+export const UPLOAD_FOLDERS = ['images', 'images/blog', 'images/retreats', LIBRARY_FOLDER]
+export const uploadedFile = (value) => /^images\/(?:(?:blog|retreats|library)\/)?[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|jpeg|png|webp)$/.test(value || '')
+// Content that can point at a photo. A library photo used in any of these is
+// never deleted.
+const PHOTO_CONTENT_FOLDERS = ['content', 'content/retreats', 'post']
+export const photoUsedIn = (text, path) => text.includes(`/${path}`)
+export function deleteMessage(filename) {
+  return `Remove ${filename} from the photo library from website admin [skip netlify]`
+}
 export function uploadMessage(folder, filename) {
   const kind = folder === 'videos/retreats' ? 'video' : 'photo'
   return folder === LIBRARY_FOLDER
@@ -104,17 +115,48 @@ export default async function handler(req) {
       if (!saved.ok) return respond({error: 'Could not upload this photo.'}, 502)
       return respond({path: `/${imagePath}`})
     }
-    if (req.method === 'GET' && url.searchParams.get('media') === 'library') {
-      const result = await github(LIBRARY_FOLDER)
-      if (result.status === 404) return respond({entries: []})
-      if (!result.ok) return respond({error: 'Could not load the photo library.'}, 502)
-      const entries = await result.json()
-      return respond({entries: entries.filter((entry) => entry.type === 'file' && libraryFile(entry.path))
-        .map(({name, path, size}) => ({name, path: `/${path}`, size}))})
+    if (req.method === 'GET' && url.searchParams.get('media') === 'uploads') {
+      const listings = await Promise.all(UPLOAD_FOLDERS.map(async (folder) => {
+        const result = await github(folder)
+        if (result.status === 404) return []
+        if (!result.ok) throw new Error('listing failed')
+        return (await result.json()).filter((entry) => entry.type === 'file' && uploadedFile(entry.path))
+          .map(({name, path, size}) => ({name, path: `/${path}`, size, library: path.startsWith(`${LIBRARY_FOLDER}/`)}))
+      }))
+      return respond({entries: listings.flat()})
     }
     const mediaFile = url.searchParams.get('media-file')
+    if (req.method === 'DELETE' && mediaFile !== null) {
+      verifyRequestOrigin(req)
+      if (!process.env.VFY_ADMIN_WRITE_BRANCH) return respond({error: 'Saving is not enabled on this preview.'}, 503)
+      if (!libraryFile(mediaFile)) return respond({error: 'Only photo library photos can be removed here.'}, 400)
+      const existing = await github(mediaFile)
+      if (existing.status === 404) return respond({error: 'That photo has already been removed.'}, 404)
+      if (!existing.ok) return respond({error: 'Could not check the photo.'}, 502)
+      const {sha} = await existing.json()
+      // Refuse if any editable content uses it, or the last website build did.
+      const folders = await Promise.all(PHOTO_CONTENT_FOLDERS.map(async (folder) => {
+        const result = await github(folder)
+        if (!result.ok) throw new Error('content listing failed')
+        return (await result.json()).filter((entry) => entry.type === 'file' && /\.(?:json|md)$/.test(entry.name)).map((entry) => entry.path)
+      }))
+      const texts = await Promise.all(folders.flat().map(async (path) => {
+        const result = await github(path, {headers: {Accept: 'application/vnd.github.raw+json'}})
+        if (!result.ok) throw new Error('content read failed')
+        return {path, text: await result.text()}
+      }))
+      const usedBy = texts.filter(({text}) => photoUsedIn(text, mediaFile)).map(({path}) => path)
+      const built = await fetch(new URL('/admin/media-library.json', req.url), {signal: AbortSignal.timeout(10000)}).then((r) => r.ok ? r.json() : null).catch(() => null)
+      if (!built) return respond({error: 'Could not check where the photo is used. Try again.'}, 502)
+      const builtUses = built.assets.find((asset) => asset.path === `/${mediaFile}`)?.uses?.length || 0
+      if (usedBy.length || builtUses) return respond({error: 'This photo is used on the website. Replace it on that page before removing it.', usedBy}, 409)
+      const removed = await github(mediaFile, {method: 'DELETE', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: deleteMessage(mediaFile.split('/').pop()), sha, branch: BRANCH})})
+      if (!removed.ok) return respond({error: 'Could not remove this photo.'}, 502)
+      return respond({removed: `/${mediaFile}`})
+    }
     if (req.method === 'GET' && mediaFile !== null) {
-      if (!libraryFile(mediaFile)) return respond({error: 'That photo is not in the library.'}, 400)
+      if (!uploadedFile(mediaFile)) return respond({error: 'That photo cannot be shown here.'}, 400)
       const result = await github(mediaFile, {headers: {Accept: 'application/vnd.github.raw+json'}})
       if (!result.ok) return respond({error: 'Could not load the photo.'}, result.status === 404 ? 404 : 502)
       const bytes = await result.arrayBuffer()
