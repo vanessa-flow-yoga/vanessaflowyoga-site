@@ -80,21 +80,21 @@
     {
       "label": "Were you stay",
       "heading": "A villa that's *ours for the week*",
-      "text": "Cuatre Finques is a small, family-run villa in the Xaló valley, with nine en-suite rooms, a pool and gardens full of olive and almond trees. We have the whole place to ourselves. Each room has a sun hat, beach bag and pool towels waiting for you to use during your stay, and there's a little honesty bar for when the sun goes down.\n",
+      "text": "Cuatre Finques is a small, family-run villa in the Xaló valley, with nine en-suite rooms, a pool and gardens full of olive and almond trees. We have the whole place to ourselves. Each room has a sun hat, beach bag and pool towels waiting for you to use during your stay, and there's a little honesty bar for when the sun goes down.",
       "image": "/images/retreats/a-bright-en-suite-bedroom-at-cuatre-finques-6ftgb.webp",
       "image_alt": "A bright en-suite bedroom at Cuatre Finques with a view of the garden"
     },
     {
       "label": "The yoga",
       "heading": "Slow and spicy, *sun and shade*",
-      "text": "Vanessa's yoga and Cara's Pilates are made to work as a pair. Expect a gentle Land and Arrive practice, Happy Hour Yin, a sleepy Yoga Nidra after the beach and a two-hour Cayenne Mandala. Cara brings Sunrise Core, Spicy HIIT Pilates, Flamenco Barre and Fiesta Full Body. Every class is optional and all levels are welcome.\n",
+      "text": "Vanessa's yoga and Cara's Pilates are made to work as a pair. Expect a gentle Land and Arrive practice, Happy Hour Yin, a sleepy Yoga Nidra after the beach and a two-hour Cayenne Mandala. Cara brings Sunrise Core, Spicy HIIT Pilates, Flamenco Barre and Fiesta Full Body. Every class is optional and all levels are welcome.",
       "image": "/images/retreats/674ccb74-29d0-4d10-b9ed-1ed7d4aeaef2-6rzsx.webp",
       "image_alt": "yoga shala"
     },
     {
       "label": "The food",
       "heading": "Long lunches and *slow suppers*",
-      "text": "Breakfast every morning, plus three lunches and four dinners at the villa, all made fresh in the villa kitchen. There's a tapas night, a light salad lunch by the pool and paella night with live music. Tea, coffee and water are there all day. Lunch on the beach day and dinner in Altea are out and about, so you can choose what you fancy.\n",
+      "text": "Breakfast every morning, plus three lunches and four dinners at the villa, all made fresh in the villa kitchen. There's a tapas night, a light salad lunch by the pool and paella night with live music. Tea, coffee and water are there all day. Lunch on the beach day and dinner in Altea are out and about, so you can choose what you fancy.",
       "image": "/images/retreats/vanessa-flow-yoga-photo-6syef.webp",
       "image_alt": "paella "
     }
@@ -168,8 +168,8 @@
     "items": [
       {
         "name": "Olivera, Our four-poster room",
-        "price": 2250,
-        "description": "A four-poster bed and its own dressing room. Our most special room, just for you.\nEarly bird £2,250 · Standard £2,500",
+        "price": 2450,
+        "description": "A four-poster bed and its own dressing room. Our most special room, just for you.\nEarly bird £2,450 · Standard £2,700",
         "image": "/images/retreats/vanessa-flow-yoga-photo-6gxna.webp",
         "image_alt": "four poster bed ",
         "full": false,
@@ -177,8 +177,8 @@
       },
       {
         "name": "Single en-suite room",
-        "price": 1950,
-        "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.\nEarly bird £1,950 · Standard £2,150\n",
+        "price": 2100,
+        "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.\nEarly bird £2,100 · Standard £2,300\n",
         "image": "/images/retreats/vanessa-flow-yoga-photo-6hdxp.webp",
         "image_alt": "double bed",
         "full": false,
