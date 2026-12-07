@@ -44,7 +44,11 @@ const CORE = ['intro', 'limited', 'unlimited', 'annual', 'ten-pack'];
 // shown: options besides the intro pass that can be on the website at once.
 // Both pages lay cards four to a row, so 7 keeps the homepage (intro pass
 // plus 7) and the pricing page (intro banner plus 7) to two rows at most.
-const LIMITS = {name: 40, kicker: 40, period: 20, point: 60, points: 5, button: 30, plans: 12, shown: 7};
+// Text limits are what a desktop card (281px wide) holds: names and labels
+// in two lines, the period on the price line (a four-figure price pushes it
+// whole onto the next line on narrow desktops), bullets in two lines, and the
+// upper-case button on one line. Tested with maximum-length content.
+const LIMITS = {name: 28, kicker: 28, period: 10, point: 45, points: 5, button: 20, plans: 12, shown: 7};
 const CUSTOM_ID = /^custom-[a-z0-9]{3,16}$/;
 
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')

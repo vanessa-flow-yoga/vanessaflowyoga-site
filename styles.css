@@ -5776,3 +5776,9 @@ main#main > section:first-child { padding-top: 116px; }
   .ways-grid > .way-card.intro-top { flex-basis: 100%; }
   @media (max-width: 1040px) { .ways-grid > .way-card { flex-basis: calc((100% - 20px) / 2); } }
   @media (max-width: 560px) { .ways-grid > .way-card { flex-basis: 100%; } }
+  /* Safety net: very long button wording wraps inside the pill instead of
+     being cut off. The admin's 20-character limit keeps it to one line. */
+  .ways-grid > .way-card:not(.intro-top) .way-cta { white-space: normal; text-align: center; }
+  /* Keep "/ 4 weeks" together: if a long price leaves no room, the whole
+     period moves to the next line instead of splitting mid-phrase. */
+  .ways-grid .way-card .price .per { display: inline-block; white-space: nowrap; }
