@@ -28,10 +28,29 @@
       "button": "Choose Limited",
       "featured": false,
       "amount": 52,
-      "hidden": false,
+      "hidden": true,
       "booking_url": "https://momence.com/m/973535",
       "product_id": "973535",
       "momence_confirmed_amount": 52
+    },
+    {
+      "id": "custom-mxdnp03e",
+      "name": "5 Class Pass",
+      "kicker": "The habit builder",
+      "amount": 80,
+      "period": "13 weeks",
+      "points": [
+        "Five classes, 13 weeks to use",
+        "Start within 6 weeks of buying",
+        "Any class, any style",
+        "Room to build a weekly habit"
+      ],
+      "button": "Choose this option",
+      "featured": false,
+      "hidden": false,
+      "booking_url": "https://momence.com/m/881146",
+      "product_id": "881146",
+      "momence_confirmed_amount": 80
     },
     {
       "id": "unlimited",
@@ -89,6 +108,25 @@
       "booking_url": "https://momence.com/m/973025",
       "product_id": "973025",
       "momence_confirmed_amount": 150
+    },
+    {
+      "id": "custom-mxdnsypj",
+      "name": "3 Class Pass",
+      "kicker": "The next step",
+      "amount": 50,
+      "period": "6 weeks",
+      "points": [
+        "Three classes, six weeks to use",
+        "Start within 6 weeks of buying",
+        "Any class, any style",
+        "Flexible and easy to fit in"
+      ],
+      "button": "Choose this option",
+      "featured": false,
+      "hidden": false,
+      "booking_url": "https://momence.com/m/972993",
+      "product_id": "972993",
+      "momence_confirmed_amount": 50
     }
   ]
 }
