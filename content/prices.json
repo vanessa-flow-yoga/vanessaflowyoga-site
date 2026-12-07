@@ -89,20 +89,6 @@
       "booking_url": "https://momence.com/m/973025",
       "product_id": "973025",
       "momence_confirmed_amount": 150
-    },
-    {
-      "id": "custom-mxdluyh4",
-      "name": "Admin test option",
-      "kicker": "",
-      "amount": 55,
-      "period": "4 weeks",
-      "points": [],
-      "button": "Choose this option",
-      "featured": false,
-      "hidden": true,
-      "booking_url": "https://momence.com/m/485711",
-      "product_id": "485711",
-      "momence_confirmed_amount": 55
     }
   ]
 }
