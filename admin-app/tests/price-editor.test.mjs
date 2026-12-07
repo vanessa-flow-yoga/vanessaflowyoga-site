@@ -92,3 +92,23 @@ test('purchase value map covers every plan, hidden ones included',()=>{
  const map=new Function(`return {\n${prices.renderValueMap(data.plans)}\n}`)()
  for(const plan of data.plans)assert.equal(map[plan.product_id],plan.amount)
 })
+test('no more than the cap can be shown at once',()=>{
+ const data=load(),extra=n=>({...structuredClone(find(data,'limited')),id:`custom-test${n}`,name:`Option ${n}`,booking_url:`https://momence.com/m/99000${n}`,product_id:`99000${n}`,featured:false})
+ const shown=()=>data.plans.filter(p=>p.id!=='intro'&&!p.hidden).length
+ let n=0
+ while(shown()<prices.LIMITS.shown)data.plans.push(extra(++n))
+ assert.equal(prices.validate(data),null)
+ data.plans.push(extra(++n))
+ assert.match(prices.validate(data),/Show up to 7 options/)
+ data.plans.at(-1).hidden=true
+ assert.equal(prices.validate(data),null,'hidden extras are allowed')
+})
+test('homepage cards match the pricing page options and order',()=>{
+ const data=load();find(data,'annual').hidden=true
+ const home=prices.renderHomeCards(data.plans),page=prices.renderCards(data.plans)
+ const ids=html=>[...html.matchAll(/data-plan="([a-z0-9-]+)"/g)].map(m=>m[1])
+ assert.deepEqual(ids(home),ids(page))
+ assert.deepEqual(ids(home),['limited','unlimited','ten-pack'])
+ assert.equal(home.includes('ribbon'),false)
+ assert.match(home,/href="membership.html"/)
+})

@@ -32,15 +32,19 @@
 //
 // The intro pass ("intro") is always first and always shown. Its card wording
 // lives in the pricing page wording and on the intro pass landing page, so
-// only its price and link are used from here. The other core plans are also
-// quoted on the homepage and intro pass page; they can be hidden but not
-// removed. Custom plans appear only on the pricing page.
+// only its price and link are used from here. Every other shown plan appears
+// on both the pricing page and the homepage, up to LIMITS.shown. The core
+// plans are also quoted on the intro pass page, so they can be hidden but
+// not removed.
 
 const checkout = require('./checkout.cjs');
 
 const SCHEMA_VERSION = '2.0';
 const CORE = ['intro', 'limited', 'unlimited', 'annual', 'ten-pack'];
-const LIMITS = {name: 40, kicker: 40, period: 20, point: 60, points: 5, button: 30, plans: 12};
+// shown: options besides the intro pass that can be on the website at once.
+// Both pages lay cards four to a row, so 7 keeps the homepage (intro pass
+// plus 7) and the pricing page (intro banner plus 7) to two rows at most.
+const LIMITS = {name: 40, kicker: 40, period: 20, point: 60, points: 5, button: 30, plans: 12, shown: 7};
 const CUSTOM_ID = /^custom-[a-z0-9]{3,16}$/;
 
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -90,6 +94,8 @@ function validate(data) {
   const products = data.plans.map((plan) => plan.product_id);
   const repeated = products.find((id, index) => products.indexOf(id) !== index);
   if (repeated) return `Two options use the same Momence product (${repeated}). Each option needs its own link.`;
+  const shown = data.plans.filter((plan) => plan.id !== 'intro' && !plan.hidden);
+  if (shown.length > LIMITS.shown) return `Show up to ${LIMITS.shown} options besides the intro pass. Hide one before showing another.`;
   if (data.plans.filter((plan) => plan.featured && !plan.hidden && plan.id !== 'intro').length > 1) {
     return 'Only one shown option can have the "Most popular" ribbon.';
   }
@@ -116,10 +122,29 @@ function renderCards(plans) {
   }).join('\n');
 }
 
+// Homepage "Ways to practise" cards after the intro pass card: the same
+// options, wording and order as the pricing page, linking to the pricing page.
+// The homepage's intro pass card is the highlighted one, so no ribbon here.
+function renderHomeCards(plans) {
+  return plans.filter((plan) => plan.id !== 'intro' && !plan.hidden).map((plan) => {
+    const lines = [`      <div class="way-card" data-plan="${escape(plan.id)}">`, `        <h3>${escape(plan.name.trim())}</h3>`];
+    if (plan.kicker.trim()) lines.push(`        <div class="kicker">${escape(plan.kicker.trim())}</div>`);
+    const period = plan.period.trim() ? `<span class="per"> /${escape(plan.period.trim())}</span>` : '';
+    lines.push(`        <div class="price">£${plan.amount}${period}</div>`);
+    if (plan.points.length) {
+      lines.push('        <ul>');
+      for (const point of plan.points) lines.push(`          <li>${escape(point.trim())}</li>`);
+      lines.push('        </ul>');
+    }
+    lines.push('        <a class="way-cta" href="membership.html">See membership →</a>', '      </div>');
+    return lines.join('\n');
+  }).join('\n\n');
+}
+
 // Purchase values for the thank-you page, keyed by Momence product number.
 // Hidden plans stay in the map so a checkout already in progress still counts.
 function renderValueMap(plans) {
   return plans.map((plan) => `      '${plan.product_id}': ${plan.amount}, // ${plan.name.replace(/[^\w £&().,-]/g, '')}`).join('\n');
 }
 
-module.exports = {SCHEMA_VERSION, CORE, LIMITS, CUSTOM_ID, validate, planError, renderCards, renderValueMap};
+module.exports = {SCHEMA_VERSION, CORE, LIMITS, CUSTOM_ID, validate, planError, renderCards, renderHomeCards, renderValueMap};

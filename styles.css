@@ -5767,3 +5767,12 @@ main#main > section:first-child { padding-top: 116px; }
     body.page-pregnancy .id-hero .hero-foot { margin-top: 22px; }
   }
   /* The drop-in CTA stays brand coral to distinguish the secondary offer. */
+
+  /* Membership cards: four to a row (two on tablets, one on phones) with a
+     part-filled last row centred, so any number of options up to the admin's
+     cap still looks deliberate. The intro pass banner keeps the full width. */
+  .ways-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+  .ways-grid > .way-card { flex: 0 0 calc((100% - 60px) / 4); min-width: 0; }
+  .ways-grid > .way-card.intro-top { flex-basis: 100%; }
+  @media (max-width: 1040px) { .ways-grid > .way-card { flex-basis: calc((100% - 20px) / 2); } }
+  @media (max-width: 560px) { .ways-grid > .way-card { flex-basis: 100%; } }

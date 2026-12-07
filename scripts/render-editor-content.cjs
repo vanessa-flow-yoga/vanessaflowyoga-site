@@ -128,8 +128,9 @@ for (const file of ['index.html', 'classes.html', 'intro-pass.html']) {
 // rendering live in shared/prices.cjs (content/prices.json, schema 2.0).
 // The core plans' figures are still quoted in hand-written pages, so those
 // are swapped from the amounts the pages were written with. Pricing page cards
-// after the intro pass are rebuilt from the file, after that swap, so a new
-// option priced the same as an old figure is never rewritten.
+// and homepage cards after the intro pass are rebuilt from the file, after
+// that swap, so a new option priced the same as an old figure is never
+// rewritten.
 const prices = require('../shared/prices.cjs');
 const priceContent = read('content/prices.json');
 const priceError = prices.validate(priceContent);
@@ -146,7 +147,6 @@ const corePlans = originalPlans.map((original) => {
   return { ...plan, baseAmount: original.amount, baseProduct: original.product, baseUrl: original.url };
 });
 const introPlan = corePlans[0];
-const limitedPlan = corePlans[1];
 function replaceVisiblePrices(value) {
   const amounts = new Map(corePlans.map((plan) => [String(plan.baseAmount), plan.amount]));
   return value.replace(/(£|&pound;)(35|52|72|780|150)(?!\d)/g,
@@ -162,12 +162,8 @@ for (const file of fs.readdirSync(out).filter((name) => name.endsWith('.html')))
   html = replaceVisiblePrices(html);
   html = replaceBookingLinks(html);
   if (file === 'index.html') {
-    const perClass = (limitedPlan.amount / 4).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
-    html = html.replace('Just £13 per class', `Just £${perClass} per class`);
-    for (const plan of corePlans.filter((item) => item.hidden)) {
-      const block = new RegExp(`\\n\\s*<!-- PLAN ${plan.id} -->[\\s\\S]*?<!-- /PLAN ${plan.id} -->`);
-      html = html.replace(block, '');
-    }
+    html = replaceRegion(html, '<!-- HOME_PLANS_START: cards after the intro pass are rebuilt from content/prices.json -->',
+      '<!-- HOME_PLANS_END -->', prices.renderHomeCards(priceContent.plans), file);
   }
   if (file === 'membership.html') {
     html = replaceRegion(html, '<!-- PLANS_START: cards after the intro pass are rebuilt from content/prices.json -->',
