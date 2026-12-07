@@ -89,6 +89,24 @@
       "booking_url": "https://momence.com/m/973025",
       "product_id": "973025",
       "momence_confirmed_amount": 150
+    },
+    {
+      "id": "custom-mxdm8beu",
+      "name": "Pregnancy yoga five-pack",
+      "kicker": "Sundays with Katie",
+      "amount": 55,
+      "period": "5 classes",
+      "points": [
+        "Five pregnancy yoga classes",
+        "£11 a class, save over 25%",
+        "From 14 weeks to full term"
+      ],
+      "button": "Buy the pack",
+      "featured": false,
+      "hidden": false,
+      "booking_url": "https://momence.com/m/485711",
+      "product_id": "485711",
+      "momence_confirmed_amount": 55
     }
   ]
 }
