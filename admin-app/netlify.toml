@@ -4,6 +4,11 @@
   command = "npm run build"
   publish = "dist"
   functions = "netlify/functions"
+  # Netlify skips this project when nothing under the base directory changed.
+  # The editor, save checks and Functions also bundle ../shared (price, retreat,
+  # legal and popup rules), so rebuild when either changes. Content-only saves
+  # still skip: the admin reads content live from GitHub. Exit 0 = skip.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../shared"
 
 [build.environment]
   NODE_VERSION = "22"
