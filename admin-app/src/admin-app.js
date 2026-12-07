@@ -195,7 +195,7 @@ async function uploadLibraryPhoto(file,description){
 }
 async function libraryPhotos(){
   const response=await fetch('/admin/media-library.json',{cache:'no-store'});if(!response.ok)throw Error('Could not load the media library.')
-  const data=await response.json();const assets=data.assets.filter(asset=>asset.type==='image'&&WEB_IMAGE.test(asset.path))
+  const data=await response.json();for(const asset of data.assets)if(asset.path.startsWith('/images/library/'))asset.library=true;const assets=data.assets.filter(asset=>asset.type==='image'&&WEB_IMAGE.test(asset.path))
   const known=new Set(assets.map(asset=>asset.path));const extra=[]
   for(const asset of libraryUploads)if(!known.has(asset.path)){extra.push(asset);known.add(asset.path)}
   if(!demo){try{const live=await api({media:'uploads'});for(const entry of live.entries)if(!known.has(entry.path)){extra.push({path:entry.path,filename:entry.name,type:'image',format:entry.name.split('.').pop().toUpperCase(),bytes:entry.size,uses:[],thumb:'/.netlify/functions/admin-content?'+new URLSearchParams({'media-file':entry.path.slice(1)}),library:entry.library,pending:!entry.library});known.add(entry.path)}}catch{}}
