@@ -216,13 +216,15 @@
     // bookings use that same type, so session redirects must be checked against
     // Momence's public schedule before they can safely count as purchases.
     var VALUE_BY_ID = {
-      '907474': 35,    // 21-day intro pass (current product, from 31 Aug 2026)
       '23857': 35,     // 21-day intro pass (retired product; kept so any
                        // in-flight checkout on the old link still reports a value)
+      // PLAN_VALUES_START: rebuilt from content/prices.json at build time
+      '907474': 35,    // 21-day intro pass (current product, from 31 Aug 2026)
       '443979': 52,    // Limited membership (first payment; £52/mo)
       '27005': 72,     // Unlimited membership (first payment; £72 every 4 weeks)
       '36635': 780,    // Annual membership (£780)
       '24050': 150     // 10-class pass (£150)
+      // PLAN_VALUES_END
     };
     function resolvePurchase() {
       if (type === 'membership' && productId && VALUE_BY_ID[productId] != null) {

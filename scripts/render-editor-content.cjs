@@ -124,9 +124,16 @@ for (const file of ['index.html', 'classes.html', 'intro-pass.html']) {
 }
 
 // Membership prices are referenced across navigation, landing pages, SEO copy,
-// checkout links and the thank-you conversion map. Update the built pages from
-// one editor record, after requiring an explicit matching Momence confirmation.
+// checkout links and the thank-you conversion map. Schema, validation and card
+// rendering live in shared/prices.cjs (content/prices.json, schema 2.0).
+// The core plans' figures are still quoted in hand-written pages, so those
+// are swapped from the amounts the pages were written with. Pricing page cards
+// after the intro pass are rebuilt from the file, after that swap, so a new
+// option priced the same as an old figure is never rewritten.
+const prices = require('../shared/prices.cjs');
 const priceContent = read('content/prices.json');
+const priceError = prices.validate(priceContent);
+if (priceError) throw new Error(`Invalid content/prices.json: ${priceError}`);
 const originalPlans = [
   { id: 'intro', product: '907474', amount: 35, url: 'https://momence.com/Vanessa-Flow-Yoga/membership/3-Week-Intro-Pass%3A-21-Days-for-%C2%A335!/907474' },
   { id: 'limited', product: '443979', amount: 52, url: 'https://momence.com/Vanessa-Flow-Yoga/membership/LIMITED-V-Flow-Membership%3A-%C2%A352pm/443979' },
@@ -134,23 +141,19 @@ const originalPlans = [
   { id: 'annual', product: '36635', amount: 780, url: 'https://momence.com/Vanessa-Flow-Yoga/membership/Annual-V-Flow-Membership%3A-%C2%A3780/36635' },
   { id: 'ten-pack', product: '24050', amount: 150, url: 'https://momence.com/Vanessa-Flow-Yoga/membership/10-Class-Pass%3A-%C2%A3150/24050' },
 ];
-if (priceContent.schema_version !== '1.0' || !Array.isArray(priceContent.plans) ||
-  priceContent.plans.length !== originalPlans.length) throw new Error('Invalid membership plan list');
-const plans = originalPlans.map((original, index) => {
-  const plan = priceContent.plans[index];
-  if (plan.id !== original.id || !Number.isInteger(plan.amount) || plan.amount < 1 || plan.amount > 5000 ||
-    plan.momence_confirmed_amount !== plan.amount || !checkout.matches(plan.booking_url,plan.product_id)) {
-    throw new Error(`Check the ${original.id} site price, Momence price confirmation and booking link`);
-  }
+const corePlans = originalPlans.map((original) => {
+  const plan = priceContent.plans.find((item) => item.id === original.id);
   return { ...plan, baseAmount: original.amount, baseProduct: original.product, baseUrl: original.url };
 });
+const introPlan = corePlans[0];
+const limitedPlan = corePlans[1];
 function replaceVisiblePrices(value) {
-  const amounts = new Map(plans.map((plan) => [String(plan.baseAmount), plan.amount]));
+  const amounts = new Map(corePlans.map((plan) => [String(plan.baseAmount), plan.amount]));
   return value.replace(/(£|&pound;)(35|52|72|780|150)(?!\d)/g,
     (_match, pound, amount) => pound + amounts.get(amount));
 }
 function replaceBookingLinks(value) {
-  for (const plan of plans) value = value.replaceAll(plan.baseUrl, escape(plan.booking_url.trim()));
+  for (const plan of corePlans) value = value.replaceAll(plan.baseUrl, escape(plan.booking_url.trim()));
   return value;
 }
 for (const file of fs.readdirSync(out).filter((name) => name.endsWith('.html'))) {
@@ -158,27 +161,32 @@ for (const file of fs.readdirSync(out).filter((name) => name.endsWith('.html')))
   let html = fs.readFileSync(target, 'utf8');
   html = replaceVisiblePrices(html);
   html = replaceBookingLinks(html);
-  if (file === 'index.html' || file === 'membership.html') {
-    const perClass = (plans[1].amount / 4).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+  if (file === 'index.html') {
+    const perClass = (limitedPlan.amount / 4).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
     html = html.replace('Just £13 per class', `Just £${perClass} per class`);
+    for (const plan of corePlans.filter((item) => item.hidden)) {
+      const block = new RegExp(`\\n\\s*<!-- PLAN ${plan.id} -->[\\s\\S]*?<!-- /PLAN ${plan.id} -->`);
+      html = html.replace(block, '');
+    }
+  }
+  if (file === 'membership.html') {
+    html = replaceRegion(html, '<!-- PLANS_START: cards after the intro pass are rebuilt from content/prices.json -->',
+      '<!-- PLANS_END -->', prices.renderCards(priceContent.plans), file);
   }
   if (file === 'intro-pass.html') {
-    html = html.replace(/("price"\s*:\s*")35\.00("\s*,?)/, `$1${plans[0].amount.toFixed(2)}$2`);
+    html = html.replace(/("price"\s*:\s*")35\.00("\s*,?)/, `$1${introPlan.amount.toFixed(2)}$2`);
   }
   if (file === 'thankyou.html') {
-    for (const plan of plans) {
-      const expression = new RegExp(`'${plan.baseProduct}'\\s*:\\s*${plan.baseAmount}(?!\\d)`);
-      if (!expression.test(html)) throw new Error(`Missing conversion mapping for ${plan.id}`);
-      html = html.replace(expression, `'${plan.product_id}': ${plan.amount}`);
-    }
+    html = replaceRegion(html, '// PLAN_VALUES_START: rebuilt from content/prices.json at build time',
+      '// PLAN_VALUES_END', prices.renderValueMap(priceContent.plans), file);
   }
   fs.writeFileSync(target, html);
 }
 for (const file of fs.readdirSync(path.join(out, 'post')).filter((name) => name.endsWith('.html'))) {
   const target = path.join(out, 'post', file);
   let html = fs.readFileSync(target, 'utf8');
-  html = html.replace(/(<a class="nav-cta"[^>]*>Intro Pass · )£35/, `$1£${plans[0].amount}`)
-    .replace(/(<span class="cta-stamp"[^>]*>)&pound;35/, `$1&pound;${plans[0].amount}`);
+  html = html.replace(/(<a class="nav-cta"[^>]*>Intro Pass · )£35/, `$1£${introPlan.amount}`)
+    .replace(/(<span class="cta-stamp"[^>]*>)&pound;35/, `$1&pound;${introPlan.amount}`);
   fs.writeFileSync(target, html);
 }
 const latestTarget = path.join(out, 'content', 'latest.json');

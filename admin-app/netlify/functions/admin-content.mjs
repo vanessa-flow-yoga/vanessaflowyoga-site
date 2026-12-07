@@ -7,6 +7,18 @@ const REPO = 'vanessa-flow-yoga/vanessaflowyoga-site'
 // Read the review content until it is deliberately released to main.
 // A review deploy must never silently write to main.
 const BRANCH = process.env.VFY_ADMIN_WRITE_BRANCH || 'codex/vanessa-content-editor'
+// Photo library: saved for later use. Its uploads skip the Netlify build
+// (Netlify reads [skip netlify] in the commit message) because nothing uses
+// the photo yet; it ships with the next publish that does.
+export const LIBRARY_FOLDER = 'images/library'
+export const libraryFile = (value) => /^images\/library\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|jpeg|png|webp)$/.test(value || '')
+export function uploadMessage(folder, filename) {
+  const kind = folder === 'videos/retreats' ? 'video' : 'photo'
+  return folder === LIBRARY_FOLDER
+    ? `Add ${filename} to the photo library from website admin [skip netlify]`
+    : `Upload ${kind} ${filename} from website admin`
+}
+const imageTypes = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp'}
 const singletons = new Set([
   'content/legal/cancellation.json', 'content/legal/terms.json', 'content/popup.json', 'content/timetable.json', 'content/latest.json', 'content/prices.json',
   'content/retreats-general.json', 'content/page-copy/home.json',
@@ -70,7 +82,7 @@ export default async function handler(req) {
       const filename = body.filename
       const video = folder === 'videos/retreats'
       const limit = video ? 4000000 : 2000000
-      if (!['images', 'images/blog', 'images/retreats', 'videos/retreats'].includes(folder) ||
+      if (!['images', 'images/blog', 'images/retreats', LIBRARY_FOLDER, 'videos/retreats'].includes(folder) ||
           !(video ? /^[a-z0-9]+(?:-[a-z0-9]+)*\.mp4$/ : /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|jpeg|png|webp)$/).test(filename || '') ||
           typeof body.base64 !== 'string' || body.base64.length > Math.ceil(limit / 3) * 4 ||
           !/^[A-Za-z0-9+/]+={0,2}$/.test(body.base64)) {
@@ -88,9 +100,27 @@ export default async function handler(req) {
       if (existing.ok) return respond({error: 'A photo with that name already exists. Try again.'}, 409)
       if (existing.status !== 404) return respond({error: 'Could not check the photo name.'}, 502)
       const saved = await github(imagePath, {method: 'PUT', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({message: `Upload ${video ? 'video' : 'photo'} ${filename} from website admin`, content: body.base64, branch: BRANCH})})
+        body: JSON.stringify({message: uploadMessage(folder, filename), content: body.base64, branch: BRANCH})})
       if (!saved.ok) return respond({error: 'Could not upload this photo.'}, 502)
       return respond({path: `/${imagePath}`})
+    }
+    if (req.method === 'GET' && url.searchParams.get('media') === 'library') {
+      const result = await github(LIBRARY_FOLDER)
+      if (result.status === 404) return respond({entries: []})
+      if (!result.ok) return respond({error: 'Could not load the photo library.'}, 502)
+      const entries = await result.json()
+      return respond({entries: entries.filter((entry) => entry.type === 'file' && libraryFile(entry.path))
+        .map(({name, path, size}) => ({name, path: `/${path}`, size}))})
+    }
+    const mediaFile = url.searchParams.get('media-file')
+    if (req.method === 'GET' && mediaFile !== null) {
+      if (!libraryFile(mediaFile)) return respond({error: 'That photo is not in the library.'}, 400)
+      const result = await github(mediaFile, {headers: {Accept: 'application/vnd.github.raw+json'}})
+      if (!result.ok) return respond({error: 'Could not load the photo.'}, result.status === 404 ? 404 : 502)
+      const bytes = await result.arrayBuffer()
+      if (bytes.byteLength > 2000000) return respond({error: 'Photo too large.'}, 400)
+      return new Response(bytes, {headers: {'Content-Type': imageTypes[mediaFile.split('.').pop()], 'Cache-Control': 'private, max-age=3600',
+        'X-Content-Type-Options': 'nosniff'}})
     }
     if (req.method === 'GET' && collection) {
       const folder = collection === 'posts' ? 'post' : collection === 'retreats' ? 'content/retreats' : null

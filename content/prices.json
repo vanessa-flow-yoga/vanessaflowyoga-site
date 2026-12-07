@@ -1,45 +1,94 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "plans": [
     {
       "id": "intro",
-      "label": "21-day intro pass",
-      "product_id": "907474",
+      "name": "21-day intro pass",
+      "kicker": "Best place to start",
+      "period": "21 days",
+      "points": [],
+      "button": "Get the intro pass",
+      "featured": false,
       "amount": 35,
-      "momence_confirmed_amount": 35,
-      "booking_url": "https://momence.com/Vanessa-Flow-Yoga/membership/3-Week-Intro-Pass%3A-21-Days-for-%C2%A335!/907474"
+      "hidden": false,
+      "booking_url": "https://momence.com/Vanessa-Flow-Yoga/membership/3-Week-Intro-Pass%3A-21-Days-for-%C2%A335!/907474",
+      "product_id": "907474",
+      "momence_confirmed_amount": 35
     },
     {
       "id": "limited",
-      "label": "Limited four-week membership",
-      "product_id": "973535",
+      "name": "Limited V Flow",
+      "kicker": "The balanced yogi",
+      "period": "4 weeks",
+      "points": [
+        "4 classes every 4 weeks",
+        "Just £13 per class",
+        "Any yoga, Pilates or hot session"
+      ],
+      "button": "Choose Limited",
+      "featured": false,
       "amount": 52,
-      "momence_confirmed_amount": 52,
-      "booking_url": "https://momence.com/m/973535"
+      "hidden": false,
+      "booking_url": "https://momence.com/m/973535",
+      "product_id": "973535",
+      "momence_confirmed_amount": 52
     },
     {
       "id": "unlimited",
-      "label": "Unlimited four-week membership",
-      "product_id": "973006",
+      "name": "Unlimited V Flow",
+      "kicker": "The committed yogi",
+      "period": "4 weeks",
+      "points": [
+        "Unlimited classes, every style",
+        "Includes Hot Yoga, Hot Pilates & Sculpt",
+        "On-demand class library",
+        "Member benefits"
+      ],
+      "button": "Choose Unlimited",
+      "featured": true,
       "amount": 72,
-      "momence_confirmed_amount": 72,
-      "booking_url": "https://momence.com/m/973006"
+      "hidden": false,
+      "booking_url": "https://momence.com/m/973006",
+      "product_id": "973006",
+      "momence_confirmed_amount": 72
     },
     {
       "id": "annual",
-      "label": "Annual membership",
-      "product_id": "973536",
+      "name": "Annual V Flow",
+      "kicker": "The lifestyle yogi",
+      "period": "year",
+      "points": [
+        "Unlimited classes all year",
+        "Best value over twelve months",
+        "All specialist classes included",
+        "Member benefits"
+      ],
+      "button": "Commit to my flow",
+      "featured": false,
       "amount": 840,
-      "momence_confirmed_amount": 840,
-      "booking_url": "https://momence.com/m/973536"
+      "hidden": false,
+      "booking_url": "https://momence.com/m/973536",
+      "product_id": "973536",
+      "momence_confirmed_amount": 840
     },
     {
       "id": "ten-pack",
-      "label": "10-class pack",
-      "product_id": "973025",
+      "name": "10 Class Pass",
+      "kicker": "The flexible flow",
+      "period": "10 classes",
+      "points": [
+        "Ten classes, six months to use",
+        "No monthly commitment",
+        "Any class, any style",
+        "Great for a busy diary"
+      ],
+      "button": "Buy a pass",
+      "featured": false,
       "amount": 150,
-      "momence_confirmed_amount": 150,
-      "booking_url": "https://momence.com/m/973025"
+      "hidden": false,
+      "booking_url": "https://momence.com/m/973025",
+      "product_id": "973025",
+      "momence_confirmed_amount": 150
     }
   ]
 }

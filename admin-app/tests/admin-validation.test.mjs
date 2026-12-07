@@ -23,5 +23,5 @@ test('all current editor content passes server-side validation', () => {
 test('price mismatch is blocked before writing to GitHub', () => {
   const prices=JSON.parse(readSite('content/prices.json'))
   prices.plans[0].amount+=1
-  assert.match(validateContent('content/prices.json',JSON.stringify(prices)),/Confirm every price/)
+  assert.match(validateContent('content/prices.json',JSON.stringify(prices)),/tick the confirmation/)
 })

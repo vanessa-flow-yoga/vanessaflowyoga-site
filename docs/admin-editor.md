@@ -121,3 +121,15 @@ The owner's current 10-class pack expiry is six months from purchase. Updated ho
 ## Publishing feedback (4 November 2026)
 
 The Prices section has one amount per plan and an explicit Momence confirmation checkbox. Changing the amount clears that plan's confirmation; link-only changes preserve it. Existing `momence_confirmed_amount` storage and server validation remain compatible. Errors name the affected plan and appear inside the sticky Publish bar. Publishing disables the button while the request runs, preventing duplicate submissions. Production save logs record status/outcome and GitHub rejection status only, never content, credentials or user details.
+
+## Membership options and photo library (7 December 2026)
+
+**Prices schema 2.0 (major bump).** `content/prices.json` moves from 1.0 (exactly five fixed plans, price and link only) to **2.0**, defined in `shared/prices.cjs` (source of truth for shape, limits, validation, card rendering and the thank-you purchase map; shared by the build, admin editor and server save validation). Why: the owner needs to add membership options herself. What changed: each plan now carries its card wording (`name` replaces `label`, plus `kicker`, `period`, `points[]`, `button`) and `featured` / `hidden` flags; custom plans (`custom-<id>`) can be added, removed and reordered. Old data: the single 1.0 file was migrated in the same commit with the live card wording; the build and admin refuse 1.0, so there is no fallback period.
+
+- The intro pass is always first and always shown; only its price and link are used (its wording stays in Pricing page wording and the intro pass page).
+- Core plans (`limited`, `unlimited`, `annual`, `ten-pack`) can be hidden but not removed, because the homepage, intro pass page and nav still quote them. Their figures are still swapped in those hand-written pages; hiding one also removes its homepage card (`<!-- PLAN id -->` markers).
+- `membership.html` cards after the intro pass are rebuilt between `PLANS_START` / `PLANS_END` after the figure swap, so a new option priced like an old figure is not rewritten.
+- `thankyou.html` purchase values between `PLAN_VALUES_START` / `PLAN_VALUES_END` are generated for every plan, hidden ones included; the retired intro product `23857` stays outside the markers.
+- Rules: up to 12 options, one shown "Most popular", unique Momence products, whole pounds £1 to £5,000, Momence price confirmation per plan.
+
+**Photo library.** Media library has an "Add photos to the library" upload (several at once). Photos are resized in the browser like other uploads and saved to `images/library/`. These commits carry `[skip netlify]`, so they trigger no Netlify build on either project; a photo ships with the next publish. The admin lists not-yet-built library photos live from GitHub (`admin-content?media=library`) and shows them through `admin-content?media-file=` (signed-in admins only). Every photo field has "Choose from the photo library", which lists built site photos plus library photos and fills in the path.

@@ -3,6 +3,7 @@ import legal from '../../../shared/legal.cjs'
 import popup from '../../../shared/popup.cjs'
 import teaser from '../../../shared/retreat-teaser.cjs'
 import retreatPage from '../../../shared/retreat-page.cjs'
+import prices from '../../../shared/prices.cjs'
 import YAML from 'yaml'
 
 const pageLimits = {
@@ -35,6 +36,8 @@ export function validateContent(path, text) {
   try { value = JSON.parse(text) } catch { return 'The content could not be read.' }
   // Retreat pages use their own schema (2.0); see shared/retreat-page.cjs.
   if (/^content\/retreats\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(path)) return retreatPage.validate(value)
+  // Membership options and prices use their own schema (2.0); see shared/prices.cjs.
+  if (path === 'content/prices.json') return prices.validate(value)
   if (value?.schema_version !== '1.0') return 'The content version is missing.'
   if (['content/legal/cancellation.json','content/legal/terms.json'].includes(path)) return legal.validate(value)
   if (path === 'content/popup.json') return popup.validate(value)
@@ -42,11 +45,6 @@ export function validateContent(path, text) {
     for (const [key, max] of Object.entries(pageLimits[path])) {
       if (typeof value[key] !== 'string' || !value[key].trim() || value[key].length > max) return `Check ${key.replaceAll('_',' ')} (${max} characters maximum).`
     }
-  }
-  if (path === 'content/prices.json') {
-    if (!Array.isArray(value.plans) || value.plans.length !== 5 || value.plans.some((p) =>
-      !Number.isInteger(p.amount) || p.amount < 1 || p.amount > 5000 || p.momence_confirmed_amount !== p.amount ||
-      !checkout.matches(p.booking_url,p.product_id))) return 'Confirm every price and matching Momence checkout link before saving.'
   }
   if (path === 'content/timetable.json') {
     const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
