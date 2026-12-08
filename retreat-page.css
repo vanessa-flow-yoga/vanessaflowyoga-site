@@ -594,3 +594,11 @@ body.rt-few .rt-facts{top:116px}
   body.rt-page .cookie-fab{bottom:calc(84px + env(safe-area-inset-bottom))}
   body.rt-page .momence-webchat-dropdown_button{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
+/* Thank-you: "Practise with us" sits apart from the dark day band, on a soft card */
+.rt .rt-ty-mean{padding:110px 0 120px}
+.rt .rt-ty-mean .rt-final{background:var(--rt-card,var(--rt-paper2));color:var(--rt-ink-deep)}
+.rt-ty-mean .rt-final h2{color:var(--rt-ink-deep)}
+.rt-ty-mean .rt-final p{color:var(--rt-ink-deep);opacity:.85}
+.rt-ty-mean .rt-final .rt-eyebrow{color:var(--coral)}
+.rt-ty-mean .rt-ty-host{box-shadow:-18px 18px 0 var(--coral)}
+@media (max-width:860px){.rt .rt-ty-mean{padding:70px 0 80px}}
