@@ -249,3 +249,32 @@ test('the gallery moves as columns by default, or as a drifting row; other style
   data.gallery_style = 'sideways'
   assert.match(retreatPage.validate(data), /columns or drift/)
 })
+
+test('the standard wording is editable and falls back when left empty', () => {
+  const data = copy()
+  delete data.wording
+  const before = retreatPage.render(data).main
+  // Headings are split into word spans for the rise-in animation; join them back up.
+  const words = (html) => html.replace(/<span class="rt-w"[^>]*><span>([^<]*)<\/span><\/span>/g, '$1')
+  // A file without wording renders the standard text, and the booking steps never promise a hold.
+  assert.match(words(before), /One price\. <span class="rt-accent">No surprises\.<\/span>/)
+  assert.match(before, /It's a yes from me/)
+  assert.doesNotMatch(before, /hold your room/)
+  assert.match(before, /<a href="\/contact">message Vanessa directly<\/a>/)
+  data.wording = {included_heading: 'All in. *Nothing hidden.*', form_button: 'Send it', button: 'Ask about a place', faq_label: '', faq_contact: 'Still wondering? *Ask us.*', ty_mean_heading: 'Come to a *class.*'}
+  assert.equal(retreatPage.validate(data), null)
+  const after = retreatPage.render(data).main
+  assert.match(words(after), /All in\. <span class="rt-accent">Nothing hidden\.<\/span>/)
+  assert.match(after, /Send it/)
+  assert.match(after, /Ask about a place/)
+  assert.match(after, /<span class="rt-eyebrow">Questions<\/span>/)
+  assert.match(after, /Still wondering\? <a href="\/contact">Ask us\.<\/a>/)
+  assert.doesNotMatch(after, /No surprises|It's a yes from me/)
+  assert.match(words(retreatPage.renderThankYou(data)), /Come to a <span class="rt-accent">class\.<\/span>/)
+  data.wording.form_button = 'x'.repeat(40)
+  assert.match(retreatPage.validate(data), /under 30 characters/)
+  data.wording = []
+  assert.match(retreatPage.validate(data), /wording/)
+  // New retreats start with every piece of standard wording filled in.
+  assert.deepEqual(Object.keys(retreatPage.blank().wording), Object.keys(retreatPage.WORDING))
+})

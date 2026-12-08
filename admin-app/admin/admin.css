@@ -37,3 +37,7 @@
 .rt-ed__colour .btn{min-height:36px;padding:6px 10px;font-size:13px}
 .rt-ed__warn{grid-column:2/-1;color:#8c2929;font-size:12px}
 @media(max-width:700px){.rt-ed__colour{grid-template-columns:52px minmax(0,1fr)}.rt-ed__colour input[type=text],.rt-ed__colour-state,.rt-ed__colour .btn{grid-column:2}}
+/* Retreat editor: standard wording tucked into a fold-out */
+.rt-ed__wording{margin:22px 0 0;border:1px solid #eee6ec;border-radius:11px;padding:0 16px;background:#fcfafb}
+.rt-ed__wording summary{cursor:pointer;font-weight:700;font-size:15px;padding:14px 0}
+.rt-ed__wording[open]{padding-bottom:6px}

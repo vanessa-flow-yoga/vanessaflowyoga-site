@@ -309,22 +309,28 @@ function retreatEditor(container){
   const tickCard=(parent,obj,key,title,detail)=>{const label=el('label','rt-ed__tick');const box=el('input');box.type='checkbox';box.checked=!!obj[key];const set=()=>label.classList.toggle('on',box.checked);box.onchange=()=>{obj[key]=box.checked;set()};const text=el('span');text.append(el('b','',title),el('small','',detail));label.append(box,text);set();parent.appendChild(label);return box}
   const repeat=(parent,items,{title,draw,empty,add,max})=>{const holder=el('div');parent.appendChild(holder);const redraw=()=>{holder.replaceChildren();items.forEach((item,index)=>{const card=el('div','subpanel');const head=el('div','subpanel__head');head.appendChild(el('h3','',title(item,index)));head.appendChild(button('Remove','',()=>{items.splice(index,1);redraw()}));card.appendChild(head);draw(card,item,index);holder.appendChild(card)});if(items.length<max)holder.appendChild(button(add,'btn btn--soft',()=>{items.push(empty());redraw()}))};redraw()}
   const stars='Put *stars* around words to colour them.';const marks='Leave a blank line between paragraphs. Put *stars* around words to highlight them, for example *away from the hustle and bustle*.'
+  // Standard wording (section labels, fixed headings, buttons). Every retreat starts with the usual text; an emptied box goes back to it.
+  const W=retreatPage.WORDING;if(!d.wording||typeof d.wording!=='object'||Array.isArray(d.wording))d.wording={};for(const key of Object.keys(W))if(typeof d.wording[key]!=='string')d.wording[key]=W[key].text
+  const kindHint={label:'',heading:stars,link:'Put *stars* around the words that link to the contact page.',text:'',button:''}
+  const word=(parent,key,label,{wide=false,hint=''}={})=>{const w=W[key];const box=input(parent,d.wording,key,label,w.max,w.max>100?'textarea':'text',null,{wide,hint:[hint,kindHint[w.kind],'Leave empty for: '+w.text].filter(Boolean).join(' ')});return box}
+  const wordingBox=(parent,title)=>{const box=el('details','rt-ed__wording');box.appendChild(el('summary','',title));parent.appendChild(box);return grid(box)}
 
   let s=section(1,'Show, hide and urgency','What visitors see at /retreats.');{const live=el('div');live.id='rt-live-status';s.appendChild(live)}
   let g=grid(s);input(g,d,'title','Retreat name',L.title,'text',null,{wide:true,hint:'For you. Also sent with each enquiry so you know which retreat it is for.'})
   tickCard(s,d,'show_on_retreats_page','Make this the live retreats page','When you publish with this ticked, anyone visiting vanessaflowyoga.co.uk/retreats (the Retreats link in the menu) sees this retreat instead of the general teaser page. The teaser is kept, not deleted: untick this and publish again to bring it back. Leave it unticked while you work on the page and use Preview to check it. Tick this on one retreat at a time.')
   tickCard(s,d,'last_few_places','Show the "Last few places" banner','Adds a yellow banner across the top of the page.')
   tickCard(s,d,'fully_booked','Fully booked','When you publish, takes this page off /retreats and puts the general teaser page back.')
+  g=grid(s);word(g,'button','Booking button text',{hint:'Used on every button that jumps to the form.'})
 
   s=section(2,'Top of the page','The big photo or video, title and the key facts bar under it.')
   g=grid(s);input(g,d.hero,'eyebrow','Small label above the title',L.hero.eyebrow,'text',null,{hint:'For example: Five-night yoga retreat · Mallorca. The part after the · is shown in the highlight colour.'});input(g,d.hero,'heading','Page title',L.hero.heading,'text',null,{hint:stars});input(g,d.hero,'intro','Short introduction',L.hero.intro,'textarea');photo(g,d.hero,'image','image_alt','Top photo');input(g,d.hero,'video','Background video (optional)',500,'video','videos/retreats',{wide:true})
   s.appendChild(el('h3','rt-ed__mini','Key facts bar'));g=grid(s);input(g,d.facts,'dates','Dates',L.facts.dates,'text',null,{hint:'For example: 6 to 11 June 2027'});input(g,d.facts,'location','Location',L.facts.location);input(g,d.facts,'length','Length',L.facts.length,'text',null,{hint:'For example: 5 nights'});input(g,d.facts,'price_from','Starting price',L.facts.price_from,'text',null,{hint:'For example: £1,150 pp'})
 
   s=section(3,'The invitation','The opening section, with the "This retreat is for you if" list.')
-  g=grid(s);input(g,d.invitation,'heading','Heading',L.invitation.heading,'text',null,{wide:true,hint:stars});input(g,d.invitation,'text','Text',L.invitation.text,'textarea',null,{hint:marks});input(g,d.invitation,'for_you_heading','List heading',L.invitation.for_you_heading,'text',null,{wide:true});linesBox(g,d.invitation,'for_you','List points',L.invitation.for_you,C.for_you,'One point per line.');photo(g,d.invitation,'image','image_alt','Photo')
+  g=grid(s);word(g,'invitation_label','Small label above the heading',{wide:true});input(g,d.invitation,'heading','Heading',L.invitation.heading,'text',null,{wide:true,hint:stars});input(g,d.invitation,'text','Text',L.invitation.text,'textarea',null,{hint:marks});input(g,d.invitation,'for_you_heading','List heading',L.invitation.for_you_heading,'text',null,{wide:true});linesBox(g,d.invitation,'for_you','List points',L.invitation.for_you,C.for_you,'One point per line.');photo(g,d.invitation,'image','image_alt','Photo')
 
   s=section(4,'Highlights','A heading and four short cards, each with a small photo. Leave a card empty to hide it.')
-  g=grid(s);input(g,d.highlights,'heading','Heading',L.highlights.heading,'text',null,{wide:true,hint:stars})
+  g=grid(s);word(g,'highlights_label','Small label above the heading');input(g,d.highlights,'heading','Heading',L.highlights.heading,'text',null,{hint:stars})
   const four=el('div','rt-ed__cards');s.appendChild(four);d.highlights.cards.forEach((card,i)=>{const box=el('div','subpanel');box.appendChild(el('h3','',`Card ${i+1}`));input(box,card,'heading','Heading',L.highlights.card_heading);input(box,card,'text','Short text',L.highlights.card_text,'textarea');photo(box,card,'image','image_alt','Photo (optional)');four.appendChild(box)})
   s.appendChild(el('p','muted','Keep headings short so they fit on one line. Use a different photo from the rest of the page.'))
 
@@ -337,7 +343,7 @@ function retreatEditor(container){
 
   s=section(7,'A day on retreat','A full-width photo with one line over it, then the day as a row of polaroid photos on the dark band.')
   g=grid(s);photo(g,d.band,'image','image_alt','Full-width photo (wide photos work best)');input(g,d.band,'line','Line over the photo',L.band.line,'text',null,{wide:true,hint:stars+' Coloured words go on a second line.'})
-  s.appendChild(el('h3','rt-ed__mini','Timeline'));g=grid(s);input(g,d.day,'heading','Heading',L.day.heading,'text',null,{hint:stars});input(g,d.day,'intro','Introduction',L.day.intro)
+  s.appendChild(el('h3','rt-ed__mini','Timeline'));g=grid(s);word(g,'day_label','Small label above the heading');input(g,d.day,'heading','Heading',L.day.heading,'text',null,{hint:stars});input(g,d.day,'intro','Introduction',L.day.intro,'text',null,{wide:true})
   {const wrap=el('div','wide');const box=el('label','field');box.appendChild(el('span','','Timeline'));const area=el('textarea');area.value=d.day.timeline.map(t=>`${t.time} | ${t.activity}`).join('\n');area.rows=Math.max(5,d.day.timeline.length+1);let wait;area.oninput=()=>{const old=d.day.timeline;const rows=retreatPage.lines(area.value).map(line=>{const at=line.indexOf('|');return at<0?{time:'',activity:line}:{time:line.slice(0,at).trim(),activity:line.slice(at+1).trim()}});
       // Keep each line's photo when the text changes: same line, else same time, else same position.
       d.day.timeline=rows.map((row,i)=>{const was=old.find(o=>o.time===row.time&&o.activity===row.activity)||old.find(o=>o.time&&o.time===row.time)||(rows.length===old.length?old[i]:null);return {...row,image:was?.image||'',image_alt:was?.image_alt||''}});clearTimeout(wait);wait=setTimeout(drawPhotos,500)}
@@ -347,30 +353,36 @@ function retreatEditor(container){
   input(g,d.day,'note','Small note under the timeline',L.day.note,'text',null,{wide:true})
 
   s=section(8,"What's included",'Two lists side by side, over a background photo.')
-  g=grid(s);linesBox(g,d.included,'yes','Included',L.included,C.yes,'One item per line.');linesBox(g,d.included,'no','Not included',L.included,C.no,'One item per line.');photo(g,d.included,'image','image_alt','Background photo (optional)')
+  g=grid(s);word(g,'included_label','Small label above the heading');word(g,'included_heading','Heading');linesBox(g,d.included,'yes','Included',L.included,C.yes,'One item per line.');linesBox(g,d.included,'no','Not included',L.included,C.no,'One item per line.');photo(g,d.included,'image','image_alt','Background photo (optional)')
 
   s=section(9,'Rooms and prices','One card per room type, then how booking works.')
-  g=grid(s);input(g,d.rooms,'heading','Heading',L.rooms.heading,'text',null,{hint:stars});input(g,d.rooms,'intro','Introduction',L.rooms.intro)
+  g=grid(s);word(g,'rooms_label','Small label above the heading',{wide:true});input(g,d.rooms,'heading','Heading',L.rooms.heading,'text',null,{hint:stars});input(g,d.rooms,'intro','Introduction',L.rooms.intro)
   repeat(s,d.rooms.items,{title:(item,i)=>item.name||`Room ${i+1}`,max:C.rooms,add:'+ Add a room type',empty:()=>({name:'',price:0,description:'',image:'',image_alt:'',full:false,most_booked:false}),draw:(card,item)=>{const rg=grid(card);input(rg,item,'name','Room name',L.rooms.name);input(rg,item,'price','Price per person (£)',0,'number');input(rg,item,'description','Description',L.rooms.description,'textarea');photo(rg,item,'image','image_alt','Photo');tickCard(card,item,'full','This room is full','Greys out the card and removes it from the form.');tickCard(card,item,'most_booked','"Most booked" label','Adds a yellow label to the card.')}})
   s.appendChild(el('h3','rt-ed__mini','How booking works'));g=grid(s);input(g,d.rooms,'deposit','Deposit',L.rooms.deposit,'text',null,{hint:'For example: £300 deposit. Leave empty to hide the steps.'});input(g,d.rooms,'balance','Balance due',L.rooms.balance,'text',null,{hint:'For example: Balance due by 6 March 2027'})
+  g=wordingBox(s,'Change the booking steps wording');word(g,'booking_heading','Steps heading',{wide:true});word(g,'booking_step1','Step 1 title');word(g,'booking_step1_text','Step 1 text');word(g,'booking_step2','Step 2 title');word(g,'booking_step2_text','Step 2 text');word(g,'booking_step3_text','Step 3 text',{wide:true,hint:'Step 3 shows the deposit, then this.'})
 
   s=section(10,'Your host','One or two round photos and a few words.')
-  g=grid(s);input(g,d.host,'heading','Heading',L.host.heading,'text',null,{wide:true,hint:stars});input(g,d.host,'text','Text',L.host.text,'textarea',null,{hint:marks});photo(g,d.host,'image','image_alt','Photo');photo(g,d.host,'image2','image2_alt','Second photo (optional, for example a co-host)')
+  g=grid(s);word(g,'host_label','Small label above the heading',{wide:true});input(g,d.host,'heading','Heading',L.host.heading,'text',null,{wide:true,hint:stars});input(g,d.host,'text','Text',L.host.text,'textarea',null,{hint:marks});photo(g,d.host,'image','image_alt','Photo');photo(g,d.host,'image2','image2_alt','Second photo (optional, for example a co-host)')
 
   s=section(11,'Reviews','Quotes from past retreats. The first is shown largest. Leave empty to hide the section.')
+  g=grid(s);word(g,'reviews_label','Small label above the heading');word(g,'reviews_heading','Heading')
   repeat(s,d.reviews,{title:(item,i)=>`Review ${i+1}`,max:C.reviews,add:'+ Add a review',empty:()=>({quote:'',name:'',retreat:''}),draw:(card,item)=>{const vg=grid(card);input(vg,item,'quote','Quote',L.review.quote,'textarea');input(vg,item,'name','Name',L.review.name);input(vg,item,'retreat','Which retreat',L.review.retreat)}})
 
   s=section(12,'Getting there','Three short travel cards over a background photo. Leave a card empty to hide it.')
   if(!d.travel_photo||typeof d.travel_photo!=='object')d.travel_photo={image:'',image_alt:''}
-  g=grid(s);photo(g,d.travel_photo,'image','image_alt','Background photo (optional)')
+  g=grid(s);word(g,'travel_label','Small label above the heading');word(g,'travel_heading','Heading');photo(g,d.travel_photo,'image','image_alt','Background photo (optional)')
   const three=el('div','rt-ed__cards rt-ed__cards--3');s.appendChild(three);d.travel.forEach((card,i)=>{const box=el('div','subpanel');box.appendChild(el('h3','',`Card ${i+1}`));input(box,card,'heading','Heading',L.travel.heading);input(box,card,'text','Text',L.travel.text,'textarea');three.appendChild(box)})
 
   s=section(13,'Questions','The questions list near the bottom.')
+  g=grid(s);word(g,'faq_label','Small label above the heading');word(g,'faq_heading','Heading');word(g,'faq_contact','Line under the heading',{wide:true})
   repeat(s,d.faqs,{title:(item,i)=>item.question||`Question ${i+1}`,max:C.faqs,add:'+ Add a question',empty:()=>({question:'',answer:''}),draw:(card,item)=>{const qg=grid(card);input(qg,item,'question','Question',L.faq.question,'text',null,{wide:true});input(qg,item,'answer','Answer',L.faq.answer,'textarea')}})
 
   s=section(14,'Save my spot form and thank-you page','The form under the invitation and at the bottom of the page, and the page people land on after sending it.')
   g=grid(s);input(g,d.enquiry,'heading','Form heading',L.enquiry.heading,'text',null,{wide:true,hint:stars});input(g,d.enquiry,'intro','Form introduction',L.enquiry.intro,'textarea');photo(g,d.enquiry,'image','image_alt','Photo beside the top form (optional)');photo(g,d.enquiry,'image2','image2_alt','Photo beside the bottom form (optional)')
+  g=wordingBox(s,'Change the form wording');word(g,'form_label','Small label above the heading',{wide:true});word(g,'form_point1','Point 1');word(g,'form_point2','Point 2');word(g,'form_point3','Point 3');word(g,'form_title','Form title');word(g,'form_subline','Line under the form title');word(g,'form_button','Send button')
   s.appendChild(el('h3','rt-ed__mini','Thank-you page'));g=grid(s);input(g,d.thank_you,'heading','Heading',L.thank_you.heading,'text',null,{wide:true,hint:stars});input(g,d.thank_you,'message','Message',L.thank_you.message,'textarea');input(g,d.thank_you,'video','Background video (optional)',500,'video','videos/retreats',{wide:true,hint:'Plays behind the thank-you message. Leave empty to use the top-of-page video or photo.'})
+  g=wordingBox(s,'Change the rest of the thank-you page wording');word(g,'ty_next_heading','"What happens next" heading',{wide:true});word(g,'ty_step1','Step 1 title');word(g,'ty_step1_text','Step 1 text');word(g,'ty_step2','Step 2 title');word(g,'ty_step2_text','Step 2 text');word(g,'ty_step3_text','Step 3 text',{wide:true,hint:'Step 3 shows the deposit and balance, then this.'});word(g,'ty_help','Line under the steps',{wide:true})
+  word(g,'ty_taste_label','Photos: small label');word(g,'ty_taste_heading','Photos: heading');word(g,'ty_mean_label','Last section: small label');word(g,'ty_mean_heading','Last section: heading');word(g,'ty_mean_text','Last section: text',{wide:true});word(g,'ty_mean_button','Timetable button');word(g,'ty_back_button','Back button')
   s.appendChild(el('div','note','Each form arrives as an email from Netlify Forms. Who receives it is set in the Netlify form notifications, not here.'))
 
   s=section(15,'Colours','Optional. Give this retreat its own colours. They are used across this retreat page and its thank-you page, not the site menu or footer. Use Preview to check them.')

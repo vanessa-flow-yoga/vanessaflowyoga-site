@@ -42,6 +42,9 @@
 //               thank-you page; without it the hero video, then the hero photo, is used
 //   palette:    {accent, highlight, pop, card, detail, soft, base, dark, deep}   optional, added in 2.1;
 //               each "#rrggbb" or "" for the site colour (see PALETTE below)
+//   wording:    {<key>: text}   optional (2.1): the section labels, fixed headings, buttons, form
+//               and thank-you wording (see WORDING below). A missing or empty key uses the standard
+//               wording. Headings are "accent"; in "link" text the starred words become the link.
 // }
 //
 // Fields marked "optional (2.1)" were added within 2.1 as optional extras:
@@ -133,6 +136,7 @@ function blank() {
     faqs: [{question: 'How do I book?', answer: 'Fill in the Save my spot form at the bottom of this page. Vanessa will get in touch personally to answer your questions, confirm your room and arrange your deposit.'}],
     enquiry: {image: '', image_alt: '', image2: '', image2_alt: '', heading: 'Save your spot.', intro: "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms and answer your questions. Nothing is booked until you're ready."},
     thank_you: {heading: 'Thank you. *Your request is with Vanessa.*', message: 'Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone to answer your questions and talk you through the next step.', video: ''},
+    wording: Object.fromEntries(Object.entries(WORDING).map(([key, w]) => [key, w.text])),
   };
 }
 
@@ -157,6 +161,64 @@ const LIMITS = {
   thank_you: {heading: 60, message: 240},
 };
 const GALLERY_STYLES = ['columns', 'drift'];
+
+// Wording that is the same on every retreat unless changed (wording.<key>).
+// kind: label (small label above a heading), heading (accent), text, link
+// (starred words become the link), button. `max` is the character limit.
+const WORDING = {
+  button: {text: 'Save my spot', kind: 'button', max: 24},
+  invitation_label: {text: 'The invitation', kind: 'label', max: 30},
+  highlights_label: {text: 'The highlights', kind: 'label', max: 30},
+  day_label: {text: 'A day on retreat', kind: 'label', max: 30},
+  included_label: {text: "What's included", kind: 'label', max: 30},
+  included_heading: {text: 'One price. *No surprises.*', kind: 'heading', max: 60},
+  rooms_label: {text: 'Rooms and prices', kind: 'label', max: 30},
+  booking_heading: {text: 'How booking works', kind: 'text', max: 40},
+  booking_step1: {text: 'Save your spot', kind: 'text', max: 40},
+  booking_step1_text: {text: 'Fill in the form. No payment yet.', kind: 'text', max: 90},
+  booking_step2: {text: 'Vanessa gets in touch', kind: 'text', max: 40},
+  booking_step2_text: {text: "She'll answer your questions and talk you through the rooms.", kind: 'text', max: 90},
+  booking_step3_text: {text: 'Secures your place.', kind: 'text', max: 60},
+  host_label: {text: 'Your host', kind: 'label', max: 30},
+  reviews_label: {text: 'From past retreats', kind: 'label', max: 30},
+  reviews_heading: {text: 'What guests say.', kind: 'heading', max: 60},
+  travel_label: {text: 'Getting there', kind: 'label', max: 30},
+  travel_heading: {text: 'How to get there.', kind: 'heading', max: 60},
+  faq_label: {text: 'Questions', kind: 'label', max: 30},
+  faq_heading: {text: 'Things people ask, *answered.*', kind: 'heading', max: 60},
+  faq_contact: {text: 'Anything else, *message Vanessa directly*.', kind: 'link', max: 90},
+  form_label: {text: 'Places now open', kind: 'label', max: 30},
+  form_point1: {text: "No payment until you're sure", kind: 'text', max: 45},
+  form_point2: {text: 'Vanessa replies personally', kind: 'text', max: 45},
+  form_point3: {text: 'Nothing is booked until you say yes', kind: 'text', max: 45},
+  form_title: {text: 'Save my spot', kind: 'text', max: 30},
+  form_subline: {text: 'Takes a minute. No payment now.', kind: 'text', max: 50},
+  form_button: {text: "It's a yes from me", kind: 'button', max: 30},
+  ty_next_heading: {text: 'What happens next.', kind: 'heading', max: 60},
+  ty_step1: {text: 'Request sent', kind: 'text', max: 40},
+  ty_step1_text: {text: 'Your details are with Vanessa. Nothing is booked and no payment has been taken.', kind: 'text', max: 120},
+  ty_step2: {text: 'Vanessa gets in touch', kind: 'text', max: 40},
+  ty_step2_text: {text: "By email or phone. She'll answer your questions and talk you through the rooms.", kind: 'text', max: 120},
+  ty_step3_text: {text: "Only once you've spoken to Vanessa and you're happy.", kind: 'text', max: 120},
+  ty_help: {text: 'Nothing in your inbox after a couple of days? Check your junk folder, or *get in touch*.', kind: 'link', max: 140},
+  ty_taste_label: {text: 'While you wait', kind: 'label', max: 30},
+  ty_taste_heading: {text: "A taste of what's ahead.", kind: 'heading', max: 60},
+  ty_mean_label: {text: 'In the meantime', kind: 'label', max: 30},
+  ty_mean_heading: {text: 'Practise with us before you go.', kind: 'heading', max: 60},
+  ty_mean_text: {text: "Join a class at the Clitheroe studio and meet some of the people you'll be on retreat with.", kind: 'text', max: 200},
+  ty_mean_button: {text: 'See the timetable', kind: 'button', max: 30},
+  ty_back_button: {text: 'Back to the retreat', kind: 'button', max: 30},
+};
+// Reads one piece of wording, falling back to the standard text.
+const wordingOf = (data) => {
+  const own = data && data.wording && typeof data.wording === 'object' && !Array.isArray(data.wording) ? data.wording : {};
+  return (key) => (has(own[key]) ? own[key] : WORDING[key].text);
+};
+// Starred words become a link; without stars the whole text is the link.
+const linked = (value, href) => {
+  const safe = escape(value);
+  return /\*[^*]+\*/.test(safe) ? safe.replace(/\*([^*]+)\*/, `<a href="${href}">$1</a>`).replace(/\*/g, '') : `<a href="${href}">${safe}</a>`;
+};
 const COUNTS = {for_you: 6, photos: 8, timeline: 8, yes: 12, no: 8, rooms: 6, reviews: 6, faqs: 12};
 
 function validate(data) {
@@ -254,6 +316,10 @@ function validate(data) {
       if (value !== undefined && value !== '' && !(typeof value === 'string' && HEX.test(value))) add(`Choose a colour for ${role.label.toLowerCase()}, or leave it on the site colour.`);
     }
   }
+  if (data.wording !== undefined) {
+    if (!data.wording || typeof data.wording !== 'object' || Array.isArray(data.wording)) add('Check the page wording.');
+    else for (const [key, w] of Object.entries(WORDING)) add(text(data.wording[key], w.max, `wording "${w.text.replace(/\*/g, '')}"`));
+  }
   return checks.find(Boolean) || null;
 }
 
@@ -284,11 +350,12 @@ const TILTS = [-2.4, 1.8, -1.3, 2.2, -1.9, 1.2, -2.1, 1.6];
 
 function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
   const out = [];
+  const w = wordingOf(data);
   const h = data.hero, f = data.facts;
-  const cta = (cls = '') => `<a class="rt-btn${cls}" href="#book">Save my spot <span aria-hidden="true">→</span></a>`;
+  const cta = (cls = '') => `<a class="rt-btn${cls}" href="#book">${escape(w('button'))} <span aria-hidden="true">→</span></a>`;
   const facts = [['Dates', f.dates], ['Where', f.location], ['Length', f.length], ['From', fromPrice(f.price_from)]].filter(([, v]) => has(v));
 
-  if (data.last_few_places) out.push(`<div class="rt-urgency" role="status"><span class="rt-dot" aria-hidden="true"></span><b>Last few places left.</b> <a href="#book">Save my spot →</a></div>`);
+  if (data.last_few_places) out.push(`<div class="rt-urgency" role="status"><span class="rt-dot" aria-hidden="true"></span><b>Last few places left.</b> <a href="#book">${escape(w('button'))} →</a></div>`);
 
   const media = has(h.video)
     ? `${img(h.image, h.image_alt, 'rt-poster', ' fetchpriority="high"').replace(' loading="lazy"', '')}<video class="rt-poster rt-clip" muted loop playsinline preload="none" aria-hidden="true" data-rt-video><source data-src="${escape(h.video)}" type="video/mp4"></video>`
@@ -298,12 +365,12 @@ function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
 
   const inv = data.invitation;
   if (has(inv.heading) || has(inv.text) || inv.for_you.length) {
-    out.push(`<section class="rt-intro"><div class="rt-wrap rt-intro-grid${inv.image ? '' : ' rt-no-img'}"><div><span class="rt-eyebrow">The invitation</span>${has(inv.heading) ? `<h2>${accent(inv.heading)}</h2>` : ''}${paragraphs(inv.text, true)}${inv.for_you.length ? `<div class="rt-for-you">${has(inv.for_you_heading) ? `<h3>${escape(inv.for_you_heading)}</h3>` : ''}<ul>${inv.for_you.map((x) => `<li>${escape(x)}</li>`).join('')}</ul></div>` : ''}</div>${inv.image ? frame(inv.image, inv.image_alt, 'rt-arch', 0.12) : ''}</div></section>`);
+    out.push(`<section class="rt-intro"><div class="rt-wrap rt-intro-grid${inv.image ? '' : ' rt-no-img'}"><div><span class="rt-eyebrow">${escape(w('invitation_label'))}</span>${has(inv.heading) ? `<h2>${accent(inv.heading)}</h2>` : ''}${paragraphs(inv.text, true)}${inv.for_you.length ? `<div class="rt-for-you">${has(inv.for_you_heading) ? `<h3>${escape(inv.for_you_heading)}</h3>` : ''}<ul>${inv.for_you.map((x) => `<li>${escape(x)}</li>`).join('')}</ul></div>` : ''}</div>${inv.image ? frame(inv.image, inv.image_alt, 'rt-arch', 0.12) : ''}</div></section>`);
   }
 
   const cards = data.highlights.cards.filter((c) => has(c.heading));
   const cardPics = cards.some((c) => c.image);
-  if (cards.length) out.push(`<section class="rt-highlights"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">The highlights</span>${has(data.highlights.heading) ? `<h2>${accent(data.highlights.heading)}</h2>` : ''}</div><div class="rt-hl-grid rt-n${cards.length}${cardPics ? ' rt-hl-pics' : ''}">${cards.map((c, i) => `<div class="rt-hl${c.image ? ' rt-hl-has' : ''}">${c.image ? frame(c.image, c.image_alt, 'rt-hl-img', 0.08) : ''}<div class="rt-hl-body"><span>0${i + 1}</span><h3>${escape(c.heading)}</h3>${has(c.text) ? `<p>${escape(c.text)}</p>` : ''}</div></div>`).join('')}</div></div></section>`);
+  if (cards.length) out.push(`<section class="rt-highlights"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('highlights_label'))}</span>${has(data.highlights.heading) ? `<h2>${accent(data.highlights.heading)}</h2>` : ''}</div><div class="rt-hl-grid rt-n${cards.length}${cardPics ? ' rt-hl-pics' : ''}">${cards.map((c, i) => `<div class="rt-hl${c.image ? ' rt-hl-has' : ''}">${c.image ? frame(c.image, c.image_alt, 'rt-hl-img', 0.08) : ''}<div class="rt-hl-body"><span>0${i + 1}</span><h3>${escape(c.heading)}</h3>${has(c.text) ? `<p>${escape(c.text)}</p>` : ''}</div></div>`).join('')}</div></div></section>`);
 
   // Gallery: three columns that slide against each other as the page scrolls
   // ("columns", the default), or one row that drifts slowly sideways ("drift").
@@ -338,29 +405,29 @@ function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
   const d = data.day;
   // A sideways row of polaroids. On wide screens retreat-page.js pins the
   // section and moves the row as the page scrolls; otherwise it swipes.
-  if (d.timeline.length) out.push(`<section class="rt-day"><div class="rt-day-pin"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">A day on retreat</span>${has(d.heading) ? `<h2>${accent(d.heading)}</h2>` : ''}${has(d.intro) ? `<p>${escape(d.intro)}</p>` : ''}</div></div><div class="rt-day-track" tabindex="0" role="group" aria-label="A typical day"><ol class="rt-timeline">${d.timeline.map((t, i) => `<li class="rt-tl" style="--tilt:${TILTS[i % TILTS.length]}deg"><figure class="rt-pol${t.image ? '' : ' rt-pol-blank'}">${t.image ? img(t.image, t.image_alt) : `<span aria-hidden="true">${escape(t.time)}</span>`}</figure><b>${escape(t.time)}</b><span>${escape(t.activity)}</span></li>`).join('')}</ol></div>${has(d.note) ? `<div class="rt-wrap"><p class="rt-day-note">${escape(d.note)}</p></div>` : ''}</div></section>`);
+  if (d.timeline.length) out.push(`<section class="rt-day"><div class="rt-day-pin"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('day_label'))}</span>${has(d.heading) ? `<h2>${accent(d.heading)}</h2>` : ''}${has(d.intro) ? `<p>${escape(d.intro)}</p>` : ''}</div></div><div class="rt-day-track" tabindex="0" role="group" aria-label="A typical day"><ol class="rt-timeline">${d.timeline.map((t, i) => `<li class="rt-tl" style="--tilt:${TILTS[i % TILTS.length]}deg"><figure class="rt-pol${t.image ? '' : ' rt-pol-blank'}">${t.image ? img(t.image, t.image_alt) : `<span aria-hidden="true">${escape(t.time)}</span>`}</figure><b>${escape(t.time)}</b><span>${escape(t.activity)}</span></li>`).join('')}</ol></div>${has(d.note) ? `<div class="rt-wrap"><p class="rt-day-note">${escape(d.note)}</p></div>` : ''}</div></section>`);
 
   const inc = data.included;
-  if (inc.yes.length) out.push(`<section class="rt-inc-sec${inc.image ? ' rt-photo-bg' : ''}" id="included">${inc.image ? backdrop(inc.image, inc.image_alt) : ''}<div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">What's included</span><h2>One price. <span class="rt-accent">No surprises.</span></h2></div><div class="rt-inc-grid${inc.no.length ? '' : ' rt-single'}"><div class="rt-inc rt-yes"><h3>Included</h3><ul>${inc.yes.map((x) => `<li>${escape(x)}</li>`).join('')}</ul></div>${inc.no.length ? `<div class="rt-inc rt-no"><h3>Not included</h3><ul>${inc.no.map((x) => `<li>${escape(x)}</li>`).join('')}</ul></div>` : ''}</div></div></section>`);
+  if (inc.yes.length) out.push(`<section class="rt-inc-sec${inc.image ? ' rt-photo-bg' : ''}" id="included">${inc.image ? backdrop(inc.image, inc.image_alt) : ''}<div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('included_label'))}</span><h2>${accent(w('included_heading'))}</h2></div><div class="rt-inc-grid${inc.no.length ? '' : ' rt-single'}"><div class="rt-inc rt-yes"><h3>Included</h3><ul>${inc.yes.map((x) => `<li>${escape(x)}</li>`).join('')}</ul></div>${inc.no.length ? `<div class="rt-inc rt-no"><h3>Not included</h3><ul>${inc.no.map((x) => `<li>${escape(x)}</li>`).join('')}</ul></div>` : ''}</div></div></section>`);
 
   const r = data.rooms;
   if (r.items.length || has(r.deposit)) {
-    const rooms = r.items.map((room) => `<div class="rt-room${room.most_booked && !room.full ? ' rt-pop' : ''}${room.full ? ' rt-gone' : ''}">${room.image ? img(room.image, room.image_alt) : ''}<div class="rt-room-body"><h3>${escape(room.name)}</h3>${has(room.description) ? `<p class="rt-desc">${escape(room.description)}</p>` : ''}<div class="rt-price">${price(room.price)}<small>per person</small></div>${room.full ? '<span class="rt-btn rt-btn-off">Fully booked</span>' : `<a class="rt-btn" href="#book" data-room="${escape(room.name)}">Save my spot</a>`}</div></div>`).join('');
-    const steps = has(r.deposit) ? `<div class="rt-pay"><h3>How booking works</h3><ol class="rt-pay-plan"><li><small>Step 1</small><b>Save your spot</b><span>Fill in the form. No payment yet.</span></li><li><small>Step 2</small><b>Vanessa gets in touch</b><span>She'll answer questions and hold your room.</span></li><li><small>Step 3</small><b>${escape(r.deposit)}</b><span>Secures your place.${has(r.balance) ? ' ' + escape(r.balance.trim()).replace(/\.?$/, '.') : ''}</span></li></ol></div>` : '';
-    out.push(`<section class="rt-rooms" id="rooms"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">Rooms and prices</span>${has(r.heading) ? `<h2>${accent(r.heading)}</h2>` : ''}${has(r.intro) ? `<p>${escape(r.intro)}</p>` : ''}</div>${rooms ? `<div class="rt-room-grid rt-n${Math.min(r.items.length, 3)}">${rooms}</div>` : ''}${steps}</div></section>`);
+    const rooms = r.items.map((room) => `<div class="rt-room${room.most_booked && !room.full ? ' rt-pop' : ''}${room.full ? ' rt-gone' : ''}">${room.image ? img(room.image, room.image_alt) : ''}<div class="rt-room-body"><h3>${escape(room.name)}</h3>${has(room.description) ? `<p class="rt-desc">${escape(room.description)}</p>` : ''}<div class="rt-price">${price(room.price)}<small>per person</small></div>${room.full ? '<span class="rt-btn rt-btn-off">Fully booked</span>' : `<a class="rt-btn" href="#book" data-room="${escape(room.name)}">${escape(w('button'))}</a>`}</div></div>`).join('');
+    const steps = has(r.deposit) ? `<div class="rt-pay"><h3>${escape(w('booking_heading'))}</h3><ol class="rt-pay-plan"><li><small>Step 1</small><b>${escape(w('booking_step1'))}</b><span>${escape(w('booking_step1_text'))}</span></li><li><small>Step 2</small><b>${escape(w('booking_step2'))}</b><span>${escape(w('booking_step2_text'))}</span></li><li><small>Step 3</small><b>${escape(r.deposit)}</b><span>${escape(w('booking_step3_text'))}${has(r.balance) ? ' ' + escape(r.balance.trim()).replace(/\.?$/, '.') : ''}</span></li></ol></div>` : '';
+    out.push(`<section class="rt-rooms" id="rooms"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('rooms_label'))}</span>${has(r.heading) ? `<h2>${accent(r.heading)}</h2>` : ''}${has(r.intro) ? `<p>${escape(r.intro)}</p>` : ''}</div>${rooms ? `<div class="rt-room-grid rt-n${Math.min(r.items.length, 3)}">${rooms}</div>` : ''}${steps}</div></section>`);
   }
 
   const host = data.host;
   const hosts = [[host.image, host.image_alt], [host.image2, host.image2_alt]].filter(([src]) => src);
-  if (has(host.text)) out.push(`<section class="rt-host"><div class="rt-wrap rt-host-grid${hosts.length ? '' : ' rt-no-img'}">${hosts.length ? `<div class="rt-host-pics rt-n${hosts.length}">${hosts.map(([src, alt], i) => frame(src, alt, 'rt-host-pic', i ? 0.14 : 0.07)).join('')}</div>` : ''}<div><span class="rt-eyebrow">Your host</span>${has(host.heading) ? `<h2>${accent(host.heading)}</h2>` : ''}${paragraphs(host.text, true)}</div></div></section>`);
+  if (has(host.text)) out.push(`<section class="rt-host"><div class="rt-wrap rt-host-grid${hosts.length ? '' : ' rt-no-img'}">${hosts.length ? `<div class="rt-host-pics rt-n${hosts.length}">${hosts.map(([src, alt], i) => frame(src, alt, 'rt-host-pic', i ? 0.14 : 0.07)).join('')}</div>` : ''}<div><span class="rt-eyebrow">${escape(w('host_label'))}</span>${has(host.heading) ? `<h2>${accent(host.heading)}</h2>` : ''}${paragraphs(host.text, true)}</div></div></section>`);
 
-  if (data.reviews.length) out.push(`<section class="rt-reviews"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">From past retreats</span><h2>What guests say.</h2></div><div class="rt-rev-grid rt-n${Math.min(data.reviews.length, 3)}">${data.reviews.map((rv, i) => `<figure class="rt-rev${i === 0 ? ' rt-big' : ''}"><div class="rt-stars" aria-label="Five stars">★★★★★</div><blockquote>${escape(rv.quote)}</blockquote><figcaption><i aria-hidden="true">${escape(Array.from(rv.name.trim())[0] || '')}</i><span>${escape(rv.name)}${has(rv.retreat) ? `<small>${escape(rv.retreat)}</small>` : ''}</span></figcaption></figure>`).join('')}</div></div></section>`);
+  if (data.reviews.length) out.push(`<section class="rt-reviews"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('reviews_label'))}</span><h2>${accent(w('reviews_heading'))}</h2></div><div class="rt-rev-grid rt-n${Math.min(data.reviews.length, 3)}">${data.reviews.map((rv, i) => `<figure class="rt-rev${i === 0 ? ' rt-big' : ''}"><div class="rt-stars" aria-label="Five stars">★★★★★</div><blockquote>${escape(rv.quote)}</blockquote><figcaption><i aria-hidden="true">${escape(Array.from(rv.name.trim())[0] || '')}</i><span>${escape(rv.name)}${has(rv.retreat) ? `<small>${escape(rv.retreat)}</small>` : ''}</span></figcaption></figure>`).join('')}</div></div></section>`);
 
   const travel = data.travel.filter((t) => has(t.heading));
   const tp = data.travel_photo || {};
-  if (travel.length) out.push(`<section class="rt-travel-sec${tp.image ? ' rt-photo-bg' : ''}">${tp.image ? backdrop(tp.image, tp.image_alt) : ''}<div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">Getting there</span><h2>How to get there.</h2></div><div class="rt-travel-grid rt-n${travel.length}">${travel.map((t) => `<div class="rt-travel"><h3>${escape(t.heading)}</h3>${has(t.text) ? `<p>${escape(t.text)}</p>` : ''}</div>`).join('')}</div></div></section>`);
+  if (travel.length) out.push(`<section class="rt-travel-sec${tp.image ? ' rt-photo-bg' : ''}">${tp.image ? backdrop(tp.image, tp.image_alt) : ''}<div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('travel_label'))}</span><h2>${accent(w('travel_heading'))}</h2></div><div class="rt-travel-grid rt-n${travel.length}">${travel.map((t) => `<div class="rt-travel"><h3>${escape(t.heading)}</h3>${has(t.text) ? `<p>${escape(t.text)}</p>` : ''}</div>`).join('')}</div></div></section>`);
 
-  if (data.faqs.length) out.push(`<section class="rt-faq"><div class="rt-wrap rt-faq-grid"><div class="rt-sec-head"><span class="rt-eyebrow">Questions</span><h2>Things people ask, <span class="rt-accent">answered.</span></h2><p>Anything else, <a href="/contact">message Vanessa directly</a>.</p></div><div>${data.faqs.map((q, i) => `<details${i === 0 ? ' open' : ''}><summary>${escape(q.question)}</summary>${paragraphs(q.answer)}</details>`).join('')}</div></div></section>`);
+  if (data.faqs.length) out.push(`<section class="rt-faq"><div class="rt-wrap rt-faq-grid"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('faq_label'))}</span><h2>${accent(w('faq_heading'))}</h2><p>${linked(w('faq_contact'), '/contact')}</p></div><div>${data.faqs.map((q, i) => `<details${i === 0 ? ' open' : ''}><summary>${escape(q.question)}</summary>${paragraphs(q.answer)}</details>`).join('')}</div></div></section>`);
 
   const open = r.items.filter((room) => !room.full).map((room) => room.name);
   const roomSelect = open.length ? `<label>Room you'd like<select name="room" data-rt-room><option>Not sure yet</option>${open.map((n) => `<option>${escape(n)}</option>`).join('')}</select></label>` : '';
@@ -372,18 +439,18 @@ function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
     const [src, alt] = id === 'book-top' ? [data.enquiry.image, data.enquiry.image_alt] : [data.enquiry.image2, data.enquiry.image2_alt];
     return src ? {src, alt} : null;
   };
-  const book = (id, extra = '', photo = photoFor(id)) => `<section class="rt-book${extra}" id="${id}"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">Places now open</span><h2>${accent(data.enquiry.heading)}</h2>${has(data.enquiry.intro) ? `<p>${escape(data.enquiry.intro)}</p>` : ''}<ul class="rt-final-points"><li>No payment until you're sure</li><li>Vanessa replies personally</li><li>Nothing is booked until you say yes</li></ul>${factsShort.length ? `<div class="rt-final-facts">${factsShort.map(([k, v]) => `<div><small>${k}</small><b>${escape(v)}</b></div>`).join('')}</div>` : ''}${photo ? frame(photo.src, photo.alt, 'rt-final-photo', 0.08) : ''}</div>
-<form class="rt-final-card rt-enquiry" name="${FORM_NAME}" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="${escape(thankYouPath)}" aria-label="Save my spot form">
+  const book = (id, extra = '', photo = photoFor(id)) => `<section class="rt-book${extra}" id="${id}"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">${escape(w('form_label'))}</span><h2>${accent(data.enquiry.heading)}</h2>${has(data.enquiry.intro) ? `<p>${escape(data.enquiry.intro)}</p>` : ''}<ul class="rt-final-points">${['form_point1', 'form_point2', 'form_point3'].map((k) => `<li>${escape(w(k))}</li>`).join('')}</ul>${factsShort.length ? `<div class="rt-final-facts">${factsShort.map(([k, v]) => `<div><small>${k}</small><b>${escape(v)}</b></div>`).join('')}</div>` : ''}${photo ? frame(photo.src, photo.alt, 'rt-final-photo', 0.08) : ''}</div>
+<form class="rt-final-card rt-enquiry" name="${FORM_NAME}" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="${escape(thankYouPath)}" aria-label="${escape(w('form_title'))} form">
 <input type="hidden" name="form-name" value="${FORM_NAME}"><input type="hidden" name="retreat" value="${escape(data.title)}">
 <p class="hp-field" hidden aria-hidden="true"><label>Leave this empty: <input name="bot-field"></label></p>
-<div class="rt-form-head"><b>Save my spot</b><span>Takes a minute. No payment now.</span></div>
+<div class="rt-form-head"><b>${escape(w('form_title'))}</b><span>${escape(w('form_subline'))}</span></div>
 <div class="rt-two"><label>First name<input name="first_name" autocomplete="given-name" required></label><label>Last name<input name="last_name" autocomplete="family-name" required></label></div>
 <div class="rt-two"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel"></label></div>
 ${roomSelect}
 <fieldset class="rt-chips"><legend>Who's coming</legend>${['Just me', 'Me and one other'].map((v, i) => `<label><input type="radio" name="party" value="${v}"${i ? '' : ' checked'}><span>${v}</span></label>`).join('')}</fieldset>
 <label>Anything you'd like to ask? <span>(optional)</span><textarea name="message" rows="3"></textarea></label>
 <label class="rt-check"><input type="checkbox" name="consent" value="yes" required><span>I'm happy for Vanessa to contact me about this retreat. See our <a href="/privacy">privacy policy</a>.</span></label>
-<button class="rt-btn" type="submit">It's a yes from me <span aria-hidden="true">→</span></button>
+<button class="rt-btn" type="submit">${escape(w('form_button'))} <span aria-hidden="true">→</span></button>
 </form></div></div></section>`;
   // Under the invitation, straight after it, when the invitation is shown.
   const at = out.findIndex((part) => part.startsWith('<section class="rt-intro"'));
@@ -415,6 +482,7 @@ const formDefinition = `<form name="${FORM_NAME}" data-netlify="true" netlify-ho
 // that nothing is booked yet. `back` is where "Back to the retreat" goes.
 function renderThankYou(data, {back = '/retreats'} = {}) {
   const t = data ? data.thank_you : {heading: 'Thank you. *Your request is with Vanessa.*', message: 'Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone.'};
+  const w = wordingOf(data);
   const photo = data?.hero.image || '/images/retreat-coast.jpg';
   const clip = data ? [t.video, data.hero.video].find(has) : '';
   const media = clip
@@ -426,14 +494,14 @@ function renderThankYou(data, {back = '/retreats'} = {}) {
   const ring = `Request sent · ${name} · `.repeat(Math.max(1, Math.round(46 / (name.length + 18))));
   const stamp = `<div class="rt-ty-stamp" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="rt-ty-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#rt-ty-ring" textLength="488">${escape(ring.toUpperCase())}</textPath></text></svg><span>✓</span></div>`;
   const chips = data ? [['Dates', data.facts.dates], ['Where', data.facts.location], ['Length', data.facts.length]].filter(([, v]) => has(v)) : [];
-  const deposit = data && has(data.rooms.deposit) ? `<div class="rt-ty-step"><small>03</small><h3>${escape(data.rooms.deposit)} secures your place</h3><p>${has(data.rooms.balance) ? escape(data.rooms.balance) + '. ' : ''}Only once you've spoken to Vanessa and you're happy.</p></div>` : '';
+  const deposit = data && has(data.rooms.deposit) ? `<div class="rt-ty-step"><small>03</small><h3>${escape(data.rooms.deposit)} secures your place</h3><p>${has(data.rooms.balance) ? escape(data.rooms.balance.trim().replace(/\.$/, '')) + '. ' : ''}${escape(w('ty_step3_text'))}</p></div>` : '';
   const pols = data ? data.day.timeline.filter((x) => x.image).slice(0, 4) : [];
-  const taste = pols.length >= 2 ? `<section class="rt-ty-taste"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">While you wait</span><h2>A taste of what's ahead.</h2>${has(data.facts.location) ? `<p>A typical day in ${escape(data.facts.location.split(',')[0])}.</p>` : ''}</div><ol class="rt-ty-pols">${pols.map((x, i) => `<li style="--tilt:${TILTS[i % TILTS.length]}deg;--i:${i}"><figure class="rt-pol">${img(x.image, x.image_alt)}</figure><b>${escape(x.time)}</b><span>${escape(x.activity)}</span></li>`).join('')}</ol></div></section>` : '';
+  const taste = pols.length >= 2 ? `<section class="rt-ty-taste"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('ty_taste_label'))}</span><h2>${accent(w('ty_taste_heading'))}</h2>${has(data.facts.location) ? `<p>A typical day in ${escape(data.facts.location.split(',')[0])}.</p>` : ''}</div><ol class="rt-ty-pols">${pols.map((x, i) => `<li style="--tilt:${TILTS[i % TILTS.length]}deg;--i:${i}"><figure class="rt-pol">${img(x.image, x.image_alt)}</figure><b>${escape(x.time)}</b><span>${escape(x.activity)}</span></li>`).join('')}</ol></div></section>` : '';
   return `<main id="main" class="rt rt-ty"${paletteStyle(data)}>
 <section class="rt-hero rt-ty-hero">${media}<div class="rt-wrap rt-ty-inner">${stamp}<span class="rt-eyebrow">${label}</span><h1>${accent(t.heading)}</h1>${has(t.message) ? `<p>${escape(t.message)}</p>` : ''}${chips.length ? `<ul class="rt-ty-chips">${chips.map(([k, v]) => `<li><small>${k}</small>${escape(v)}</li>`).join('')}</ul>` : ''}</div></section>
-<section class="rt-ty-next"><div class="rt-wrap"><h2>What happens next.</h2><div class="rt-ty-steps${deposit ? '' : ' rt-n2'}"><div class="rt-ty-step rt-done"><small>Done</small><h3>Request sent</h3><p>Your details are with Vanessa. Nothing is booked and no payment has been taken.</p></div><div class="rt-ty-step"><small>02</small><h3>Vanessa gets in touch</h3><p>By email or phone. She'll answer your questions and talk you through the rooms.</p></div>${deposit}</div><p class="rt-ty-help">Nothing in your inbox after a couple of days? Check your junk folder, or <a href="/contact">get in touch</a>.</p></div></section>
+<section class="rt-ty-next"><div class="rt-wrap"><h2>${accent(w('ty_next_heading'))}</h2><div class="rt-ty-steps${deposit ? '' : ' rt-n2'}"><div class="rt-ty-step rt-done"><small>Done</small><h3>${escape(w('ty_step1'))}</h3><p>${escape(w('ty_step1_text'))}</p></div><div class="rt-ty-step"><small>02</small><h3>${escape(w('ty_step2'))}</h3><p>${escape(w('ty_step2_text'))}</p></div>${deposit}</div><p class="rt-ty-help">${linked(w('ty_help'), '/contact')}</p></div></section>
 ${taste}
-<section class="rt-ty-mean"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">In the meantime</span><h2>Practise with us before you go.</h2><p>Join a class at the Clitheroe studio and meet some of the people you'll be on retreat with.</p><div class="rt-ty-btns"><a class="rt-btn" href="/classes">See the timetable <span aria-hidden="true">→</span></a><a class="rt-btn rt-light" href="${escape(back)}">Back to the retreat</a></div></div>${img('/images/staff/vanessa.jpg', 'Vanessa, founder of Vanessa Flow Yoga', 'rt-ty-host')}</div></div></section>
+<section class="rt-ty-mean"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">${escape(w('ty_mean_label'))}</span><h2>${accent(w('ty_mean_heading'))}</h2><p>${escape(w('ty_mean_text'))}</p><div class="rt-ty-btns"><a class="rt-btn" href="/classes">${escape(w('ty_mean_button'))} <span aria-hidden="true">→</span></a><a class="rt-btn rt-light" href="${escape(back)}">${escape(w('ty_back_button'))}</a></div></div>${img('/images/staff/vanessa.jpg', 'Vanessa, founder of Vanessa Flow Yoga', 'rt-ty-host')}</div></div></section>
 ${formDefinition}
 </main>`;
 }
@@ -458,4 +526,4 @@ function previewPage(shellPage, data, {base = '/', known = null, mediaUrl = null
     .replace(/<\/body>/i, () => guard + '</body>');
 }
 
-module.exports = {SCHEMA, READABLE, readable, PALETTE, whiteContrast, FORM_NAME, THANK_YOU_PATH, REVIEW_PATH, LIMITS, COUNTS, GALLERY_STYLES, blank, validate, isLive, pickLive, render, renderThankYou, previewPage, lines, escape};
+module.exports = {WORDING, SCHEMA, READABLE, readable, PALETTE, whiteContrast, FORM_NAME, THANK_YOU_PATH, REVIEW_PATH, LIMITS, COUNTS, GALLERY_STYLES, blank, validate, isLive, pickLive, render, renderThankYou, previewPage, lines, escape};
