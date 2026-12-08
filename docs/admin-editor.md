@@ -88,6 +88,14 @@ It uses the same `retreat-enquiry` form, so the page can be shared for review an
 its forms tested before it goes live. The admin shows this link while a retreat is
 not live.
 
+Thank-you page (8 December 2026): takes the retreat's own colours, plays
+`thank_you.video` (new optional 2.1 field, an MP4 like the hero video; falls back
+to the hero video, then the hero photo), shows the dates as chips, the next steps,
+and up to four photos from the day as polaroids. Its wording says plainly that
+nothing is booked and no payment has been taken. The review copy's forms post to
+`/retreat-preview/<file name>-thank-you`, built the same way for that retreat;
+the live page's forms post to `/retreat-thank-you` as before.
+
 Testing: `admin-app/tests/retreat-page.test.mjs`. A sample retreat lives in
 `admin-app/tests/fixtures/retreats/`; build with
 `VFY_RETREATS_DIR=admin-app/tests/fixtures/retreats node scripts/build-site.cjs`

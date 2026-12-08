@@ -359,9 +359,12 @@ body.rt-few .rt-facts{top:116px}
 .rt-gal-tile{border-radius:20px}
 /* Gallery photos do not drift inside their frame, so they are not enlarged either: sharper */
 .rt-gal-tile>img{scale:1;transition:scale 1.6s var(--ease)}
+/* From six photos there is a three-column gallery for wide screens and a two-column copy for phones */
+.rt-cols.rt-cols-narrow{display:none}
 .rt-gal-tile:hover>img{scale:1.06}
 @media (max-width:860px){
   .rt-cols{--run:90px;gap:8px;height:64vh;border-radius:14px}.rt-col{gap:8px}
+  .rt-cols.rt-cols-wide{display:none}.rt-cols.rt-cols-narrow{display:grid;height:92vh}
   .rt-drift{margin:0 -8px}.rt-drift .rt-gal-tile{width:62vw;margin-right:10px;border-radius:14px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -537,4 +540,57 @@ body.rt-few .rt-facts{top:116px}
   .rt-anim [data-rv] .rt-pol{rotate:var(--tilt,0deg)!important}
   .rt-anim [data-rv] img{filter:none!important}
   .rt-anim .rt-mark{background-size:100% 100%;transition:none}
+}
+
+/* ===== Thank-you page, in the retreat's own look (8 Dec 2026) =====
+   The retreat's clip or photo behind a turning "Request sent" stamp, the
+   dates as chips, the steps, then polaroids from the day dropping in. */
+.rt .rt-ty-hero{min-height:min(820px,94vh);align-items:center;padding:150px 0 90px}
+.rt-ty-hero::after{background:linear-gradient(180deg,rgba(22,25,26,.45) 0%,rgba(22,25,26,.2) 40%,rgba(22,25,26,.82) 100%),linear-gradient(90deg,rgba(22,25,26,.55) 0%,transparent 75%)}
+.rt-ty-inner{position:relative}
+.rt-ty-hero h1{max-width:980px;font-size:clamp(44px,6.2vw,92px);line-height:.94;margin:0}
+.rt-ty-hero h1 .rt-accent{color:var(--yellow)}
+.rt-ty-hero p{font-size:20px;max-width:620px;margin:26px 0 0;opacity:.95}
+.rt-ty-stamp{position:relative;width:160px;height:160px;margin-bottom:30px;color:#fff}
+.rt-ty-stamp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:rtSpin 22s linear infinite}
+.rt-ty-stamp text{font:800 15px var(--sans);fill:currentColor}
+.rt-ty-stamp span{position:absolute;inset:38px;border-radius:50%;background:var(--yellow);color:var(--rt-ink-deep);display:grid;place-items:center;font:900 38px var(--sans);box-shadow:0 14px 40px rgba(0,0,0,.3);animation:rtPop .9s var(--ease) .3s both}
+.rt-ty-chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:34px 0 0;padding:0}
+.rt-ty-chips li{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 18px;font:700 15px var(--sans)}
+.rt-ty-chips small{font:800 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-right:8px}
+.rt-ty-hero .rt-eyebrow{color:#fff;opacity:.9}
+.rt-ty-inner>*{animation:rtRise 1.1s var(--ease) both}
+.rt-ty-inner>:nth-child(2){animation-delay:.15s}.rt-ty-inner>:nth-child(3){animation-delay:.25s}.rt-ty-inner>:nth-child(4){animation-delay:.4s}.rt-ty-inner>:nth-child(5){animation-delay:.55s}
+@keyframes rtSpin{to{rotate:360deg}}
+@keyframes rtPop{from{scale:0;rotate:-40deg}to{scale:1;rotate:0deg}}
+.rt-ty-step.rt-done h3::before{content:'✓';display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rt-detail,var(--rt-mint-text));color:#fff;font-size:15px;margin-right:10px;vertical-align:3px}
+.rt .rt-ty-taste{background:var(--rt-ink-deep);color:#fff;padding:110px 0 120px;overflow:hidden}
+.rt-ty-taste .rt-sec-head h2{color:#fff}.rt-ty-taste .rt-sec-head p{color:rgba(255,255,255,.75)}.rt-ty-taste .rt-eyebrow{color:var(--yellow)}
+.rt-ty-pols{--pw:230px;display:flex;justify-content:center;gap:34px;list-style:none;margin:60px 0 0;padding:0}
+.rt-ty-pols li{flex:none;width:var(--pw);text-align:center}
+.rt-ty-pols li:nth-child(even){margin-top:46px}
+.rt-ty-pols .rt-pol{margin:0 0 22px;height:auto;padding-bottom:44px}
+.rt-ty-pols b{display:block;font:900 22px var(--sans);letter-spacing:-.03em;color:var(--yellow)}
+.rt-ty-pols span{display:block;margin-top:4px;color:rgba(255,255,255,.85);font-size:16px}
+.rt-anim .rt-ty-pols li{opacity:0;translate:0 -50px;rotate:calc(var(--tilt) * 5);transition:opacity 1s var(--ease),translate 1.4s var(--ease),rotate 1.6s var(--ease);transition-delay:calc(var(--i) * .14s)}
+.rt-anim .rt-ty-pols.rt-in li{opacity:1;translate:0 0;rotate:0deg}
+@media (max-width:860px){
+  .rt .rt-ty-hero{padding:130px 0 60px;align-items:flex-end}
+  .rt-ty-stamp{width:116px;height:116px;margin-bottom:22px}.rt-ty-stamp span{inset:27px;font-size:30px}
+  .rt-ty-hero p{font-size:17.5px}
+  .rt .rt-ty-taste{padding:76px 0 84px}
+  .rt-ty-pols{--pw:min(42vw,200px);flex-wrap:wrap;gap:22px 16px}
+  .rt-ty-pols li:nth-child(even){margin-top:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rt-ty-stamp svg,.rt-ty-stamp span,.rt-ty-inner>*{animation:none}
+}
+
+/* A background clip sits over its photo and fades in once it is playing, so there is no jump */
+.rt-hero video.rt-clip{opacity:0;transition:opacity 1.4s var(--ease)}
+.rt-hero video.rt-clip.rt-playing{opacity:1}
+/* Phones: lift the cookie and chat buttons above the bottom "Save my spot" bar */
+@media (max-width:860px){
+  body.rt-page .cookie-fab{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.rt-page .momence-webchat-dropdown_button{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }

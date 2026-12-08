@@ -356,11 +356,19 @@ const retreatPage = require('../shared/retreat-page.cjs');
   // Review copies: every retreat is also built at /retreat-preview/<file name>,
   // noindex and linked from nowhere, so it can be shared for review and its
   // enquiry forms tested before "Make this the live retreats page" is ticked.
+  // Its forms land on its own thank-you page (<file name>-thank-you), in its
+  // own colours, which links back to the review copy.
   for (const entry of entries) {
-    const view = retreatPage.render(entry.data);
+    const at = retreatPage.REVIEW_PATH + entry.slug;
+    const view = retreatPage.render(entry.data, {thankYouPath: `${at}-thank-you`});
     fs.mkdirSync(path.join(out, retreatPage.REVIEW_PATH), {recursive: true});
     fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}.html`), page(view.main, {
-      ...view, path: retreatPage.REVIEW_PATH + entry.slug, noindex: true,
+      ...view, path: at, noindex: true,
+    }));
+    fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}-thank-you.html`), page(retreatPage.renderThankYou(entry.data, {back: at}), {
+      title: `Thank you · ${entry.data.title} · Vanessa Flow Yoga`,
+      description: 'Thank you. Vanessa will be in touch personally.',
+      image: entry.data.hero.image, path: `${at}-thank-you`, noindex: true,
     }));
     console.log(`Retreat page: built the review copy at ${retreatPage.REVIEW_PATH}${entry.slug}`);
   }

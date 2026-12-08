@@ -370,7 +370,7 @@ function retreatEditor(container){
 
   s=section(14,'Save my spot form and thank-you page','The form under the invitation and at the bottom of the page, and the page people land on after sending it.')
   g=grid(s);input(g,d.enquiry,'heading','Form heading',L.enquiry.heading,'text',null,{wide:true,hint:stars});input(g,d.enquiry,'intro','Form introduction',L.enquiry.intro,'textarea');photo(g,d.enquiry,'image','image_alt','Photo beside the top form (optional)');photo(g,d.enquiry,'image2','image2_alt','Photo beside the bottom form (optional)')
-  s.appendChild(el('h3','rt-ed__mini','Thank-you page'));g=grid(s);input(g,d.thank_you,'heading','Heading',L.thank_you.heading,'text',null,{wide:true,hint:stars});input(g,d.thank_you,'message','Message',L.thank_you.message,'textarea')
+  s.appendChild(el('h3','rt-ed__mini','Thank-you page'));g=grid(s);input(g,d.thank_you,'heading','Heading',L.thank_you.heading,'text',null,{wide:true,hint:stars});input(g,d.thank_you,'message','Message',L.thank_you.message,'textarea');input(g,d.thank_you,'video','Background video (optional)',500,'video','videos/retreats',{wide:true,hint:'Plays behind the thank-you message. Leave empty to use the top-of-page video or photo.'})
   s.appendChild(el('div','note','Each form arrives as an email from Netlify Forms. Who receives it is set in the Netlify form notifications, not here.'))
 
   s=section(15,'Colours','Optional. Give this retreat its own colours. They are used across this retreat page and its thank-you page, not the site menu or footer. Use Preview to check them.')

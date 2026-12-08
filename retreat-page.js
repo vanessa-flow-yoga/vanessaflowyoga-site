@@ -5,6 +5,8 @@
   'use strict';
   var video = document.querySelector('[data-rt-video]');
   if (video) {
+    // The photo underneath shows until the clip is actually playing, then the clip fades in.
+    video.addEventListener('playing', function () { video.classList.add('rt-playing'); }, {once: true});
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var saveData = navigator.connection && navigator.connection.saveData;
     var start = function () {
@@ -87,6 +89,8 @@
       seen.observe(node);
     });
   });
+  // Thank-you polaroids drop in together once their row is on screen.
+  main.querySelectorAll('.rt-ty-pols').forEach(function (row) { seen.observe(row); });
   // Read-along text is never hidden; it only marks itself in so highlights draw.
   readers.forEach(function (r) { seen.observe(r.el); });
   // Photos inside highlight cards settle once their card is in.
@@ -105,12 +109,19 @@
     if (img) drifting.push({frame: node, img: img, speed: parseFloat(node.getAttribute('data-par')) || 0.1, now: 0, goal: 0});
   });
   // Gallery columns: odd columns rise and even ones sink as the gallery passes.
-  var cols = main.querySelector('.rt-cols');
-  var colEls = cols ? Array.prototype.slice.call(cols.querySelectorAll('.rt-col')) : [];
+  // From six photos there are two copies (three columns, and two for phones);
+  // only the one on screen is moved.
+  var allCols = Array.prototype.slice.call(main.querySelectorAll('.rt-cols'));
+  var cols = null, colEls = [];
   var colNow = 0, run = 150;
-  var measureCols = function () { if (cols) run = parseFloat(getComputedStyle(cols).getPropertyValue('--run')) || 150; };
+  var measureCols = function () {
+    cols = allCols.filter(function (c) { return c.offsetHeight > 0; })[0] || null;
+    colEls = cols ? Array.prototype.slice.call(cols.querySelectorAll('.rt-col')) : [];
+    if (cols) run = parseFloat(getComputedStyle(cols).getPropertyValue('--run')) || 150;
+  };
   measureCols();
-  var hero = main.querySelector('.rt-hero .rt-poster');
+  var heroes = Array.prototype.slice.call(main.querySelectorAll('.rt-hero .rt-poster'));
+  var hero = heroes[0];
   var heroText = main.querySelector('.rt-hero-inner');
   var heroNow = 0;
 
@@ -144,7 +155,7 @@
     var ease = function (now, goal) { var next = now + (goal - now) * 0.12; if (Math.abs(goal - next) > 0.05) moving = true; else next = goal; return next; };
     if (hero && y < view * 1.4) {
       heroNow = ease(heroNow, y * 0.35);
-      hero.style.setProperty('--rt-par', heroNow.toFixed(1) + 'px');
+      heroes.forEach(function (h) { h.style.setProperty('--rt-par', heroNow.toFixed(1) + 'px'); });
       if (heroText) heroText.style.setProperty('--rt-hy', Math.min(y / (view * 0.75), 1).toFixed(3));
     }
     // Measure everything first, then move, so the browser lays out once a frame.

@@ -75,6 +75,29 @@ test('the thank-you page always carries the hidden form definition', () => {
   assert.ok(retreatPage.renderThankYou(sample).includes('£300 deposit'))
 })
 
+test('the thank-you page says nothing is booked, plays the retreat clip and links back', () => {
+  const data = copy()
+  data.thank_you.video = '/videos/retreats/clip.mp4'
+  data.day.timeline = [1, 2, 3, 4, 5].map((n) => ({time: `${n}:00`, activity: `Thing ${n}`, image: `/images/retreats/t${n}.webp`, image_alt: `Day ${n}`}))
+  assert.equal(retreatPage.validate(data), null)
+  const html = retreatPage.renderThankYou(data, {back: '/retreat-preview/somewhere'})
+  assert.match(html, /Nothing is booked/)
+  assert.doesNotMatch(html, /saved your spot|spot is saved/i)
+  assert.match(html, /<source data-src="\/videos\/retreats\/clip\.mp4"/)
+  assert.match(html, /rt-ty-stamp[\s\S]*REQUEST SENT/)
+  // Up to four photos from the day, as polaroids.
+  assert.equal((html.match(/<figure class="rt-pol">/g) || []).length, 4)
+  assert.match(html, /href="\/retreat-preview\/somewhere">Back to the retreat/)
+  // Without its own clip it uses the hero video, then the hero photo.
+  data.thank_you.video = ''
+  data.hero.video = ''
+  assert.doesNotMatch(retreatPage.renderThankYou(data), /<video/)
+  data.thank_you.video = 'clip.mov'
+  assert.match(retreatPage.validate(data), /thank-you page/)
+  // The form can post to another thank-you page (the review copy's own).
+  assert.match(retreatPage.render(copy(), {thankYouPath: '/retreat-preview/x-thank-you'}).main, /action="\/retreat-preview\/x-thank-you"/)
+})
+
 test('timeline and list lines are trimmed and blank lines dropped', () => {
   assert.deepEqual(retreatPage.lines(' one \n\n two\n'), ['one', 'two'])
 })
@@ -211,7 +234,10 @@ test('the gallery moves as columns by default, or as a drifting row; other style
   const six = structuredClone(data)
   six.photos = [1, 2, 3, 4, 5, 6].map((n) => ({image: `/images/retreats/p${n}.webp`, alt: `Photo ${n}`}))
   const wide = retreatPage.render(six).main
-  assert.match(wide, /rt-cols rt-c3"><div class="rt-col" data-col="1"><div[^>]*><img src="\/images\/retreats\/p2\.webp"/)
+  assert.match(wide, /rt-cols rt-c3 rt-cols-wide"><div class="rt-col" data-col="1"><div[^>]*><img src="\/images\/retreats\/p2\.webp"/)
+  // ...plus a two-column copy for phones, starting with the first photo.
+  assert.match(wide, /rt-cols rt-c2 rt-cols-narrow"><div class="rt-col" data-col="1"><div[^>]*><img src="\/images\/retreats\/p1\.webp"/)
+  assert.equal((wide.match(/class="rt-gal-tile/g) || []).length, 12)
   assert.match(wide, /<div class="rt-col" data-col="-1"><div[^>]*><img src="\/images\/retreats\/p1\.webp"[^>]*><\/div><div[^>]*><img src="\/images\/retreats\/p4\.webp"[^>]*><\/div><\/div>/)
   data.gallery_style = 'drift'
   assert.equal(retreatPage.validate(data), null)

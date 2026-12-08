@@ -229,7 +229,7 @@
     "intro": "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms, answer your questions and hold your place while you decide."
   },
   "thank_you": {
-    "heading": "Your spot is saved. *That's with Vanessa.*",
-    "message": "Thank you for saying yes. Vanessa reads every one of these herself and will be in touch personally by email or phone."
+    "heading": "Thank you. *Your request is with Vanessa.*",
+    "message": "Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone."
   }
 }

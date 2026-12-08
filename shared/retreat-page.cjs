@@ -38,7 +38,8 @@
 //   travel_photo: {image, image_alt}                           optional background for getting there (2.1)
 //   faqs[]:     {question, answer}
 //   enquiry:    {heading, intro, image, image_alt, image2, image2_alt}   photos beside the top form (image) and the bottom form (image2), optional (2.1)
-//   thank_you:  {heading (accent), message}
+//   thank_you:  {heading (accent), message, video}   video optional (2.1): background clip for the
+//               thank-you page; without it the hero video, then the hero photo, is used
 //   palette:    {accent, highlight, pop, card, detail, soft, base, dark, deep}   optional, added in 2.1;
 //               each "#rrggbb" or "" for the site colour (see PALETTE below)
 // }
@@ -130,8 +131,8 @@ function blank() {
     travel: [1, 2, 3].map(() => ({heading: '', text: ''})),
     travel_photo: {image: '', image_alt: ''},
     faqs: [{question: 'How do I book?', answer: 'Fill in the Save my spot form at the bottom of this page. Vanessa will get in touch personally to answer your questions, confirm your room and arrange your deposit.'}],
-    enquiry: {image: '', image_alt: '', image2: '', image2_alt: '', heading: 'Save your spot.', intro: "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms, answer your questions and hold your place while you decide."},
-    thank_you: {heading: "Your spot is saved. *That's with Vanessa.*", message: 'Thank you for saying yes. Vanessa reads every one of these herself and will be in touch personally by email or phone.'},
+    enquiry: {image: '', image_alt: '', image2: '', image2_alt: '', heading: 'Save your spot.', intro: "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms and answer your questions. Nothing is booked until you're ready."},
+    thank_you: {heading: 'Thank you. *Your request is with Vanessa.*', message: 'Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone to answer your questions and talk you through the next step.', video: ''},
   };
 }
 
@@ -244,6 +245,7 @@ function validate(data) {
     photo(data.enquiry.image, 'top form photo'), text(data.enquiry.image_alt, L.photo_alt, 'top form photo description'),
     photo(data.enquiry.image2, 'bottom form photo'), text(data.enquiry.image2_alt, L.photo_alt, 'bottom form photo description'));
   add(text(data.thank_you.heading, L.thank_you.heading, 'thank-you heading', true), text(data.thank_you.message, L.thank_you.message, 'thank-you message'));
+  if (data.thank_you.video && !validVideo(data.thank_you.video)) add('Choose an MP4 video from the website or an HTTPS MP4 link for the thank-you page.');
   // Optional: older files have no palette at all.
   if (data.palette !== undefined) {
     if (!data.palette || typeof data.palette !== 'object' || Array.isArray(data.palette)) add('Check the colours.');
@@ -280,7 +282,7 @@ const heroTag = (value) => {
 };
 const TILTS = [-2.4, 1.8, -1.3, 2.2, -1.9, 1.2, -2.1, 1.6];
 
-function render(data) {
+function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
   const out = [];
   const h = data.hero, f = data.facts;
   const cta = (cls = '') => `<a class="rt-btn${cls}" href="#book">Save my spot <span aria-hidden="true">→</span></a>`;
@@ -289,7 +291,7 @@ function render(data) {
   if (data.last_few_places) out.push(`<div class="rt-urgency" role="status"><span class="rt-dot" aria-hidden="true"></span><b>Last few places left.</b> <a href="#book">Save my spot →</a></div>`);
 
   const media = has(h.video)
-    ? `<video class="rt-poster" muted loop playsinline preload="none" poster="${escape(h.image)}" aria-hidden="true" data-rt-video><source data-src="${escape(h.video)}" type="video/mp4"></video>`
+    ? `${img(h.image, h.image_alt, 'rt-poster', ' fetchpriority="high"').replace(' loading="lazy"', '')}<video class="rt-poster rt-clip" muted loop playsinline preload="none" aria-hidden="true" data-rt-video><source data-src="${escape(h.video)}" type="video/mp4"></video>`
     : img(h.image, h.image_alt, 'rt-poster', ' fetchpriority="high"').replace(' loading="lazy"', '');
   out.push(`<section class="rt-hero">${media}<div class="rt-wrap rt-hero-inner"><div>${has(h.eyebrow) ? heroTag(h.eyebrow) : ''}<h1>${accent(h.heading)}</h1></div><div class="rt-hero-side"><p>${escape(h.intro)}</p><div class="rt-hero-ctas">${cta(' rt-yellow')}${data.included.yes.length ? '<a class="rt-btn rt-ghost" href="#included">What\'s included</a>' : ''}</div></div></div></section>`);
   out.push(`<div class="rt-facts"><div class="rt-wrap">${facts.map(([k, v]) => `<div class="rt-fact"><small>${k}</small><b>${escape(v)}</b></div>`).join('')}${cta()}</div></div>`);
@@ -315,11 +317,16 @@ function render(data) {
     // Two columns up to five photos, three from six, so every photo keeps a
     // sensible shape. Photos are dealt across the columns in turn; with three,
     // the first photo starts the middle column. The first photo is shown largest.
-    const count = data.photos.length >= 6 ? 3 : Math.min(2, data.photos.length);
-    const deal = count === 3 ? [1, 0, 2] : count === 2 ? [0, 1] : [0];
-    const cols = Array.from({length: count}, () => []);
-    data.photos.forEach((p, i) => cols[deal[i % count]].push(p));
-    out.push(`<section class="rt-gallery rt-gal-cols"><div class="rt-cols rt-c${count}">${cols.map((c, i) => `<div class="rt-col" data-col="${i % 2 ? -1 : 1}">${c.map((p) => galTile(p)).join('')}</div>`).join('')}</div></section>`);
+    // Phones always get two columns: from six photos a two-column copy is built
+    // too, and the stylesheet shows one or the other.
+    const columns = (count, extra) => {
+      const deal = count === 3 ? [1, 0, 2] : count === 2 ? [0, 1] : [0];
+      const cols = Array.from({length: count}, () => []);
+      data.photos.forEach((p, i) => cols[deal[i % count]].push(p));
+      return `<div class="rt-cols rt-c${count}${extra}">${cols.map((c, i) => `<div class="rt-col" data-col="${i % 2 ? -1 : 1}">${c.map((p) => galTile(p)).join('')}</div>`).join('')}</div>`;
+    };
+    const many = data.photos.length >= 6;
+    out.push(`<section class="rt-gallery rt-gal-cols">${many ? columns(3, ' rt-cols-wide') + columns(2, ' rt-cols-narrow') : columns(Math.min(2, data.photos.length), '')}</section>`);
   }
 
   const stories = data.stories.filter((s) => has(s.heading) || has(s.text));
@@ -365,8 +372,8 @@ function render(data) {
     const [src, alt] = id === 'book-top' ? [data.enquiry.image, data.enquiry.image_alt] : [data.enquiry.image2, data.enquiry.image2_alt];
     return src ? {src, alt} : null;
   };
-  const book = (id, extra = '', photo = photoFor(id)) => `<section class="rt-book${extra}" id="${id}"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">Places now open</span><h2>${accent(data.enquiry.heading)}</h2>${has(data.enquiry.intro) ? `<p>${escape(data.enquiry.intro)}</p>` : ''}<ul class="rt-final-points"><li>No payment until you're sure</li><li>Vanessa replies personally</li><li>Your place held while you decide</li></ul>${factsShort.length ? `<div class="rt-final-facts">${factsShort.map(([k, v]) => `<div><small>${k}</small><b>${escape(v)}</b></div>`).join('')}</div>` : ''}${photo ? frame(photo.src, photo.alt, 'rt-final-photo', 0.08) : ''}</div>
-<form class="rt-final-card rt-enquiry" name="${FORM_NAME}" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="${THANK_YOU_PATH}" aria-label="Save my spot form">
+  const book = (id, extra = '', photo = photoFor(id)) => `<section class="rt-book${extra}" id="${id}"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">Places now open</span><h2>${accent(data.enquiry.heading)}</h2>${has(data.enquiry.intro) ? `<p>${escape(data.enquiry.intro)}</p>` : ''}<ul class="rt-final-points"><li>No payment until you're sure</li><li>Vanessa replies personally</li><li>Nothing is booked until you say yes</li></ul>${factsShort.length ? `<div class="rt-final-facts">${factsShort.map(([k, v]) => `<div><small>${k}</small><b>${escape(v)}</b></div>`).join('')}</div>` : ''}${photo ? frame(photo.src, photo.alt, 'rt-final-photo', 0.08) : ''}</div>
+<form class="rt-final-card rt-enquiry" name="${FORM_NAME}" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="${escape(thankYouPath)}" aria-label="Save my spot form">
 <input type="hidden" name="form-name" value="${FORM_NAME}"><input type="hidden" name="retreat" value="${escape(data.title)}">
 <p class="hp-field" hidden aria-hidden="true"><label>Leave this empty: <input name="bot-field"></label></p>
 <div class="rt-form-head"><b>Save my spot</b><span>Takes a minute. No payment now.</span></div>
@@ -403,15 +410,30 @@ ${roomSelect}
 // (and its email notification) even while the teaser is showing.
 const formDefinition = `<form name="${FORM_NAME}" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input name="retreat"><input name="first_name"><input name="last_name"><input name="email"><input name="phone"><input name="room"><input name="party"><textarea name="message"></textarea><input name="consent"><input name="bot-field"></form>`;
 
-function renderThankYou(data) {
-  const t = data ? data.thank_you : {heading: "Thank you. *That's with Vanessa.*", message: 'Vanessa reads every enquiry herself and will be in touch personally by email or phone.'};
+// The page people land on after sending the form. It takes the retreat's own
+// colours, its background clip and the photos from its day, and says plainly
+// that nothing is booked yet. `back` is where "Back to the retreat" goes.
+function renderThankYou(data, {back = '/retreats'} = {}) {
+  const t = data ? data.thank_you : {heading: 'Thank you. *Your request is with Vanessa.*', message: 'Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone.'};
   const photo = data?.hero.image || '/images/retreat-coast.jpg';
-  const label = data ? [data.title, data.facts.dates].filter(has).map(escape).join(' · ') : 'Retreats';
-  const deposit = data && has(data.rooms.deposit) ? `<div class="rt-ty-step"><small>03</small><h3>${escape(data.rooms.deposit)}</h3><p>${has(data.rooms.balance) ? escape(data.rooms.balance) : 'Pay the deposit to secure your place.'}</p></div>` : '';
+  const clip = data ? [t.video, data.hero.video].find(has) : '';
+  const media = clip
+    ? `${img(photo, '', 'rt-poster').replace(' loading="lazy"', '')}<video class="rt-poster rt-clip" muted loop playsinline preload="none" aria-hidden="true" data-rt-video><source data-src="${escape(clip)}" type="video/mp4"></video>`
+    : img(photo, '', 'rt-poster').replace(' loading="lazy"', '');
+  const name = data ? (plain(data.hero.heading).trim() || data.title).replace(/[.!,]+$/, '') : 'Retreats';
+  const label = data ? [name, data.facts.dates].filter(has).map(escape).join(' · ') : 'Retreats';
+  // The ring holds about 46 letters; repeat the words to fill it without crowding.
+  const ring = `Request sent · ${name} · `.repeat(Math.max(1, Math.round(46 / (name.length + 18))));
+  const stamp = `<div class="rt-ty-stamp" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="rt-ty-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#rt-ty-ring" textLength="488">${escape(ring.toUpperCase())}</textPath></text></svg><span>✓</span></div>`;
+  const chips = data ? [['Dates', data.facts.dates], ['Where', data.facts.location], ['Length', data.facts.length]].filter(([, v]) => has(v)) : [];
+  const deposit = data && has(data.rooms.deposit) ? `<div class="rt-ty-step"><small>03</small><h3>${escape(data.rooms.deposit)} secures your place</h3><p>${has(data.rooms.balance) ? escape(data.rooms.balance) + '. ' : ''}Only once you've spoken to Vanessa and you're happy.</p></div>` : '';
+  const pols = data ? data.day.timeline.filter((x) => x.image).slice(0, 4) : [];
+  const taste = pols.length >= 2 ? `<section class="rt-ty-taste"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">While you wait</span><h2>A taste of what's ahead.</h2>${has(data.facts.location) ? `<p>A typical day in ${escape(data.facts.location.split(',')[0])}.</p>` : ''}</div><ol class="rt-ty-pols">${pols.map((x, i) => `<li style="--tilt:${TILTS[i % TILTS.length]}deg;--i:${i}"><figure class="rt-pol">${img(x.image, x.image_alt)}</figure><b>${escape(x.time)}</b><span>${escape(x.activity)}</span></li>`).join('')}</ol></div></section>` : '';
   return `<main id="main" class="rt rt-ty"${paletteStyle(data)}>
-<section class="rt-hero rt-ty-hero">${img(photo, '', 'rt-poster').replace(' loading="lazy"', '')}<div class="rt-wrap"><div class="rt-ty-tick" aria-hidden="true">✓</div><span class="rt-eyebrow">${label}</span><h1>${accent(t.heading)}</h1>${has(t.message) ? `<p>${escape(t.message)}</p>` : ''}</div></section>
-<section class="rt-ty-next"><div class="rt-wrap"><h2>What happens next.</h2><div class="rt-ty-steps${deposit ? '' : ' rt-n2'}"><div class="rt-ty-step rt-done"><small>Done</small><h3>You've saved your spot</h3><p>Your details are with Vanessa. No payment has been taken.</p></div><div class="rt-ty-step"><small>02</small><h3>Vanessa gets in touch</h3><p>By email or phone. She'll answer your questions and confirm your room.</p></div>${deposit}</div><p class="rt-ty-help">Nothing in your inbox after a couple of days? Check your junk folder, or <a href="/contact">get in touch</a>.</p></div></section>
-<section class="rt-ty-mean"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">In the meantime</span><h2>Practise with us before you go.</h2><p>Join a class at the Clitheroe studio and meet some of the people you'll be on retreat with.</p><div class="rt-ty-btns"><a class="rt-btn" href="/classes">See the timetable <span aria-hidden="true">→</span></a><a class="rt-btn rt-light" href="/retreats">Back to the retreat</a></div></div>${img('/images/staff/vanessa.jpg', 'Vanessa, founder of Vanessa Flow Yoga', 'rt-ty-host')}</div></div></section>
+<section class="rt-hero rt-ty-hero">${media}<div class="rt-wrap rt-ty-inner">${stamp}<span class="rt-eyebrow">${label}</span><h1>${accent(t.heading)}</h1>${has(t.message) ? `<p>${escape(t.message)}</p>` : ''}${chips.length ? `<ul class="rt-ty-chips">${chips.map(([k, v]) => `<li><small>${k}</small>${escape(v)}</li>`).join('')}</ul>` : ''}</div></section>
+<section class="rt-ty-next"><div class="rt-wrap"><h2>What happens next.</h2><div class="rt-ty-steps${deposit ? '' : ' rt-n2'}"><div class="rt-ty-step rt-done"><small>Done</small><h3>Request sent</h3><p>Your details are with Vanessa. Nothing is booked and no payment has been taken.</p></div><div class="rt-ty-step"><small>02</small><h3>Vanessa gets in touch</h3><p>By email or phone. She'll answer your questions and talk you through the rooms.</p></div>${deposit}</div><p class="rt-ty-help">Nothing in your inbox after a couple of days? Check your junk folder, or <a href="/contact">get in touch</a>.</p></div></section>
+${taste}
+<section class="rt-ty-mean"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">In the meantime</span><h2>Practise with us before you go.</h2><p>Join a class at the Clitheroe studio and meet some of the people you'll be on retreat with.</p><div class="rt-ty-btns"><a class="rt-btn" href="/classes">See the timetable <span aria-hidden="true">→</span></a><a class="rt-btn rt-light" href="${escape(back)}">Back to the retreat</a></div></div>${img('/images/staff/vanessa.jpg', 'Vanessa, founder of Vanessa Flow Yoga', 'rt-ty-host')}</div></div></section>
 ${formDefinition}
 </main>`;
 }

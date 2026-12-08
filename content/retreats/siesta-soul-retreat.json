@@ -78,6 +78,18 @@
     {
       "image": "/images/library/1st-page-i6bn7.webp",
       "alt": "A bright bedroom with a carved wooden headboard"
+    },
+    {
+      "image": "/images/retreats/vanessa-flow-yoga-photo-6dq5p.webp",
+      "alt": "Shaded seating on the villa terrace"
+    },
+    {
+      "image": "/images/retreats/cuatre-finques-by-night-6e71o.webp",
+      "alt": "The villa and pool lit up at night"
+    },
+    {
+      "image": "/images/retreats/vanessa-flow-yoga-photo-6dun5.webp",
+      "alt": "A sun hat and beach bag by the pool"
     }
   ],
   "gallery_style": "columns",
@@ -277,15 +289,16 @@
   ],
   "enquiry": {
     "heading": "Save your spot.",
-    "intro": "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms, answer your questions and hold your place while you decide.",
+    "intro": "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms and answer your questions. Nothing is booked until you're ready.",
     "image": "/images/library/room-moscatell-i6v2x.webp",
     "image_alt": "A calm bedroom with white linen and a stone headboard",
     "image2": "/images/library/room-vinya-i734g.webp",
     "image2_alt": "A sunny bedroom with doors open to the balcony"
   },
   "thank_you": {
-    "heading": "Your spot is saved. *That's with Vanessa & Cara.*",
-    "message": "Thank you for saying yes. Vanessa reads every one of these herself and will be in touch personally by email or phone."
+    "heading": "Thank you. *Your request is with Vanessa & Cara.*",
+    "message": "Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone to answer your questions and talk you through the rooms.",
+    "video": "/videos/retreats/1795976423976-download.mp4"
   },
   "palette": {
     "accent": "#b8322a",
