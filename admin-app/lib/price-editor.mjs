@@ -12,7 +12,7 @@ export function confirmPrice(plan, checked) {
 
 // A new option for the pricing page. The owner fills in the wording, link and price.
 export function newPlan(now = Date.now()) {
-  return {id: `custom-${now.toString(36)}`, name: '', kicker: '', amount: 0, period: '4 weeks', points: [], button: 'Choose this option',
+  return {id: `custom-${now.toString(36)}`, name: '', kicker: '', amount: 0, period: '4 weeks', points: [], button: 'Choose this option', group: 'pass',
     featured: false, hidden: false, booking_url: '', product_id: '', momence_confirmed_amount: null}
 }
 
@@ -38,8 +38,13 @@ export function preparePrices(data) {
     if (typeof plan.booking_url === 'string') plan.booking_url = plan.booking_url.trim()
     plan.product_id = checkout.productId(plan.booking_url) || ''
     if (Array.isArray(plan.points)) plan.points = plan.points.map((point) => String(point).trim()).filter(Boolean)
+    // A blank class count means no per-class price: store nothing.
+    for (const key of ['classes', 'unlimited_weeks']) if (plan[key] === null || plan[key] === '' || plan[key] === undefined) delete plan[key]
   }
   const error = prices.validate(copy)
   if (error) throw Error(error)
-  copy.plans.forEach((plan, index) => Object.assign(data.plans[index], plan))
+  copy.plans.forEach((plan, index) => {
+    for (const key of ['classes', 'unlimited_weeks']) if (!(key in plan)) delete data.plans[index][key]
+    Object.assign(data.plans[index], plan)
+  })
 }

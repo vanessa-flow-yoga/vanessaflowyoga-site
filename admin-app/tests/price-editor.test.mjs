@@ -78,14 +78,58 @@ test('the server rejects unsafe or conflicting price lists',()=>{
 test('pricing cards render in order, skip hidden plans and escape text',()=>{
  const data=load()
  find(data,'annual').hidden=true
+ find(data,'limited').hidden=false
  find(data,'limited').name='Limited & friends'
- const html=prices.renderCards(data.plans)
+ const html=prices.renderRows(data.plans,'page')
  assert.equal(html.includes('data-plan="annual"'),false)
  assert.equal(html.includes('data-plan="intro"'),false)
  assert.match(html,/Limited &amp; friends/)
- assert.ok(html.indexOf('data-plan="limited"')<html.indexOf('data-plan="unlimited"'))
+ assert.ok(html.indexOf('data-plan="unlimited"')<html.indexOf('data-plan="limited"'))
  assert.match(html,/<article class="way-card featured" data-plan="unlimited">\n        <span class="ribbon">Most popular<\/span>/)
- assert.match(html,/£840|£72<span class="per">\/ 4 weeks<\/span>/)
+ assert.match(html,/£72<span class="per">\/ 4 weeks<\/span>/)
+})
+test('cards sit in rows: start, class passes, memberships',()=>{
+ const data=load()
+ data.plans.push({...structuredClone(find(data,'custom-mxdnsypj')),id:'custom-dropin',name:'Drop-in',amount:15,period:'class',group:'start',classes:1,booking_url:'https://momence.com/m/990777',product_id:'990777',momence_confirmed_amount:15})
+ assert.equal(prices.validate(data),null)
+ const ids=html=>[...html.matchAll(/data-plan="([a-z0-9-]+)"/g)].map(m=>m[1])
+ assert.deepEqual(ids(prices.renderCards(data.plans,'start')),['custom-dropin'])
+ assert.equal(prices.startHeading(data.plans),'Getting started','the first row is retitled once a drop-in joins it')
+ assert.equal(prices.startHeading(load().plans),'Intro pass')
+ const rows=prices.renderRows(data.plans,'page')
+ assert.deepEqual([...rows.matchAll(/data-group="([a-z]+)"/g)].map(m=>m[1]),['pass','membership'])
+ assert.deepEqual(ids(rows),['custom-mxdnsypj','custom-mxdnp03e','ten-pack','unlimited','annual'])
+ find(data,'unlimited').hidden=true;find(data,'annual').hidden=true
+ assert.equal(prices.renderRows(data.plans,'page').includes('Memberships'),false,'an empty row is left out')
+ assert.equal(find(data,'ten-pack').group,'pass')
+ delete find(data,'ten-pack').group
+ assert.equal(prices.groupOf(find(data,'ten-pack')),'pass','plans saved before rows existed still get a row')
+})
+test('per-class prices are calculated from the price',()=>{
+ const data=load()
+ assert.equal(prices.perClass(find(data,'custom-mxdnsypj')),'£16.67 a class')
+ assert.equal(prices.perClass(find(data,'custom-mxdnp03e')),'£16 a class')
+ assert.equal(prices.perClass(find(data,'unlimited')),'£9 a class at twice a week')
+ assert.equal(prices.perClass(find(data,'annual')),'£8.08 a class at twice a week')
+ assert.equal(prices.perClass(find(data,'intro')),'£5.83 a class at twice a week')
+ assert.equal(prices.perClass({amount:15,classes:1}),'Pay as you go')
+ assert.equal(prices.perClass({amount:15}),'')
+ assert.match(prices.renderRows(data.plans,'home'),/<div class="per-class" data-per-class="unlimited">£9 a class at twice a week<\/div>/)
+})
+test('row and class counts are checked',()=>{
+ const check=(change)=>{const data=load();change(data);return prices.validate(data)}
+ assert.match(check(d=>{find(d,'annual').group='top'}),/which row/)
+ assert.match(check(d=>{find(d,'intro').group='pass'}),/Intro pass row/)
+ assert.match(check(d=>{find(d,'annual').unlimited_weeks=2.5}),/unlimited weeks/)
+ assert.match(check(d=>{find(d,'custom-mxdnp03e').classes=0}),/number of classes/)
+ assert.match(check(d=>{find(d,'annual').classes=10}),/not both/)
+})
+test('a blank class count is removed on save',()=>{
+ const data=load(),plan=find(data,'custom-mxdnp03e')
+ plan.classes=null
+ preparePrices(data)
+ assert.equal('classes' in plan,false)
+ assert.equal(validateContent('content/prices.json',JSON.stringify(data)),null)
 })
 test('purchase value map covers every plan, hidden ones included',()=>{
  const data=load();find(data,'annual').hidden=true
@@ -93,7 +137,7 @@ test('purchase value map covers every plan, hidden ones included',()=>{
  for(const plan of data.plans)assert.equal(map[plan.product_id],plan.amount)
 })
 test('no more than the cap can be shown at once',()=>{
- const data=load(),extra=n=>({...structuredClone(find(data,'limited')),id:`custom-test${n}`,name:`Option ${n}`,booking_url:`https://momence.com/m/99000${n}`,product_id:`99000${n}`,featured:false})
+ const data=load(),extra=n=>({...structuredClone(find(data,'limited')),id:`custom-test${n}`,name:`Option ${n}`,booking_url:`https://momence.com/m/99000${n}`,product_id:`99000${n}`,featured:false,hidden:false})
  const shown=()=>data.plans.filter(p=>p.id!=='intro'&&!p.hidden).length
  let n=0
  while(shown()<prices.LIMITS.shown)data.plans.push(extra(++n))
@@ -105,10 +149,10 @@ test('no more than the cap can be shown at once',()=>{
 })
 test('homepage cards match the pricing page options and order',()=>{
  const data=load();find(data,'annual').hidden=true
- const home=prices.renderHomeCards(data.plans),page=prices.renderCards(data.plans)
+ const home=prices.renderRows(data.plans,'home'),page=prices.renderRows(data.plans,'page')
  const ids=html=>[...html.matchAll(/data-plan="([a-z0-9-]+)"/g)].map(m=>m[1])
  assert.deepEqual(ids(home),ids(page))
- assert.deepEqual(ids(home),['limited','unlimited','ten-pack'])
+ assert.deepEqual(ids(home),['custom-mxdnsypj','custom-mxdnp03e','ten-pack','unlimited'])
  assert.equal(home.includes('ribbon'),false)
  assert.match(home,/href="membership.html"/)
 })

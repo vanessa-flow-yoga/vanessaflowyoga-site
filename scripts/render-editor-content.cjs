@@ -126,6 +126,9 @@ for (const file of ['index.html', 'classes.html', 'intro-pass.html']) {
 // Membership prices are referenced across navigation, landing pages, SEO copy,
 // checkout links and the thank-you conversion map. Schema, validation and card
 // rendering live in shared/prices.cjs (content/prices.json, schema 2.0).
+// Both pages show the options in rows (Intro pass, Class passes,
+// Memberships). The intro pass card is hand-written in the first row;
+// its per-class line is recalculated here.
 // The core plans' figures are still quoted in hand-written pages, so those
 // are swapped from the amounts the pages were written with. Pricing page cards
 // and homepage cards after the intro pass are rebuilt from the file, after
@@ -161,13 +164,21 @@ for (const file of fs.readdirSync(out).filter((name) => name.endsWith('.html')))
   let html = fs.readFileSync(target, 'utf8');
   html = replaceVisiblePrices(html);
   html = replaceBookingLinks(html);
+  html = html.replace(/(<div class="per-class" data-per-class="intro">)[^<]*(<\/div>)/g,
+    (_match, open, close) => open + escape(prices.perClass(introPlan)) + close);
+  html = html.replace(/(<h2 class="price-row-head" data-start-head>)[^<]*(<\/h2>)/g,
+    (_match, open, close) => open + prices.startHeading(priceContent.plans) + close);
   if (file === 'index.html') {
-    html = replaceRegion(html, '<!-- HOME_PLANS_START: cards after the intro pass are rebuilt from content/prices.json -->',
-      '<!-- HOME_PLANS_END -->', prices.renderHomeCards(priceContent.plans), file);
+    html = replaceRegion(html, '<!-- HOME_PLANS_START: Start here cards after the intro pass are rebuilt from content/prices.json -->',
+      '<!-- HOME_PLANS_END -->', prices.renderHomeCards(priceContent.plans, 'start'), file);
+    html = replaceRegion(html, '<!-- HOME_PLAN_ROWS_START: class pass and membership rows are rebuilt from content/prices.json -->',
+      '<!-- HOME_PLAN_ROWS_END -->', prices.renderRows(priceContent.plans, 'home'), file);
   }
   if (file === 'membership.html') {
-    html = replaceRegion(html, '<!-- PLANS_START: cards after the intro pass are rebuilt from content/prices.json -->',
-      '<!-- PLANS_END -->', prices.renderCards(priceContent.plans), file);
+    html = replaceRegion(html, '<!-- PLANS_START: Start here cards after the intro pass are rebuilt from content/prices.json -->',
+      '<!-- PLANS_END -->', prices.renderCards(priceContent.plans, 'start'), file);
+    html = replaceRegion(html, '<!-- PLAN_ROWS_START: class pass and membership rows are rebuilt from content/prices.json -->',
+      '<!-- PLAN_ROWS_END -->', prices.renderRows(priceContent.plans, 'page'), file);
   }
   if (file === 'intro-pass.html') {
     html = html.replace(/("price"\s*:\s*")35\.00("\s*,?)/, `$1${introPlan.amount.toFixed(2)}$2`);

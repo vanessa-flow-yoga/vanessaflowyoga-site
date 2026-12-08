@@ -27,8 +27,16 @@
 //     hidden,                     true keeps the plan off the website
 //     booking_url, product_id,    Momence checkout link and its product number
 //     momence_confirmed_amount    must equal amount: owner checked Momence
+//     group,                      row on the pages: start, pass or membership (optional)
+//     classes,                    classes the price buys, for the per-class price (optional)
+//     unlimited_weeks             weeks of unlimited classes, for the per-class price (optional)
 //   }]
 // }
+//
+// group, classes and unlimited_weeks were added on 8 Dec 2026 (additive, still
+// 2.0). Without group a plan falls back to DEFAULT_GROUP. A plan has classes
+// or unlimited_weeks or neither (no per-class line). Unlimited plans are
+// priced per class at twice a week, the figure the cards state.
 //
 // The intro pass ("intro") is always first and always shown. Its card wording
 // lives in the pricing page wording and on the intro pass landing page, so
@@ -42,14 +50,25 @@ const checkout = require('./checkout.cjs');
 const SCHEMA_VERSION = '2.0';
 const CORE = ['intro', 'limited', 'unlimited', 'annual', 'ten-pack'];
 // shown: options besides the intro pass that can be on the website at once.
-// Both pages lay cards four to a row, so 7 keeps the homepage (intro pass
-// plus 7) and the pricing page (intro banner plus 7) to two rows at most.
+// Both pages lay cards in rows by group (GROUPS), three across, part-filled
+// rows centred.
 // Text limits are what a desktop card (281px wide) holds: names and labels
 // in two lines, the period on the price line (a four-figure price pushes it
 // whole onto the next line on narrow desktops), bullets in two lines, and the
 // upper-case button on one line. Tested with maximum-length content.
 const LIMITS = {name: 28, kicker: 28, period: 10, point: 45, points: 5, button: 20, plans: 12, shown: 7};
 const CUSTOM_ID = /^custom-[a-z0-9]{3,16}$/;
+// Rows, top to bottom, on the pricing page and the homepage, with the
+// small line shown above each title (the Intro pass row's is hand-written).
+const GROUPS = [
+  {id: 'start', label: 'Intro pass', eyebrow: 'New here? Start here'},
+  {id: 'pass', label: 'Class passes', eyebrow: 'No commitment, use them when you like'},
+  {id: 'membership', label: 'Memberships', eyebrow: 'Best value for regulars'},
+];
+const DEFAULT_GROUP = {intro: 'start', 'ten-pack': 'pass'};
+const groupOf = (plan) => plan.group || DEFAULT_GROUP[plan.id] || 'membership';
+const VISITS_PER_WEEK = 2;
+const optionalCount = (value, max) => value === undefined || value === null || (Number.isInteger(value) && value >= 1 && value <= max);
 
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -69,6 +88,11 @@ function planError(plan) {
   }
   if (plan.momence_confirmed_amount !== plan.amount) return `${name}: tick the confirmation that £${plan.amount} matches Momence.`;
   if (typeof plan.featured !== 'boolean' || typeof plan.hidden !== 'boolean') return `${name}: check the display options.`;
+  if (plan.group !== undefined && !GROUPS.some((group) => group.id === plan.group)) return `${name}: choose which row it goes in.`;
+  if (plan.id === 'intro' && groupOf(plan) !== 'start') return 'The intro pass stays in the Intro pass row.';
+  if (!optionalCount(plan.classes, 200)) return `${name}: enter the number of classes as a whole number from 1 to 200, or leave it blank.`;
+  if (!optionalCount(plan.unlimited_weeks, 104)) return `${name}: enter the unlimited weeks as a whole number from 1 to 104, or leave it blank.`;
+  if (plan.classes && plan.unlimited_weeks) return `${name}: fill in the number of classes or the unlimited weeks, not both.`;
   if (plan.id === 'intro') {
     if (plan.hidden) return 'The intro pass is always shown.';
     return null;
@@ -106,43 +130,86 @@ function validate(data) {
   return null;
 }
 
-// Pricing page cards after the intro pass, in the existing card markup.
-function renderCards(plans) {
-  return plans.filter((plan) => plan.id !== 'intro' && !plan.hidden).map((plan) => {
-    const lines = [`      <article class="way-card${plan.featured ? ' featured' : ''}" data-plan="${escape(plan.id)}">`];
-    if (plan.featured) lines.push('        <span class="ribbon">Most popular</span>');
-    if (plan.kicker.trim()) lines.push(`        <span class="kicker">${escape(plan.kicker.trim())}</span>`);
-    lines.push(`        <h3>${escape(plan.name.trim())}</h3>`);
-    const period = plan.period.trim() ? `<span class="per">/ ${escape(plan.period.trim())}</span>` : '';
-    lines.push(`        <div class="price">£${plan.amount}${period}</div>`);
-    if (plan.points.length) {
-      lines.push('        <ul>');
-      for (const point of plan.points) lines.push(`          <li>${escape(point.trim())}</li>`);
-      lines.push('        </ul>');
-    }
-    lines.push(`        <a class="way-cta" href="${escape(plan.booking_url.trim())}" target="_blank" rel="noopener">${escape(plan.button.trim())} <span class="arrow">&rarr;</span></a>`);
-    lines.push('      </article>');
-    return lines.join('\n');
-  }).join('\n');
+// Per-class price shown under the card price, or '' when the plan has no
+// class count. Whole pounds show without pence.
+function perClass(plan) {
+  if (plan.classes === 1) return 'Pay as you go';
+  const count = plan.classes || (plan.unlimited_weeks ? plan.unlimited_weeks * VISITS_PER_WEEK : 0);
+  if (!count) return '';
+  const value = plan.amount / count;
+  const money = Number.isInteger(value) ? `£${value}` : `£${value.toFixed(2)}`;
+  return plan.classes ? `${money} a class` : `${money} a class at twice a week`;
+}
+const perClassHtml = (plan) => {
+  const line = perClass(plan);
+  return line ? `        <div class="per-class" data-per-class="${escape(plan.id)}">${escape(line)}</div>` : '';
+};
+const shownIn = (plans, group) => plans.filter((plan) => plan.id !== 'intro' && !plan.hidden && groupOf(plan) === group);
+
+// Pricing page card, in the existing card markup.
+function pageCard(plan) {
+  const lines = [`      <article class="way-card${plan.featured ? ' featured' : ''}" data-plan="${escape(plan.id)}">`];
+  if (plan.featured) lines.push('        <span class="ribbon">Most popular</span>');
+  lines.push('        <div class="wc-main">');
+  if (plan.kicker.trim()) lines.push(`        <span class="kicker">${escape(plan.kicker.trim())}</span>`);
+  lines.push(`        <h3>${escape(plan.name.trim())}</h3>`);
+  const period = plan.period.trim() ? `<span class="per">/ ${escape(plan.period.trim())}</span>` : '';
+  lines.push(`        <div class="price">£${plan.amount}${period}</div>`);
+  if (perClass(plan)) lines.push(perClassHtml(plan));
+  lines.push('        </div>', '        <div class="wc-detail">');
+  if (plan.points.length) {
+    lines.push('        <ul>');
+    for (const point of plan.points) lines.push(`          <li>${escape(point.trim())}</li>`);
+    lines.push('        </ul>');
+  }
+  lines.push(`        <a class="way-cta" href="${escape(plan.booking_url.trim())}" target="_blank" rel="noopener">${escape(plan.button.trim())} <span class="arrow">&rarr;</span></a>`);
+  lines.push('        </div>', '      </article>');
+  return lines.join('\n');
 }
 
-// Homepage "Ways to practise" cards after the intro pass card: the same
-// options, wording and order as the pricing page, linking to the pricing page.
+// Homepage card: the same options and wording, linking to the pricing page.
 // The homepage's intro pass card is the highlighted one, so no ribbon here.
-function renderHomeCards(plans) {
-  return plans.filter((plan) => plan.id !== 'intro' && !plan.hidden).map((plan) => {
-    const lines = [`      <div class="way-card" data-plan="${escape(plan.id)}">`, `        <h3>${escape(plan.name.trim())}</h3>`];
-    if (plan.kicker.trim()) lines.push(`        <div class="kicker">${escape(plan.kicker.trim())}</div>`);
-    const period = plan.period.trim() ? `<span class="per"> /${escape(plan.period.trim())}</span>` : '';
-    lines.push(`        <div class="price">£${plan.amount}${period}</div>`);
-    if (plan.points.length) {
-      lines.push('        <ul>');
-      for (const point of plan.points) lines.push(`          <li>${escape(point.trim())}</li>`);
-      lines.push('        </ul>');
-    }
-    lines.push('        <a class="way-cta" href="membership.html">See membership →</a>', '      </div>');
-    return lines.join('\n');
-  }).join('\n\n');
+function homeCard(plan) {
+  const lines = [`      <div class="way-card" data-plan="${escape(plan.id)}">`, '        <div class="wc-main">', `        <h3>${escape(plan.name.trim())}</h3>`];
+  if (plan.kicker.trim()) lines.push(`        <div class="kicker">${escape(plan.kicker.trim())}</div>`);
+  const period = plan.period.trim() ? `<span class="per"> /${escape(plan.period.trim())}</span>` : '';
+  lines.push(`        <div class="price">£${plan.amount}${period}</div>`);
+  if (perClass(plan)) lines.push(perClassHtml(plan));
+  lines.push('        </div>', '        <div class="wc-detail">');
+  if (plan.points.length) {
+    lines.push('        <ul>');
+    for (const point of plan.points) lines.push(`          <li>${escape(point.trim())}</li>`);
+    lines.push('        </ul>');
+  }
+  lines.push('        <a class="way-cta" href="membership.html">See membership →</a>', '        </div>', '      </div>');
+  return lines.join('\n');
+}
+
+// Shown cards for one row, without the intro pass (its card is hand-written).
+function renderCards(plans, group) {
+  return shownIn(plans, group).map(pageCard).join('\n');
+}
+function renderHomeCards(plans, group) {
+  return shownIn(plans, group).map(homeCard).join('\n\n');
+}
+
+// Title of the first row: "Intro pass" while the intro pass is alone in it,
+// "Getting started" once another option (a drop-in, say) sits beside it.
+function startHeading(plans) {
+  return shownIn(plans, 'start').length ? 'Getting started' : 'Intro pass';
+}
+
+// Every row after the Intro pass row, each with its title. Empty rows are left out.
+function renderRows(plans, page) {
+  const card = page === 'home' ? homeCard : pageCard;
+  return GROUPS.filter((group) => group.id !== 'start').map((group) => {
+    const cards = shownIn(plans, group.id);
+    if (!cards.length) return '';
+    return `    <div class="price-row" data-group="${group.id}">\n` +
+      `      <p class="price-row-eyebrow">${group.eyebrow}</p>\n` +
+      `      <h2 class="price-row-head">${group.label}</h2>\n` +
+      '      <div class="ways-grid">\n' + cards.map(card).join('\n') + '\n      </div>\n    </div>';
+  }).filter(Boolean).join('\n');
 }
 
 // Purchase values for the thank-you page, keyed by Momence product number.
@@ -151,4 +218,4 @@ function renderValueMap(plans) {
   return plans.map((plan) => `      '${plan.product_id}': ${plan.amount}, // ${plan.name.replace(/[^\w £&().,-]/g, '')}`).join('\n');
 }
 
-module.exports = {SCHEMA_VERSION, CORE, LIMITS, CUSTOM_ID, validate, planError, renderCards, renderHomeCards, renderValueMap};
+module.exports = {SCHEMA_VERSION, CORE, LIMITS, CUSTOM_ID, GROUPS, groupOf, perClass, validate, planError, renderCards, renderHomeCards, renderRows, renderValueMap, startHeading};
