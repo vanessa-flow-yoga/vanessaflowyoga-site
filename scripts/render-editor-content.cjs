@@ -305,7 +305,7 @@ const retreatPage = require('../shared/retreat-page.cjs');
   const folder = path.join(root, process.env.VFY_RETREATS_DIR || 'content/retreats');
   const entries = fs.existsSync(folder) ? fs.readdirSync(folder).filter((name) => name.endsWith('.json')).flatMap((name) => {
     const data = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8'));
-    if (data.schema_version !== retreatPage.SCHEMA) { console.warn(`Skipping ${name}: retreat schema ${data.schema_version} is not ${retreatPage.SCHEMA}`); return []; }
+    if (!retreatPage.readable(data)) { console.warn(`Skipping ${name}: retreat schema ${data.schema_version} is not one of ${retreatPage.READABLE.join(', ')}`); return []; }
     const error = retreatPage.validate(data);
     if (error) throw new Error(`Retreat ${name}: ${error}`);
     return [{slug: name.slice(0, -5), data}];
@@ -353,6 +353,17 @@ const retreatPage = require('../shared/retreat-page.cjs');
     image: (live && live.data.hero.image) || '/images/retreat-coast.jpg',
     path: retreatPage.THANK_YOU_PATH, noindex: true,
   }));
+  // Review copies: every retreat is also built at /retreat-preview/<file name>,
+  // noindex and linked from nowhere, so it can be shared for review and its
+  // enquiry forms tested before "Make this the live retreats page" is ticked.
+  for (const entry of entries) {
+    const view = retreatPage.render(entry.data);
+    fs.mkdirSync(path.join(out, retreatPage.REVIEW_PATH), {recursive: true});
+    fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}.html`), page(view.main, {
+      ...view, path: retreatPage.REVIEW_PATH + entry.slug, noindex: true,
+    }));
+    console.log(`Retreat page: built the review copy at ${retreatPage.REVIEW_PATH}${entry.slug}`);
+  }
   // Temporary design sample for owner review: /retreat-sample (noindex, unlinked).
   // Delete content/retreat-sample.json to remove it.
   const sampleFile = path.join(root, 'content/retreat-sample.json');

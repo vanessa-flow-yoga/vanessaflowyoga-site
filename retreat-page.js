@@ -1,4 +1,6 @@
-/* Retreat landing page: hero video and room pre-selection. */
+/* Retreat landing page: hero video, room pre-selection, read-along text,
+   scroll reveal, parallax photos, the moving gallery and the sideways
+   "day on retreat" row. */
 (function () {
   'use strict';
   var video = document.querySelector('[data-rt-video]');
@@ -14,12 +16,181 @@
     motion.addEventListener('change', function (event) { if (event.matches) video.pause(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) video.pause(); else if (!motion.matches && !saveData) video.play().catch(function () {}); });
   }
-  var select = document.getElementById('rt-room');
+  // Room buttons pre-select that room in the form they lead to.
   document.querySelectorAll('[data-room]').forEach(function (link) {
     link.addEventListener('click', function () {
+      var target = document.querySelector(link.getAttribute('href'));
+      var select = target && target.querySelector('[data-rt-room]');
       if (!select) return;
       var name = link.getAttribute('data-room');
       Array.prototype.forEach.call(select.options, function (option) { if (option.text === name) select.value = option.value; });
     });
   });
+
+  // Motion. Content is only hidden once this has run, so nothing disappears
+  // without JavaScript, and none of it runs for people who ask for reduced motion.
+  var main = document.querySelector('main.rt');
+  if (!main || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  main.classList.add('rt-anim');
+  // Read-along: headings and paragraphs are on the page from the start, faint,
+  // and fill in word by word as they move up the screen.
+  var readers = [];
+  var READ = '.rt-split, .rt-sec-head > *, .rt-intro-grid > div > *, .rt-story > div:not(.rt-frame) > *, .rt-host-grid > div:not(.rt-host-pics) > *, .rt-final > div > *, .rt-day-note';
+  var wrapWords = function (el) {
+    var walk = function (node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { walk(n); return; }
+        if (n.nodeType !== 3 || !n.textContent.trim()) return;
+        var bits = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { bits.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span'); w.className = 'rt-w'; w.textContent = part; bits.appendChild(w);
+        });
+        n.replaceWith(bits);
+      });
+    };
+    walk(el);
+  };
+  main.querySelectorAll(READ).forEach(function (el) {
+    if (el.closest('.rt-hero') || el.hasAttribute('data-rv') || !/^(P|H2|H3|H4|BLOCKQUOTE)$/.test(el.tagName) || el.querySelector('form, ul, ol, img, .rt-btn')) return;
+    if (!el.querySelector('.rt-w')) wrapWords(el);
+    var list = Array.prototype.slice.call(el.querySelectorAll('.rt-w'));
+    if (!list.length) return;
+    el.setAttribute('data-rv', 'read');
+    readers.push({el: el, words: list, lit: -1});
+  });
+  var groups = [
+    // [elements, kind, stagger in seconds between siblings]
+    ['.rt-sec-head > *, .rt-intro-grid > div > *, .rt-story > div:not(.rt-frame) > *, .rt-host-grid > div:not(.rt-host-pics) > *, .rt-final > div > *:not(.rt-frame), .rt-final-card, .rt-day-note, .rt-pay, .rt-faq details', 'text', 0.1],
+    ['.rt-hl, .rt-room, .rt-inc, .rt-travel, .rt-rev, .rt-fact', 'text', 0.12],
+    ['.rt-frame', 'img', 0.1],
+    ['.rt-tl', 'pol', 0.08]
+  ];
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('rt-in');
+      seen.unobserve(entry.target);
+    });
+  }, {rootMargin: '0px 0px -10% 0px', threshold: 0.12});
+  groups.forEach(function (group) {
+    main.querySelectorAll(group[0]).forEach(function (node) {
+      if (node.closest('.rt-hero') || node.hasAttribute('data-rv')) return;
+      // A photo inside a card arrives with its card.
+      if (group[1] === 'img' && node.closest('.rt-hl, .rt-final-card')) return;
+      // Gallery photos are always there; the gallery moves instead.
+      if (node.classList.contains('rt-gal-tile')) return;
+      node.setAttribute('data-rv', group[1]);
+      var index = Array.prototype.indexOf.call(node.parentNode.children, node);
+      node.style.setProperty('--rv-d', Math.min(index * group[2], 0.5) + 's');
+      seen.observe(node);
+    });
+  });
+  // Read-along text is never hidden; it only marks itself in so highlights draw.
+  readers.forEach(function (r) { seen.observe(r.el); });
+  // Photos inside highlight cards settle once their card is in.
+  main.querySelectorAll('.rt-hl .rt-frame').forEach(function (node) {
+    node.setAttribute('data-rv', 'img');
+    node.style.setProperty('--rv-d', '.15s');
+    seen.observe(node);
+  });
+
+  // Parallax. Each framed photo drifts by its own speed as it crosses the
+  // screen; values ease towards their target every frame so motion glides.
+  var view = window.innerHeight;
+  var drifting = [];
+  main.querySelectorAll('[data-par]').forEach(function (node) {
+    var img = node.querySelector('img');
+    if (img) drifting.push({frame: node, img: img, speed: parseFloat(node.getAttribute('data-par')) || 0.1, now: 0, goal: 0});
+  });
+  // Gallery columns: odd columns rise and even ones sink as the gallery passes.
+  var cols = main.querySelector('.rt-cols');
+  var colEls = cols ? Array.prototype.slice.call(cols.querySelectorAll('.rt-col')) : [];
+  var colNow = 0, run = 150;
+  var measureCols = function () { if (cols) run = parseFloat(getComputedStyle(cols).getPropertyValue('--run')) || 150; };
+  measureCols();
+  var hero = main.querySelector('.rt-hero .rt-poster');
+  var heroText = main.querySelector('.rt-hero-inner');
+  var heroNow = 0;
+
+  // The day row: on wide, tall enough screens the section is pinned and the
+  // row slides sideways as the page scrolls. Otherwise it swipes.
+  var day = main.querySelector('.rt-day');
+  var track = day && day.querySelector('.rt-timeline');
+  var dayDistance = 0, dayNow = 0, bar = null;
+  function layoutDay() {
+    if (!day || !track) return;
+    var pin = window.innerWidth > 860 && window.innerHeight >= 640;
+    day.classList.toggle('rt-pinned', pin);
+    if (!pin) { day.style.height = ''; track.style.removeProperty('--tx'); return; }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'rt-wrap rt-day-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.innerHTML = '<i></i>';
+      track.parentNode.after(bar);
+    }
+    var scroller = track.parentNode;
+    var pad = parseFloat(getComputedStyle(scroller).paddingLeft) || 0;
+    dayDistance = Math.max(0, track.scrollWidth + pad * 2 - scroller.clientWidth);
+    day.style.height = (window.innerHeight + dayDistance) + 'px';
+  }
+
+  var running = false;
+  function frame() {
+    var y = window.scrollY;
+    var moving = false;
+    var ease = function (now, goal) { var next = now + (goal - now) * 0.12; if (Math.abs(goal - next) > 0.05) moving = true; else next = goal; return next; };
+    if (hero && y < view * 1.4) {
+      heroNow = ease(heroNow, y * 0.35);
+      hero.style.setProperty('--rt-par', heroNow.toFixed(1) + 'px');
+      if (heroText) heroText.style.setProperty('--rt-hy', Math.min(y / (view * 0.75), 1).toFixed(3));
+    }
+    // Measure everything first, then move, so the browser lays out once a frame.
+    var boxes = drifting.map(function (d) { return d.frame.getBoundingClientRect(); });
+    var top = day ? day.getBoundingClientRect().top : 0;
+    var colBox = cols ? cols.getBoundingClientRect() : null;
+    var readBoxes = readers.map(function (r) { return r.el.getBoundingClientRect(); });
+    for (var i = 0; i < drifting.length; i++) {
+      var d = drifting[i], box = boxes[i];
+      if (box.bottom < -200 || box.top > view + 200) continue;
+      // How far the frame's centre is from the screen's centre, scaled by speed,
+      // and never further than the photo's spare edge allows.
+      var room = box.height * 0.07;
+      d.goal = Math.max(-room, Math.min(room, (view / 2 - (box.top + box.height / 2)) * d.speed));
+      var next = ease(d.now, d.goal);
+      if (next !== d.now || !d.set) { d.now = next; d.set = true; d.img.style.setProperty('--py', d.now.toFixed(1) + 'px'); }
+    }
+    // Read-along: a block starts filling as its top passes 88% of the screen and
+    // is full by the time its bottom reaches about 60%.
+    for (var r = 0; r < readers.length; r++) {
+      var rd = readers[r], rb = readBoxes[r];
+      var p = Math.max(0, Math.min(1, (view * 0.88 - rb.top) / (rb.height + view * 0.28)));
+      var lit = Math.round(p * rd.words.length * 4) / 4;
+      if (lit === rd.lit) continue;
+      rd.lit = lit;
+      for (var w = 0; w < rd.words.length; w++) rd.words[w].style.setProperty('--o', (0.14 + 0.86 * Math.max(0, Math.min(1, lit - w))).toFixed(2));
+    }
+    if (colBox && colBox.bottom > -200 && colBox.top < view + 200) {
+      // -1 as the gallery enters at the bottom, 1 as it leaves at the top.
+      var along = Math.max(-1, Math.min(1, ((view - colBox.top) / (view + colBox.height)) * 2 - 1));
+      colNow = ease(colNow, along * run * 0.9);
+      colEls.forEach(function (c) { c.style.setProperty('--cy', (colNow * Number(c.getAttribute('data-col'))).toFixed(1) + 'px'); });
+    }
+    if (day && day.classList.contains('rt-pinned') && dayDistance) {
+      var progress = Math.max(0, Math.min(1, -top / dayDistance));
+      dayNow = ease(dayNow, -progress * dayDistance);
+      track.style.setProperty('--tx', dayNow.toFixed(1) + 'px');
+      if (bar) bar.firstChild.style.setProperty('--tp', (-dayNow / dayDistance).toFixed(3));
+    }
+    if (moving) window.requestAnimationFrame(frame); else running = false;
+  }
+  function kick() { if (!running) { running = true; window.requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', kick, {passive: true});
+  window.addEventListener('resize', function () { view = window.innerHeight; measureCols(); layoutDay(); kick(); });
+  // Polaroid photos load lazily; measure the row again once they are in.
+  if (track) track.querySelectorAll('img').forEach(function (img) { if (!img.complete) img.addEventListener('load', layoutDay, {once: true}); });
+  layoutDay();
+  kick();
 })();

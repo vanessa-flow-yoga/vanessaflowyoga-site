@@ -1,9 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const {SCHEMA} = require('./shared/retreat-page.cjs');
+const {readable} = require('./shared/retreat-page.cjs');
 
 // Index of retreat files for the admin's local preview list. Lists every
-// schema 2.0 retreat (shown or not); older-format files are skipped.
+// readable retreat (schema 2.0 or 2.1, shown or not); older-format files are skipped.
 module.exports = class RetreatList {
   data() {
     return { permalink: '/content/retreat-list.json', eleventyExcludeFromCollections: true };
@@ -14,9 +14,9 @@ module.exports = class RetreatList {
     const names = fs.existsSync(folder) ? fs.readdirSync(folder).filter((name) => name.endsWith('.json')) : [];
     const retreats = names
       .map((name) => ({ ...JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')), slug: name.slice(0, -5) }))
-      .filter((retreat) => retreat.schema_version === SCHEMA);
-    // List schema 2.0: entries are retreat schema 2.0 objects plus slug.
-    // Was 1.0 (entries were retreat 1.0 objects filtered to published).
-    return JSON.stringify({ schema_version: '2.0', retreats });
+      .filter((retreat) => readable(retreat));
+    // List schema 2.1: entries are retreat schema 2.0 or 2.1 objects plus slug.
+    // Was 2.0 (entries were retreat 2.0 objects only); 1.0 before that.
+    return JSON.stringify({ schema_version: '2.1', retreats });
   }
 };

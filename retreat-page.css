@@ -72,14 +72,6 @@ body.rt-few .rt-facts{top:116px}
 
 /* gallery: full width */
 .rt .rt-gallery{padding:110px 12px 0}
-.rt-gal{display:grid;gap:12px;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:repeat(2,clamp(260px,29vw,440px))}
-.rt-gal img{width:100%;height:100%;object-fit:cover;border-radius:20px}
-.rt-gal img:first-child{grid-row:span 2}
-.rt-gal.rt-n1{grid-template-columns:1fr;grid-template-rows:clamp(320px,45vw,640px)}.rt-gal.rt-n1 img{grid-row:auto}
-.rt-gal.rt-n2{grid-template-columns:1.4fr 1fr;grid-template-rows:clamp(320px,38vw,560px)}.rt-gal.rt-n2 img{grid-row:auto}
-.rt-gal.rt-n3{grid-template-columns:1.4fr 1fr}
-.rt-gal.rt-n4{grid-template-columns:1.4fr 1fr 1fr}.rt-gal.rt-n4 img:nth-child(4){grid-column:span 2}
-.rt-gal.rt-gal-more{margin-top:12px;grid-template-columns:repeat(3,1fr);grid-template-rows:clamp(220px,24vw,360px)}.rt-gal.rt-gal-more img{grid-row:auto}
 
 /* stay, yoga, food */
 .rt-story{display:grid;grid-template-columns:1.25fr .75fr;gap:7%;align-items:center;margin-bottom:110px}
@@ -248,12 +240,6 @@ body.rt-few .rt-facts{top:116px}
   .rt-hl-grid,.rt-hl-grid.rt-n3{grid-template-columns:1fr 1fr;gap:12px}
   .rt-hl{min-height:250px;padding:90px 18px 22px}.rt-hl span{top:40px}.rt-hl h3{font-size:19px}.rt-hl p{font-size:14px}
   .rt .rt-gallery{padding:76px 8px 0}
-  .rt-gal,.rt-gal.rt-n3,.rt-gal.rt-n4{grid-template-columns:1fr 1fr;grid-template-rows:300px;grid-auto-rows:180px;gap:8px}
-  .rt-gal img:first-child{grid-column:span 2;grid-row:auto}
-  .rt-gal.rt-n4 img:nth-child(4){grid-column:span 2}
-  .rt-gal.rt-n2{grid-template-columns:1fr;grid-template-rows:300px 220px}
-  .rt-gal.rt-gal-more{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:180px;margin-top:8px}
-  .rt-gal.rt-gal-more img:first-child{grid-column:auto}
   .rt-story{gap:26px;margin-bottom:70px}.rt-story.rt-flip .rt-story-img{order:0}
   .rt .rt-band{height:62vh}.rt-band p{margin-bottom:34px}
   .rt-timeline{grid-template-columns:1fr;border:0;border-left:1px solid rgba(255,255,255,.22);margin-left:5px}
@@ -277,3 +263,278 @@ body.rt-few .rt-facts{top:116px}
 /* design sample note (only on /retreat-sample) */
 .rt-sample-note{position:fixed;z-index:70;left:16px;bottom:16px;background:var(--purple-deep);color:#fff;font:700 13px var(--sans);padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
 @media (max-width:860px){.rt-sample-note{bottom:88px;font-size:12px}}
+
+
+/* ===== Motion and layout, second pass (8 Dec 2026) =====
+   Photos sit in frames (.rt-frame) a little larger than the frame, and
+   retreat-page.js drifts each one as the page scrolls, at its own speed
+   (data-par), easing towards the target so it glides. Things fade and rise in
+   once as they come into view. retreat-page.js adds .rt-anim to the page
+   first, so without JavaScript nothing is hidden. All of it stops for people
+   who ask for reduced motion. */
+.rt{--ease:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1)}
+
+/* Retreat colours. Each page can set these from the admin (palette in the
+   retreat file); without them the site colours apply. */
+.rt{background:var(--rt-base,#fff)}
+.rt-facts{background:var(--rt-base,#fff)}
+.rt-urgency{background:var(--rt-pop,var(--yellow))}
+.rt-room.rt-pop::before{background:var(--rt-pop,var(--yellow));font-size:12px}
+.rt-for-you{background:var(--rt-card,var(--rt-paper2))}
+.rt-tl::before{background:var(--rt-detail,var(--yellow))}
+.rt-for-you li::before{background-color:var(--rt-detail,var(--yellow));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%233a4146' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media (max-width:860px){.rt-m-sticky{background:var(--rt-base,#fff)}}
+
+/* Photo frames */
+.rt-frame{position:relative;overflow:hidden;isolation:isolate;background:var(--rt-paper2)}
+.rt-frame>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;scale:1.16;translate:0 var(--py,0px);will-change:translate}
+
+/* Words, wrapped one by one for the read-along fill */
+.rt-w,.rt-w>span{display:inline}
+
+/* Hero */
+.rt-hero .rt-poster{translate:0 var(--rt-par,0px);scale:1.1;transform-origin:50% 40%;will-change:translate}
+.rt-hero-inner{translate:0 calc(var(--rt-hy,0) * -80px);opacity:calc(1 - var(--rt-hy,0) * .9)}
+.rt-hero::after{background:linear-gradient(180deg,rgba(22,25,26,.4) 0%,rgba(22,25,26,.15) 32%,rgba(22,25,26,.88) 100%),linear-gradient(90deg,transparent 40%,rgba(22,25,26,.6) 100%)}
+.rt-hero-side p{font-weight:600;font-size:21px;line-height:1.5;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.4)}
+.rt-hero .rt-tag{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 20px;margin-bottom:26px;border-radius:999px;color:#fff;letter-spacing:.16em;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.rt-tag i{width:6px;height:6px;border-radius:50%;background:var(--yellow);flex:none}
+.rt-tag b{font-weight:800;color:var(--yellow)}
+@keyframes rtSettle{from{scale:1.26}to{scale:1.1}}
+@keyframes rtFill{from{opacity:.14}to{opacity:1}}
+@keyframes rtRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes rtFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .rt-hero .rt-poster{animation:rtSettle 4.2s var(--ease) both}
+  .rt-hero .rt-tag{animation:rtRise 1.6s .3s var(--ease) both}
+  .rt-hero h1 .rt-w{animation:rtFill .8s calc(.5s + var(--wi) * .14s) linear both}
+  .rt-hero-side{animation:rtFade 1.8s 1s var(--ease) both}
+  .rt-hero-side p{animation:rtRise 1.6s 1.05s var(--ease) both}
+  .rt-hero-ctas{animation:rtRise 1.6s 1.25s var(--ease) both}
+}
+
+/* Highlighted words: bold, in the reading colour, with a marker that draws across */
+.rt-mark{font-weight:700;color:var(--rt-ink-deep);padding:0 .1em;margin:0 -.04em;border-radius:3px;
+  background:linear-gradient(transparent 55%,color-mix(in srgb,var(--yellow) 75%,transparent) 55%) no-repeat 0 0/100% 100%;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rt-anim .rt-mark{background-size:0% 100%;transition:background-size 1.6s var(--ease-io) .7s}
+.rt-anim .rt-in .rt-mark,.rt-anim .rt-in.rt-mark{background-size:100% 100%}
+
+/* Invitation photo: an arch with a frame that slides out once it is in */
+.rt .rt-arch{width:100%;aspect-ratio:4/5;border-radius:260px 260px 26px 26px;box-shadow:22px 24px 0 var(--rt-frame,var(--yellow))}
+
+/* Highlight cards, numbered, all lines starting level */
+.rt-hl{background:var(--rt-base,#fff);box-shadow:0 18px 40px -30px rgba(58,38,34,.35);justify-content:flex-start;padding-top:128px;transition:transform .9s var(--ease),box-shadow .9s var(--ease)}
+.rt-hl h3{min-height:2.16em;display:flex;align-items:flex-end}
+.rt-hl:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(58,38,34,.4)}
+/* With photos: the same arched cards, the photo filling the arch */
+.rt-hl.rt-hl-has{padding:12px 12px 28px;min-height:0}
+.rt-hl-img{aspect-ratio:1/1.04;border-radius:140px 140px 16px 16px;margin-bottom:22px}
+.rt-hl-grid.rt-hl-pics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rt-hl-has .rt-hl-body{padding:0 6px}
+.rt-hl-has .rt-hl-body span{position:static;transform:none;display:block;margin-bottom:10px}
+.rt-hl-has h3{min-height:0;display:block;white-space:nowrap;font-size:clamp(15px,1.4vw,20px);letter-spacing:-.03em}
+@media (max-width:1100px){.rt-hl-has h3{white-space:normal}}
+.rt-hl-has p{font-size:15px;margin-top:2px}
+.rt-hl-has:hover .rt-hl-img>img{scale:1.22}
+.rt-hl-img>img{transition:scale 1.6s var(--ease)}
+
+/* Gallery, "columns": three columns of photos that slide against each other as
+   the page scrolls (--cy from retreat-page.js). Columns run taller than the
+   window onto them, so the edges never show. */
+.rt-cols{--run:200px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;height:min(116vh,1080px);overflow:hidden;border-radius:22px}
+.rt-cols.rt-c2{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-cols.rt-c1{grid-template-columns:1fr}
+.rt-col{display:flex;flex-direction:column;gap:14px;margin:calc(var(--run) * -1) 0;translate:0 var(--cy,0px);will-change:translate}
+.rt-col>.rt-gal-tile{flex:1 1 0;min-height:0}
+/* Staggered like a photo wall: the first photo, and the last in the end column, run taller */
+.rt-c2>.rt-col:first-child>:first-child,.rt-c2>.rt-col:last-child>:last-child,.rt-c3>.rt-col:nth-child(2)>:first-child{flex-grow:1.45}
+/* Gallery, "drift": one row drifting slowly sideways, paused under the pointer */
+.rt-drift{overflow:hidden;margin:0 -12px}
+.rt-drift-track{display:flex;width:max-content;animation:rtDrift var(--dur,40s) linear infinite}
+.rt-drift:hover .rt-drift-track{animation-play-state:paused}
+.rt-drift .rt-gal-tile{flex:none;width:clamp(240px,25vw,380px);aspect-ratio:4/5;margin-right:16px}
+.rt-drift .rt-gal-tile:nth-child(even){aspect-ratio:1;align-self:center}
+@keyframes rtDrift{to{transform:translateX(calc(-100% / var(--reps,2)))}}
+.rt-gal-tile{border-radius:20px}
+/* Gallery photos do not drift inside their frame, so they are not enlarged either: sharper */
+.rt-gal-tile>img{scale:1;transition:scale 1.6s var(--ease)}
+.rt-gal-tile:hover>img{scale:1.06}
+@media (max-width:860px){
+  .rt-cols{--run:90px;gap:8px;height:64vh;border-radius:14px}.rt-col{gap:8px}
+  .rt-drift{margin:0 -8px}.rt-drift .rt-gal-tile{width:62vw;margin-right:10px;border-radius:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rt-col{translate:none}
+  .rt-drift{overflow-x:auto}.rt-drift-track{animation:none}.rt-drift [aria-hidden=true]{display:none}
+}
+
+/* Stay, yoga, food */
+.rt-story-img{aspect-ratio:4/3;border-radius:26px}
+
+/* The photo band: full width, the photo drifting behind one line */
+.rt .rt-band{position:relative;isolation:isolate;height:min(86vh,780px);padding:0;overflow:hidden;display:flex;align-items:flex-end;color:#fff}
+.rt-band .rt-bg::after{background:linear-gradient(180deg,transparent 40%,rgba(22,25,26,.62))}
+.rt-band::after{display:none}
+.rt .rt-band p{position:relative;margin:0 0 64px;max-width:820px;font-size:clamp(40px,5.4vw,84px);line-height:1;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.25)}
+.rt .rt-band p .rt-accent{color:var(--yellow);display:block}
+
+/* A day on retreat: a sideways row of polaroids */
+.rt .rt-day{padding:0;background:var(--rt-ink-deep);color:#fff}
+.rt-day-pin{padding:110px 0}
+.rt-day .rt-sec-head{margin-bottom:40px}
+.rt-day-track{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:24px max(20px,calc((100% - 1180px) / 2)) 10px;outline:none}
+.rt-day-track::-webkit-scrollbar{display:none}
+.rt-day-track:focus-visible{box-shadow:inset 0 0 0 2px var(--yellow)}
+.rt .rt-timeline{--pw:260px;display:flex;gap:48px;width:max-content;list-style:none;margin:0;padding:0 40px 0 0;border:0;position:relative}
+.rt .rt-timeline::before{content:'';position:absolute;left:0;right:40px;top:calc(var(--pw) * 1.13 + 47px);height:1px;background:rgba(255,255,255,.22)}
+.rt .rt-tl{flex:none;width:var(--pw);padding:0;scroll-snap-align:start;scroll-margin-left:20px}
+.rt .rt-tl::before{top:calc(var(--pw) * 1.13 + 42px);left:0}
+.rt-pol{margin:0 0 66px;background:#fbf8f3;padding:12px 12px 0;height:calc(var(--pw) * 1.13);border-radius:3px;rotate:var(--tilt,0deg);box-shadow:0 34px 60px -26px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.2);transition:rotate 1s var(--ease),translate 1s var(--ease)}
+.rt-pol img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px}
+.rt-pol-blank span{display:grid;place-items:center;aspect-ratio:1;border-radius:2px;background:var(--rt-detail,var(--yellow));font:900 clamp(40px,4vw,58px) var(--sans);letter-spacing:-.05em;color:var(--rt-ink-deep)}
+.rt-tl:hover .rt-pol{rotate:0deg;translate:0 -8px}
+.rt .rt-tl>b{display:block;font:900 28px var(--sans);letter-spacing:-.03em;margin-bottom:6px}
+.rt .rt-tl>span{font-size:16.5px;color:rgba(255,255,255,.82)}
+.rt-pol-blank span{color:var(--rt-ink-deep)}
+.rt-day-note{margin:36px 0 0}
+/* Pinned: the section holds still while the row slides past (retreat-page.js) */
+.rt-day.rt-pinned .rt-day-pin{position:sticky;top:0;height:100vh;padding:176px 0 24px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.rt-day.rt-pinned .rt-day-track{overflow:visible;scroll-snap-type:none}
+.rt-day.rt-pinned .rt-timeline{--pw:clamp(180px,25vh,260px);transform:translate3d(var(--tx,0px),0,0);will-change:transform}
+.rt-day.rt-pinned .rt-sec-head{margin-bottom:24px}
+.rt-day.rt-pinned .rt-sec-head h2{font-size:clamp(34px,4vw,56px)}
+.rt-day-progress{display:none}
+.rt-day.rt-pinned .rt-day-progress{display:block;height:2px;background:rgba(255,255,255,.15);margin-top:26px;border-radius:2px;overflow:hidden}
+.rt-day-progress i{display:block;height:100%;background:var(--rt-detail,var(--yellow));transform-origin:0 50%;transform:scaleX(var(--tp,0))}
+
+/* Sections over a background photo: what's included, getting there */
+.rt .rt-photo-bg{position:relative;isolation:isolate;overflow:hidden;background:var(--rt-ink-deep)}
+.rt-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.rt-bg>img{width:100%;height:100%;object-fit:cover;scale:1.3;translate:0 var(--py,0px);will-change:translate}
+.rt-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--rt-ink-deep) 78%,transparent) 0%,color-mix(in srgb,var(--rt-ink-deep) 58%,transparent) 55%,color-mix(in srgb,var(--rt-ink-deep) 80%,transparent) 100%)}
+.rt-photo-bg .rt-sec-head h2{color:#fff}
+.rt-photo-bg .rt-sec-head .rt-eyebrow,.rt-photo-bg .rt-sec-head .rt-accent{color:var(--yellow)}
+.rt-photo-bg .rt-sec-head p{color:rgba(255,255,255,.8)}
+.rt-photo-bg .rt-inc.rt-yes{background:var(--rt-base,#fff);box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+.rt-photo-bg .rt-inc.rt-no{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rt-photo-bg .rt-inc.rt-no li{color:rgba(255,255,255,.85)}
+.rt-photo-bg .rt-inc.rt-no li::before{background:rgba(255,255,255,.7)}
+.rt-photo-bg .rt-travel{background:color-mix(in srgb,var(--rt-base,#fff) 92%,transparent);border-top-color:var(--rt-detail,var(--rt-mint));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+
+/* Rooms */
+.rt-room{transition:transform .9s var(--ease),box-shadow .9s var(--ease)}
+.rt-room img{transition:scale 1.6s var(--ease)}
+.rt-room:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(58,65,70,.4)}
+.rt-room:hover img{scale:1.06}
+.rt-room.rt-pop{border-color:var(--coral)}
+/* How booking works */
+.rt-pay{margin-top:40px;background:var(--rt-card,var(--rt-mint));border-radius:28px;padding:42px 46px 44px}
+.rt-pay h3{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.04em;color:var(--rt-ink-deep);margin:0 0 30px}
+.rt .rt-pay-plan{list-style:none;margin:0;padding:0;background:none;border-radius:0;overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.rt-pay-plan li{display:flex;flex-direction:column;gap:8px;padding:4px 34px;border-left:1px solid color-mix(in srgb,var(--rt-ink-deep) 16%,transparent)}
+.rt-pay-plan li:first-child{padding-left:0;border-left:0}
+.rt-pay-plan small{margin:0;color:var(--coral)}
+.rt-pay-plan b{font:900 24px/1.1 var(--sans);letter-spacing:-.03em;color:var(--rt-ink-deep)}
+.rt-pay-plan span{font-size:15.5px;line-height:1.5;color:color-mix(in srgb,var(--rt-ink-deep) 78%,transparent)}
+
+/* Host: one or two round photos */
+.rt-host-pics{position:relative;aspect-ratio:1;width:100%}
+.rt-host-pic{border-radius:50%;aspect-ratio:1}
+.rt-host .rt-host-pic>img{border-radius:0;box-shadow:none;aspect-ratio:auto}
+.rt-host-pics.rt-n1 .rt-host-pic{width:100%;box-shadow:-20px 20px 0 var(--rt-card,var(--rt-mint))}
+.rt-host-pics.rt-n2 .rt-host-pic:first-child{position:absolute;left:0;top:0;width:74%;box-shadow:-18px 18px 0 var(--rt-card,var(--rt-mint))}
+.rt-host-pics.rt-n2 .rt-host-pic+.rt-host-pic{position:absolute;right:0;bottom:0;width:50%;border:8px solid var(--rt-base,#fff);box-shadow:0 30px 60px -30px rgba(40,25,20,.5)}
+
+/* Save your spot */
+.rt-book-top{padding-top:0}
+.rt .rt-final{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:64px;padding:72px;align-items:stretch}
+.rt-final>div:first-child{display:flex;flex-direction:column;align-items:flex-start}
+.rt-final h2{margin-bottom:20px}
+.rt-final-points{list-style:none;margin:6px 0 28px;padding:0;display:grid;gap:14px;font:600 17px var(--body);color:#fff}
+.rt-final-points li{display:flex;gap:14px;align-items:center}
+.rt-final-points li::before{content:'';flex:none;width:30px;height:30px;border-radius:50%;background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%233a4146' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.rt-final-facts{margin-top:auto;width:100%}
+.rt-final-photo{width:100%;flex:1;min-height:220px;border-radius:22px;margin-top:32px;box-shadow:0 24px 50px -24px rgba(0,0,0,.5)}
+.rt-final-card{border-radius:28px;padding:44px 44px 36px;box-shadow:0 40px 90px -30px rgba(20,14,40,.6)}
+.rt-form-head{margin:0 0 26px;padding-bottom:20px;border-bottom:1px solid var(--rt-line)}
+.rt-form-head b{display:block;font:900 30px/1.05 var(--sans);letter-spacing:-.045em;color:var(--rt-ink-deep)}
+.rt-form-head span{display:block;margin-top:8px;font-size:15px;color:var(--rt-soft)}
+.rt-enquiry .rt-two{gap:16px}
+.rt-enquiry label{font:700 13px var(--sans);letter-spacing:.01em;margin-bottom:18px}
+.rt-enquiry input:not([type=checkbox]):not([type=radio]),.rt-enquiry select,.rt-enquiry textarea{margin-top:8px;background:#f4f6f8;border:1.5px solid transparent;border-radius:14px;padding:16px 18px;transition:border-color .3s,background-color .3s,box-shadow .3s}
+.rt-enquiry input:not([type=checkbox]):not([type=radio]):hover,.rt-enquiry select:hover,.rt-enquiry textarea:hover{background-color:#eef1f4}
+.rt-enquiry input:focus,.rt-enquiry select:focus,.rt-enquiry textarea:focus{outline:none;background-color:#fff;border-color:var(--purple);box-shadow:0 0 0 4px color-mix(in srgb,var(--purple) 18%,transparent)}
+.rt-enquiry select{appearance:none;-webkit-appearance:none;padding-right:48px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%236660a0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:16px}
+.rt-chips{border:0;margin:0 0 18px;padding:0;min-width:0}
+.rt-chips legend{font:700 13px var(--sans);color:var(--rt-ink-deep);padding:0;margin-bottom:10px}
+.rt-enquiry .rt-chips label{display:inline-block;margin:0 8px 8px 0;font:600 14.5px var(--body)}
+.rt-enquiry .rt-chips input[type=radio]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.rt-chips span{display:inline-block;padding:12px 18px;border-radius:999px;background:#f4f6f8;border:1.5px solid transparent;color:var(--rt-ink-deep);cursor:pointer;transition:background-color .3s,color .3s,border-color .3s}
+.rt-chips label:hover span{border-color:color-mix(in srgb,var(--purple) 40%,transparent)}
+.rt-chips input:checked+span{background:var(--purple-deep);color:#fff}
+.rt-chips input:focus-visible+span{box-shadow:0 0 0 4px color-mix(in srgb,var(--purple) 25%,transparent)}
+.rt-enquiry .rt-check{margin:6px 0 22px}
+.rt-enquiry .rt-check input{width:19px;height:19px;accent-color:var(--purple-deep)}
+.rt-enquiry .rt-btn{padding:20px 24px;font-size:17px;box-shadow:0 16px 34px -14px color-mix(in srgb,var(--coral) 75%,transparent);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.rt-enquiry .rt-btn:hover{transform:translateY(-3px);box-shadow:0 22px 40px -14px color-mix(in srgb,var(--coral) 85%,transparent)}
+
+/* Read-along: words start faint and fill in as the text moves up the screen
+   (--o from retreat-page.js). Cards and blocks simply fade in, without moving. */
+.rt-anim [data-rv=read] .rt-w{opacity:var(--o,.14);transition:opacity .3s linear}
+.rt-anim [data-rv=text]{opacity:0;transition:opacity 1.6s var(--ease);transition-delay:var(--rv-d,0s)}
+.rt-anim [data-rv=text].rt-in{opacity:1}
+/* Photos fade in and settle from slightly closer, inside their frame */
+.rt-anim [data-rv=img]{opacity:0;transform:translateY(40px);transition:opacity 1.6s var(--ease),transform 1.8s var(--ease);transition-delay:var(--rv-d,0s)}
+.rt-anim [data-rv=img]>img{scale:1.34;transition:scale 2.6s var(--ease);transition-delay:var(--rv-d,0s)}
+.rt-anim [data-rv=img].rt-in{opacity:1;transform:none}
+.rt-anim [data-rv=img].rt-in>img{scale:1.16}
+.rt-anim .rt-hl-has:hover .rt-hl-img.rt-in>img,.rt-anim .rt-gal-tile.rt-in:hover>img{scale:1.22;transition-duration:1.6s;transition-delay:0s}
+/* The arch's frame colour slides out after the photo is in */
+.rt-anim .rt-arch[data-rv=img]{box-shadow:0 0 0 var(--rt-frame,var(--yellow));transition:opacity 1.6s var(--ease),transform 1.8s var(--ease),box-shadow 1.6s var(--ease) .9s}
+.rt-anim .rt-arch[data-rv=img].rt-in{box-shadow:22px 24px 0 var(--rt-frame,var(--yellow))}
+/* Polaroids drop into place, then the photo develops */
+.rt-anim .rt-tl[data-rv=pol] .rt-pol{opacity:0;translate:0 60px;rotate:calc(var(--tilt,0deg) * 4);transition:opacity 1.2s var(--ease),translate 1.6s var(--ease),rotate 1.8s var(--ease)}
+.rt-anim .rt-tl[data-rv=pol] .rt-pol img{filter:saturate(.1) brightness(1.35) contrast(.85)!important;transition:filter 2.4s var(--ease-io) .5s}
+.rt-anim .rt-tl[data-rv=pol] b,.rt-anim .rt-tl[data-rv=pol]>span{opacity:0;transform:translateY(14px);transition:opacity 1.2s var(--ease) .35s,transform 1.4s var(--ease) .35s}
+.rt-anim .rt-tl[data-rv=pol].rt-in .rt-pol{opacity:1;translate:0 0;rotate:var(--tilt,0deg)}
+.rt-anim .rt-tl[data-rv=pol].rt-in .rt-pol img{filter:brightness(1.02)!important}
+.rt-anim .rt-tl[data-rv=pol].rt-in b,.rt-anim .rt-tl[data-rv=pol].rt-in>span{opacity:1;transform:none}
+.rt-anim .rt-tl[data-rv=pol].rt-in:hover .rt-pol{rotate:0deg;translate:0 -8px}
+
+@media (max-width:1060px){.rt .rt-final{padding:56px;gap:44px}.rt-final-card{padding:34px 30px 28px}}
+@media (max-width:860px){
+  .rt-hero-side p{font-size:18px}
+  .rt-hero .rt-tag{padding:9px 16px;letter-spacing:.12em;font-size:11px;margin-bottom:20px}
+  .rt-hl{padding-top:92px}
+  .rt-hl-grid.rt-hl-pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rt-hl.rt-hl-has{padding:8px 8px 18px}
+  .rt-hl-img{border-radius:90px 90px 12px 12px;margin-bottom:14px}
+  .rt-hl-has .rt-hl-body{padding:0 8px}
+  .rt-hl-has h3{white-space:normal;font-size:18px}
+  .rt-story-img{border-radius:20px}
+  .rt .rt-band{height:68vh}
+  .rt .rt-band p{margin-bottom:40px;font-size:clamp(36px,10vw,52px)}
+  .rt-day-pin{padding:76px 0}
+  .rt .rt-timeline{--pw:220px;gap:30px}
+  .rt-pay{padding:30px 24px}
+  .rt .rt-pay-plan{grid-template-columns:1fr}
+  .rt-pay-plan li{padding:18px 0;border-left:0;border-top:1px solid color-mix(in srgb,var(--rt-ink-deep) 16%,transparent)}
+  .rt-pay-plan li:first-child{padding-top:0;border-top:0}
+  .rt-host-pics{max-width:340px;margin:auto}
+  .rt .rt-final{grid-template-columns:1fr;padding:40px 22px;gap:30px}
+  .rt-final-photo{display:none}
+  .rt-final-points{font-size:16px;margin-bottom:22px}
+  .rt-final-card{padding:28px 20px 24px}
+  .rt-form-head b{font-size:26px}
+  .rt-enquiry .rt-two{grid-template-columns:1fr;gap:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .rt-hero .rt-poster,.rt-frame>img,.rt-bg>img{translate:none}
+  .rt-hero-inner{translate:none;opacity:1}
+  .rt-anim [data-rv],.rt-anim [data-rv] .rt-pol,.rt-anim [data-rv] b,.rt-anim [data-rv]>span{opacity:1!important;transform:none!important;translate:none!important;transition:none!important;animation:none!important}
+  .rt-anim [data-rv] .rt-w,.rt-hero h1 .rt-w{opacity:1!important;animation:none!important}
+  .rt-anim [data-rv] .rt-pol{rotate:var(--tilt,0deg)!important}
+  .rt-anim [data-rv] img{filter:none!important}
+  .rt-anim .rt-mark{background-size:100% 100%;transition:none}
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "title": "Siesta & Soul Retreat ",
   "show_on_retreats_page": false,
   "last_few_places": false,
@@ -8,8 +8,8 @@
     "eyebrow": "Five-night yoga & Pilates retreat · Xaló, Spain",
     "heading": "Siesta & *Soul*",
     "intro": "Five nights in the Xaló valley with Vanessa and Cara. Sunshine, a pool, an outdoor shala, long evening meals and a proper siesta. Yoga and Pilates available daily and nowhere you need to be.",
-    "image": "/images/retreats/drone-shot-june-6bizl.webp",
-    "image_alt": "photo of villa  surroundings",
+    "image": "/images/library/general-gallery-i6r7j.webp",
+    "image_alt": "Bougainvillea around the old stone doorway at Cuatre Finques",
     "video": ""
   },
   "facts": {
@@ -20,7 +20,7 @@
   },
   "invitation": {
     "heading": "When did you last have a day with *nowhere to be?*",
-    "text": "Siesta & Soul is five nights tucked away among vineyards, olive and almond trees, an hour from Alicante airport and well away from the tourist strip. We'll have a gorgeous traditional villa to ourselves: a small, family-run villa with a pool, a help-yourself bar and an outdoor yoga shala looking out over the hills.\n\nMornings start with movement if you want it. Afternoons are for the pool and a siesta. Evenings are easy, and there's no need to change out of your yoga clothes for dinner.\n\n",
+    "text": "Siesta & Soul is five nights tucked away among vineyards, olive and almond trees, an hour from Alicante airport and well *away from the hustle and bustle*. We'll have a *gorgeous traditional villa* to ourselves: a small, family-run villa with a pool, a help-yourself bar and an *outdoor yoga shala* looking out over the hills.\n\nMornings start with movement if you want it. Afternoons are for the pool and a siesta. Evenings are easy, and there's no need to change out of your yoga clothes for dinner.\n\n",
     "for_you_heading": "This retreat is for you if",
     "for_you": [
       "You'd love a week of sunshine, good food and good company",
@@ -30,78 +30,83 @@
       "You'd like to book a shared room with a friend",
       "You could do with a proper rest before summer really starts"
     ],
-    "image": "/images/retreats/vanessa-flow-yoga-photo-6ckxm.webp",
-    "image_alt": "lady sat around the pool reading "
+    "image": "/images/library/general-gallery-i6nl3.webp",
+    "image_alt": "The whitewashed villa with its balcony and a blue sky"
   },
   "highlights": {
     "heading": "What we can't wait for.",
     "cards": [
       {
         "heading": "Paella night",
-        "text": "Paella cooked at the villa, live music and a reason to dress up.\n"
+        "text": "Paella cooked at the villa, live music and a reason to dress up.\n",
+        "image": "/images/library/vanessa-flow-yoga-photo-i0rqr.webp",
+        "image_alt": "A pan of paella"
       },
       {
         "heading": "Happy Hour Yin",
-        "text": "Long, slow holds in the shade during the the afternoon, then a cool glass of sangria."
+        "text": "Long, slow holds in the shade during the afternoon, then a cool glass of sangria.",
+        "image": "/images/retreats/vanessa-flow-yoga-photo-6dq5p.webp",
+        "image_alt": "Shaded seating on the villa terrace"
       },
       {
         "heading": "A day at the beach",
-        "text": "Sunbeds, sea and lunch out in Moraira."
+        "text": "Sunbeds, sea and lunch out in Moraira.",
+        "image": "/images/retreats/vanessa-flow-yoga-photo-6dun5.webp",
+        "image_alt": "A sun hat and beach bag ready for the day"
       },
       {
         "heading": "An evening stroll in Altea",
-        "text": "Wander the old town's white streets, with shopping and dinner out."
+        "text": "Wander the old town's white streets, with shopping and dinner out.",
+        "image": "/images/library/general-gallery-i6pet.webp",
+        "image_alt": "A crate of lemons"
       }
     ]
   },
   "photos": [
     {
-      "image": "/images/retreats/vanessa-flow-yoga-photo-6dun5.webp",
-      "alt": "Poolside accessories "
+      "image": "/images/retreats/sun-loungers-beside-the-pool-at-cuatre-finques-6qvv7.webp",
+      "alt": "Sun loungers beside the pool at Cuatre Finques in the afternoon light"
     },
     {
-      "image": "/images/retreats/vanessa-flow-yoga-photo-6dq5p.webp",
-      "alt": "villa shot"
+      "image": "/images/library/cuatrefinques-i6e6f.webp",
+      "alt": "A woven hammock in the garden"
     },
     {
-      "image": "/images/retreats/cuatre-finques-by-night-6e71o.webp",
-      "alt": "nightime villa"
+      "image": "/images/library/room-lametla-i6tas.webp",
+      "alt": "A quiet bedroom with white linen and a wooden bedside table"
     },
     {
-      "image": "/images/retreats/vanessa-flow-yoga-photo-6eo49.webp",
-      "alt": "breakfast view by pool"
-    },
-    {
-      "image": "/images/retreats/vanessa-flow-yoga-photo-6f5t3.webp",
-      "alt": "bedroom glimpse"
+      "image": "/images/library/1st-page-i6bn7.webp",
+      "alt": "A bright bedroom with a carved wooden headboard"
     }
   ],
+  "gallery_style": "columns",
   "stories": [
     {
-      "label": "Were you stay",
+      "label": "Where you stay",
       "heading": "A villa that's *ours for the week*",
-      "text": "Cuatre Finques is a small, family-run villa in the Xaló valley, with nine en-suite rooms, a pool and gardens full of olive and almond trees. We have the whole place to ourselves. Each room has a sun hat, beach bag and pool towels waiting for you to use during your stay, and there's a little honesty bar for when the sun goes down.",
-      "image": "/images/retreats/a-bright-en-suite-bedroom-at-cuatre-finques-6ftgb.webp",
+      "text": "Cuatre Finques is a *small, family-run villa* in the Xaló valley, with *nine en-suite rooms*, *a pool and gardens* full of olive and almond trees. We have *the whole place to ourselves*. Each room has a sun hat, beach bag and pool towels waiting for you to use during your stay, and there's a *little honesty bar* for when the sun goes down.",
+      "image": "/images/library/room-pansa-i6z6c.webp",
       "image_alt": "A bright en-suite bedroom at Cuatre Finques with a view of the garden"
     },
     {
       "label": "The yoga",
       "heading": "Slow and spicy, *sun and shade*",
-      "text": "Vanessa's yoga and Cara's Pilates are made to work as a pair. Expect a gentle Land and Arrive practice, Happy Hour Yin, a sleepy Yoga Nidra after the beach and a two-hour Cayenne Mandala. Cara brings Sunrise Core, Spicy HIIT Pilates, Flamenco Barre and Fiesta Full Body. Every class is optional and all levels are welcome.",
+      "text": "Vanessa's yoga and Cara's Pilates are made to work as a pair. Expect a gentle Land and Arrive practice, *Happy Hour Yin*, a sleepy *Yoga Nidra* after the beach and a two-hour *Cayenne Mandala*. Cara brings *Sunrise Core*, Spicy HIIT Pilates, *Flamenco Barre* and Fiesta Full Body. Every class is optional and *all levels are welcome*.",
       "image": "/images/retreats/674ccb74-29d0-4d10-b9ed-1ed7d4aeaef2-6rzsx.webp",
       "image_alt": "yoga shala"
     },
     {
       "label": "The food",
       "heading": "Long lunches and *slow suppers*",
-      "text": "Breakfast every morning, plus three lunches and four dinners at the villa, all made fresh in the villa kitchen. There's a tapas night, a light salad lunch by the pool and paella night with live music. Tea, coffee and water are there all day. Lunch on the beach day and dinner in Altea are out and about, so you can choose what you fancy.",
+      "text": "*Breakfast every morning*, plus three lunches and four dinners at the villa, all *made fresh in the villa kitchen*. There's a *tapas night*, a light salad lunch by the pool and *paella night with live music*. Tea, coffee and water are there all day. Lunch on the beach day and dinner in Altea are out and about, so you can choose what you fancy.",
       "image": "/images/retreats/vanessa-flow-yoga-photo-6syef.webp",
       "image_alt": "paella "
     }
   ],
   "band": {
-    "image": "/images/retreats/sun-loungers-beside-the-pool-at-cuatre-finques-6qvv7.webp",
-    "image_alt": "Sun loungers beside the pool at Cuatre Finques in the afternoon light",
+    "image": "/images/library/general-gallery-i6llv.webp",
+    "image_alt": "The shaded stone terrace at the villa in the afternoon",
     "line": "Move in the morning. *Siesta in the afternoon.*"
   },
   "day": {
@@ -110,31 +115,45 @@
     "timeline": [
       {
         "time": "7:30",
-        "activity": "Flamenco Barre with Cara"
+        "activity": "Flamenco Barre with Cara",
+        "image": "/images/library/cuatrefinques-i6hc1.webp",
+        "image_alt": "The outdoor yoga shala with mats laid out"
       },
       {
         "time": "8:30",
-        "activity": "Breakfast on the terrace"
+        "activity": "Breakfast on the terrace",
+        "image": "/images/retreats/vanessa-flow-yoga-photo-6eo49.webp",
+        "image_alt": "Breakfast on the terrace by the pool"
       },
       {
         "time": "10:30",
-        "activity": "Stroll to the Xaló flea market"
+        "activity": "Stroll to the Xaló flea market",
+        "image": "/images/library/general-gallery-i6pet.webp",
+        "image_alt": "A crate of fresh lemons"
       },
       {
         "time": "14:00",
-        "activity": "Late lunch at the villa"
+        "activity": "Late lunch at the villa",
+        "image": "/images/library/vanessa-flow-yoga-photo-i0rqr.webp",
+        "image_alt": "A pan of paella"
       },
       {
         "time": "15:00",
-        "activity": "Pool, siesta or a massage"
+        "activity": "Pool, siesta or a massage",
+        "image": "/images/retreats/vanessa-flow-yoga-photo-6ckxm.webp",
+        "image_alt": "A guest reading by the pool"
       },
       {
         "time": "18:00",
-        "activity": "Cayenne Mandala with Vanessa"
+        "activity": "Cayenne Mandala with Vanessa",
+        "image": "/images/retreats/674ccb74-29d0-4d10-b9ed-1ed7d4aeaef2-6rzsx.webp",
+        "image_alt": "The yoga shala laid out for practice"
       },
       {
         "time": "20:30",
-        "activity": "Relaxed tapas dinner"
+        "activity": "Relaxed tapas dinner",
+        "image": "/images/retreats/cuatre-finques-by-night-6e71o.webp",
+        "image_alt": "The villa and pool lit up at night"
       }
     ],
     "note": "This is an example. Each day is a little different and every class is optional."
@@ -160,7 +179,9 @@
       "Massages (Thursday and Saturday afternoons)",
       "Drinks from the villa bar",
       "Travel insurance"
-    ]
+    ],
+    "image": "/images/retreats/drone-shot-june-6bizl.webp",
+    "image_alt": "Cuatre Finques from above, with the pool and the Xaló valley"
   },
   "rooms": {
     "heading": "Choose your room.",
@@ -170,7 +191,7 @@
         "name": "Olivera, Our four-poster room",
         "price": 2450,
         "description": "A four-poster bed and its own dressing room. Our most special room, just for you.\nEarly bird £2,450 · Standard £2,700",
-        "image": "/images/retreats/vanessa-flow-yoga-photo-6gxna.webp",
+        "image": "/images/library/room-olivera-i6x4p.webp",
         "image_alt": "four poster bed ",
         "full": false,
         "most_booked": false
@@ -179,29 +200,31 @@
         "name": "Single en-suite room",
         "price": 2100,
         "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.\nEarly bird £2,100 · Standard £2,300\n",
-        "image": "/images/retreats/vanessa-flow-yoga-photo-6hdxp.webp",
-        "image_alt": "double bed",
+        "image": "/images/library/room-tossalet-i71d5.webp",
+        "image_alt": "A bright double room with white linen",
         "full": false,
         "most_booked": true
       },
       {
         "name": "Shared twin, book with a friend",
-        "price": 1600,
+        "price": 1450,
         "description": "Two beds, one bathroom and someone to share the week with. Price per person.\nEarly bird £1,450 pp · Standard £1,600 pp\n",
-        "image": "/images/retreats/vanessa-flow-yoga-photo-6je9v.webp",
-        "image_alt": "",
+        "image": "/images/library/cuatrefinques-i6fqz.webp",
+        "image_alt": "The twin room, with two single beds",
         "full": false,
         "most_booked": false
       }
     ],
-    "deposit": "£300",
+    "deposit": "£450 deposit",
     "balance": "Balance due by Monday 26 April 2027"
   },
   "host": {
     "heading": "Hosted by *Vanessa & Cara.*",
-    "text": "Vanessa has run V Flow Yoga Studio in Clitheroe for six years and this is her next retreat after Ibiza and Greece. Her yoga classes are always themed, warm and welcoming, whatever your level.\n\nCara teaches Pilates and barre at V Flow Yoga. Her classes are upbeat, with plenty of focus on core and posture, and a good playlist.\n\nYou'll be looked after from the moment you land.",
+    "text": "Vanessa has run *V Flow Yoga Studio in Clitheroe* for six years and this is her next retreat after *Ibiza and Greece*. Her yoga classes are always *themed, warm and welcoming*, whatever your level.\n\nCara teaches *Pilates and barre* at V Flow Yoga. Her classes are *upbeat*, with plenty of focus on core and posture, and a good playlist.\n\nYou'll be *looked after from the moment you land*.",
     "image": "/images/staff/vanessa.jpg",
-    "image_alt": "Vanessa, founder of Vanessa Flow Yoga"
+    "image_alt": "Vanessa, founder of Vanessa Flow Yoga",
+    "image2": "/images/staff/Cara.jpg",
+    "image2_alt": "Cara, Pilates and barre teacher at Vanessa Flow Yoga"
   },
   "reviews": [],
   "travel": [
@@ -218,6 +241,10 @@
       "text": "Check-in is from 3pm on Wednesday 30 June, with our first yoga class at 5pm. Check-out is by 11am on Monday 5 July."
     }
   ],
+  "travel_photo": {
+    "image": "/images/library/cuatrefinques-i6jhb.webp",
+    "image_alt": "Cuatre Finques from above, among the hills of the Xaló valley"
+  },
   "faqs": [
     {
       "question": "How do I book?",
@@ -225,7 +252,7 @@
     },
     {
       "question": "How do I pay?",
-      "answer": "A £300 non-refundable deposit secures your place. Pay the rest in full, or in two equal payments by 26 February and 26 April 2027. All payments are by bank transfer.\n"
+      "answer": "A £450 non-refundable deposit secures your place. Pay the rest in full, or in two equal payments by 26 February and 26 April 2027. All payments are by bank transfer.\n"
     },
     {
       "question": "When does the early bird end?",
@@ -237,7 +264,7 @@
     },
     {
       "question": "I'm new to yoga and Pilates. Is that okay?",
-      "answer": "Absolutely. Every class is for all levels and every class is optional, so you can join in as much or as little as you like."
+      "answer": "Yes. Every class is for all levels and every class is optional, so you can join in as much or as little as you like."
     },
     {
       "question": "Can I give a place as a gift?",
@@ -250,10 +277,25 @@
   ],
   "enquiry": {
     "heading": "Save your spot.",
-    "intro": "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms, answer your questions and hold your place while you decide."
+    "intro": "Send your details and Vanessa will be in touch personally. She'll talk you through the rooms, answer your questions and hold your place while you decide.",
+    "image": "/images/library/room-moscatell-i6v2x.webp",
+    "image_alt": "A calm bedroom with white linen and a stone headboard",
+    "image2": "/images/library/room-vinya-i734g.webp",
+    "image2_alt": "A sunny bedroom with doors open to the balcony"
   },
   "thank_you": {
     "heading": "Your spot is saved. *That's with Vanessa & Cara.*",
     "message": "Thank you for saying yes. Vanessa reads every one of these herself and will be in touch personally by email or phone."
+  },
+  "palette": {
+    "accent": "#b8322a",
+    "highlight": "#f2c9c2",
+    "pop": "#d9547e",
+    "card": "#f2c9c2",
+    "detail": "#c9805f",
+    "soft": "#e6d3c1",
+    "base": "#f7f1ea",
+    "dark": "#3a2622",
+    "deep": "#3a2622"
   }
 }

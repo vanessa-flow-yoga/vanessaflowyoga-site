@@ -81,6 +81,13 @@ registered between retreats. Who receives the emails is a Netlify form
 notification setting, not admin content. While a retreat is live, the health
 audit checks for this form instead of the teaser's Momence form.
 
+Review link (8 December 2026): every retreat file is also built at
+`/retreat-preview/<file name>` (for example `/retreat-preview/siesta-soul-retreat`),
+noindex, not in the sitemap and linked from nowhere, whether or not it is live.
+It uses the same `retreat-enquiry` form, so the page can be shared for review and
+its forms tested before it goes live. The admin shows this link while a retreat is
+not live.
+
 Testing: `admin-app/tests/retreat-page.test.mjs`. A sample retreat lives in
 `admin-app/tests/fixtures/retreats/`; build with
 `VFY_RETREATS_DIR=admin-app/tests/fixtures/retreats node scripts/build-site.cjs`
@@ -148,3 +155,10 @@ The Prices section has one amount per plan and an explicit Momence confirmation 
 - Admin: each option has a row choice and the two counts, with a live preview of the per-class line.
 - Data change (owner instruction): Limited V Flow hidden (10 Class Pass briefly hidden, then shown again the same day); Limited's hand-written "Just £13 per class" bullet removed (now calculated).
 - Fixed a test that looped forever once Limited was hidden (cap test cloned a hidden plan).
+
+**Retreat page schema 2.1 (8 Dec 2026, minor bump), source of truth `shared/retreat-page.cjs`.**
+- Why the bump: `*stars*` gained a meaning in more fields. Story headings are now "accent" (stars colour words) and the invitation, story and host text are now "mark" (stars highlight words with a marker). The build and admin read 2.0 and 2.1 (`READABLE`); the admin saves as 2.1. Only one 2.0 file existed (Siesta & Soul), whose stars were written for this.
+- Additive within 2.1 (optional, files without them render as before): `palette` (nine colour roles, each `#rrggbb` or empty for the site colour), `highlights.cards[].image/image_alt`, `day.timeline[].image/image_alt` (polaroids), `included.image/image_alt` and `travel_photo {image, image_alt}` (background photos), `host.image2/image2_alt` (second round photo), `enquiry.image/image_alt` and `image2/image2_alt` (a photo beside the top and bottom forms, each its own). `gallery_style` (`columns`, the default when missing, or `drift`; anything else is refused).
+- Display rules: the hero label is split at its first "·" and the part after it shows in the highlight colour. Highlight cards keep their four arched cards, with the photo filling the arch; headings are sized to stay on one line on desktop. The photo band is full width with the line over it. The day is a sideways row of polaroids, pinned and moved by scroll on wide screens, swiped on phones. The Save my spot form appears under the invitation and at the end (one Netlify form); "Who's coming" is Just me / Me and one other.
+- Motion lives in `retreat-page.js` and `retreat-page.css`: photos sit in frames and drift with scroll at their own speed, eased each frame. Headings and paragraphs read along: every word is on the page from the start, faint, and fills in as the text moves up the screen (the hero title fills in on load). Cards and blocks fade in without moving. The gallery either slides as columns against each other with scroll (two columns up to five photos, three from six, staggered, the first photo largest; gallery photos are not enlarged, so they stay sharp) or drifts as one looping row that pauses under the pointer; the loop's repeated photos are hidden from screen readers. Nothing is hidden without JavaScript, and all motion is off for reduced-motion visitors (the drifting row becomes a plain sideways scroll).
+- Admin: optional Preview (unsaved content, form disabled), live status and post-publish link, a Colours section with white-text contrast warnings, and a photo field for each new image. The Photos section has a "How the photos move" choice. Timeline photos are keyed to their line and survive edits to the timeline text.

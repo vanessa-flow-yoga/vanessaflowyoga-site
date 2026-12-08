@@ -46,7 +46,7 @@ test('render escapes text, colours starred words and builds the Netlify form', (
   assert.ok(!view.main.includes('<script>'))
   assert.ok(view.main.includes('&lt;script&gt;'))
   assert.ok(view.main.includes('Fish &amp; chips &quot;here&quot;'))
-  assert.ok(view.main.includes('Somewhere <span class="rt-accent">slower.</span>'))
+  assert.ok(view.main.replace(/<span class="rt-w" style="--wi:\d+"><span>([^<]*)<\/span><\/span>/g, '$1').includes('Somewhere <span class="rt-accent">slower.</span>'))
   assert.match(view.main, /<form[^>]+name="retreat-enquiry"[^>]+data-netlify="true"[^>]+action="\/retreat-thank-you"/)
   assert.ok(view.main.includes('<input type="hidden" name="form-name" value="retreat-enquiry">'))
   assert.ok(view.main.includes('<option>Double for two</option>'))
@@ -83,4 +83,143 @@ test('admin saves of retreat files use the shared validation', () => {
   assert.equal(validateContent('content/retreats/somewhere-slower-mallorca.json', JSON.stringify(sample)), null)
   assert.match(validateContent('content/retreats/x.json', JSON.stringify({...copy(), title: ''})), /retreat name/)
   assert.match(validateContent('content/retreats/x.json', JSON.stringify({schema_version: '1.0', title: 'Old'})), /old format/)
+})
+
+test('the admin preview turns the retreat layout into this retreat, with the form disabled', () => {
+  const shell = '<html><head><meta charset="utf-8"><title>Thank you</title></head><body class="nav-solid theme-purple retreat-page"><nav>menu</nav><main id="main" class="rt rt-ty"><form name="retreat-enquiry"></form></main><footer>foot</footer></body></html>'
+  const data = copy()
+  data.hero.image = '/images/library/new-photo.webp'
+  const html = retreatPage.previewPage(shell, data, {
+    base: 'https://admin.example/', known: new Set(['/images/staff/vanessa.jpg']),
+    mediaUrl: (p) => '/media?file=' + encodeURIComponent(p.slice(1)),
+  })
+  assert.match(html, /<head><base href="https:\/\/admin.example\/">/)
+  assert.match(html, /<title>Preview · /)
+  assert.match(html, /<nav>menu<\/nav>/)
+  assert.match(html, /<footer>foot<\/footer>/)
+  assert.ok(html.includes(retreatPage.render(data).main.slice(0, 40)))
+  assert.doesNotMatch(html, /rt-ty/)
+  assert.match(html, /(?:src|poster)="\/media\?file=images%2Flibrary%2Fnew-photo.webp"/)
+  assert.match(html, /src="\/images\/staff\/vanessa.jpg"/)
+  assert.match(html, /addEventListener\('submit'/)
+  assert.match(html, /<body class="nav-solid theme-purple retreat-page rt-page/)
+  assert.throws(() => retreatPage.previewPage('<html><body></body></html>', data), /retreat page layout/)
+})
+
+test('schema 2.1: stars colour story headings and highlight words in text; 2.0 still reads', () => {
+  const data = copy()
+  data.schema_version = '2.0'
+  assert.equal(retreatPage.validate(data), null)
+  assert.ok(retreatPage.readable(data))
+  data.stories[0].heading = 'A villa that is *ours for the week*'
+  data.invitation.text = 'Well *away from the hustle and bustle*.\n\nSecond paragraph.'
+  data.host.text = 'Hosted with *care*.'
+  data.facts.price_from = 'From £1,450pp'
+  const main = retreatPage.render(data).main
+  const storyHeading = main.match(/<h3 class="rt-split">([\s\S]*?)<\/h3>/)[1]
+  assert.equal(storyHeading.replace(/<span class="rt-w" style="--wi:\d+"><span>([^<]*)<\/span><\/span>/g, '$1'), 'A villa that is <span class="rt-accent">ours for the week</span>')
+  assert.match(main, /<p>Well <strong class="rt-mark">away from the hustle and bustle<\/strong>.<\/p><p>Second paragraph.<\/p>/)
+  assert.match(main, /Hosted with <strong class="rt-mark">care<\/strong>/)
+  assert.doesNotMatch(main, /\*/)
+  assert.doesNotMatch(main, /From From/)
+  assert.match(main, /<b>£1,450pp<\/b>/)
+  assert.equal(retreatPage.blank().schema_version, '2.1')
+})
+
+test('the enquiry form appears under the invitation and at the end, as one Netlify form', () => {
+  const main = retreatPage.render(copy()).main
+  assert.equal((main.match(/<form class="rt-final-card rt-enquiry" name="retreat-enquiry"/g) || []).length, 2)
+  assert.ok(main.indexOf('id="book-top"') > main.indexOf('class="rt-intro"'))
+  assert.ok(main.indexOf('id="book-top"') < main.indexOf('class="rt-highlights"'))
+  assert.ok(main.trim().indexOf('id="book"') > main.indexOf('class="rt-faq"'))
+  const hero = main.slice(0, main.indexOf('class="rt-intro"'))
+  assert.match(hero, /href="#book-top"/)
+  assert.doesNotMatch(hero, /href="#book"/)
+  assert.match(main, /name="party" value="Just me" checked/)
+})
+
+test('a retreat can carry its own colours; bad colours are refused', () => {
+  const data = copy()
+  assert.doesNotMatch(retreatPage.render(data).main, /<main id="main" class="rt" style=/)
+  data.palette = {accent: '#B8322A', highlight: '', dark: '#3a2622', deep: '#3a2622'}
+  assert.equal(retreatPage.validate(data), null)
+  const main = retreatPage.render(data).main
+  assert.match(main, /<main id="main" class="rt" style="--coral:#b8322a;--rt-ink-deep:#3a2622;--ink:#3a2622;--purple-deep:#3a2622;--purple:#3a2622">/)
+  assert.match(retreatPage.renderThankYou(data), /<main id="main" class="rt rt-ty" style="--coral:#b8322a/)
+  data.palette.pop = 'red'
+  assert.match(retreatPage.validate(data), /colour for pop/)
+  data.palette = 'paprika'
+  assert.match(retreatPage.validate(data), /Check the colours/)
+  assert.ok(retreatPage.whiteContrast('#3a2622') > 12)
+})
+
+test('headings split into words keep their text and coloured words', () => {
+  const data = copy()
+  data.hero.heading = 'Siesta & *Soul*'
+  const h1 = retreatPage.render(data).main.match(/<h1 class="rt-split">([\s\S]*?)<\/h1>/)[1]
+  assert.equal(h1.replace(/<[^>]+>/g, ''), 'Siesta &amp; Soul')
+  assert.match(h1, /<span class="rt-accent"><span class="rt-w" style="--wi:2"><span>Soul<\/span><\/span><\/span>/)
+})
+
+test('optional 2.1 photos: highlight cards, polaroids, backgrounds, a second host and both forms', () => {
+  const data = copy()
+  const before = retreatPage.render(data).main
+  assert.doesNotMatch(before, /rt-hl-pics|rt-photo-bg|rt-host-pics rt-n2/)
+  data.highlights.cards[0].image = '/images/library/a.webp'
+  data.day.timeline[0].image = '/images/library/b.webp'
+  data.included.image = '/images/library/c.webp'
+  data.host.image2 = '/images/staff/Cara.jpg'
+  data.travel_photo = {image: '/images/library/d.webp', image_alt: 'Hills'}
+  data.enquiry.image = '/images/library/e.webp'
+  assert.equal(retreatPage.validate(data), null)
+  const main = retreatPage.render(data).main
+  assert.match(main, /rt-hl-grid rt-n\d rt-hl-pics/)
+  assert.match(main, /<figure class="rt-pol"><img src="\/images\/library\/b.webp"/)
+  assert.match(main, /<figure class="rt-pol rt-pol-blank">/)
+  assert.match(main, /<section class="rt-inc-sec rt-photo-bg" id="included"><div class="rt-bg"/)
+  assert.match(main, /<section class="rt-travel-sec rt-photo-bg"><div class="rt-bg" data-par="0.18"><img[^>]+alt="Hills"/)
+  assert.match(main, /rt-host-pics rt-n2/)
+  // Each form has its own photo, each shown once.
+  assert.equal(main.split('/images/library/e.webp').length, 2)
+  assert.match(main, /id="book-top"[\s\S]*e\.webp[\s\S]*id="book"/)
+  data.enquiry.image2 = '/images/library/f.webp'
+  assert.match(retreatPage.render(data).main, /id="book"[\s\S]*f\.webp/)
+  data.travel_photo = {image: 'https://elsewhere.example/x.jpg'}
+  assert.match(retreatPage.validate(data), /getting-there background photo/)
+  data.travel_photo = 'x'
+  assert.match(retreatPage.validate(data), /getting-there photo/)
+})
+
+test('the small label shows the place after the dot in its own colour', () => {
+  const data = copy()
+  data.hero.eyebrow = 'Five-night retreat · Xaló, Spain'
+  assert.match(retreatPage.render(data).main, /<span class="rt-eyebrow rt-tag"><span>Five-night retreat<\/span><i aria-hidden="true"><\/i><b>Xaló, Spain<\/b><\/span>/)
+  data.hero.eyebrow = 'Spring retreat'
+  assert.match(retreatPage.render(data).main, /<span class="rt-eyebrow rt-tag"><span>Spring retreat<\/span><\/span>/)
+})
+
+test('the gallery moves as columns by default, or as a drifting row; other styles are refused', () => {
+  const data = copy()
+  data.photos = [1, 2, 3, 4].map((n) => ({image: `/images/retreats/p${n}.webp`, alt: `Photo ${n}`}))
+  delete data.gallery_style
+  assert.equal(retreatPage.validate(data), null)
+  let main = retreatPage.render(data).main
+  // Up to five photos: two columns, dealt in turn, the first photo starting the first column.
+  assert.match(main, /rt-gal-cols"><div class="rt-cols rt-c2"><div class="rt-col" data-col="1"><div class="rt-gal-tile rt-frame"><img src="\/images\/retreats\/p1\.webp" alt="Photo 1"/)
+  assert.equal((main.match(/class="rt-gal-tile/g) || []).length, 4)
+  // Six or more: three columns, the first photo starting the middle one, two photos each.
+  const six = structuredClone(data)
+  six.photos = [1, 2, 3, 4, 5, 6].map((n) => ({image: `/images/retreats/p${n}.webp`, alt: `Photo ${n}`}))
+  const wide = retreatPage.render(six).main
+  assert.match(wide, /rt-cols rt-c3"><div class="rt-col" data-col="1"><div[^>]*><img src="\/images\/retreats\/p2\.webp"/)
+  assert.match(wide, /<div class="rt-col" data-col="-1"><div[^>]*><img src="\/images\/retreats\/p1\.webp"[^>]*><\/div><div[^>]*><img src="\/images\/retreats\/p4\.webp"[^>]*><\/div><\/div>/)
+  data.gallery_style = 'drift'
+  assert.equal(retreatPage.validate(data), null)
+  main = retreatPage.render(data).main
+  assert.match(main, /rt-gal-drift/)
+  // Repeated to loop; only the first set is read out.
+  assert.equal((main.match(/class="rt-gal-tile/g) || []).length, 12)
+  assert.equal((main.match(/aria-hidden="true"><img[^>]*alt=""/g) || []).length, 8)
+  data.gallery_style = 'sideways'
+  assert.match(retreatPage.validate(data), /columns or drift/)
 })
