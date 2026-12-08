@@ -26,92 +26,23 @@ const replaceRegion = (html, start, end, replacement, file) => {
   return html.slice(0, a + start.length) + '\n' + replacement + '\n' + html.slice(b);
 };
 
+// Timetable and latest cards: validation and markup live in shared/timetable.cjs
+// and shared/latest.cjs, so the admin preview renders exactly the same.
+const timetableRules = require('../shared/timetable.cjs');
+const latestRules = require('../shared/latest.cjs');
 const timetable = read('content/timetable.json');
-const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const styles = new Set(['flow', 'sweat', 'calm', 'found']);
-if (timetable.schema_version !== '1.0' || !Array.isArray(timetable.days) || timetable.days.length !== 7) {
-  throw new Error('Timetable must contain Monday to Sunday');
-}
-timetable.days.forEach((day, index) => {
-  if (day.day !== dayNames[index] || !Array.isArray(day.classes) || day.classes.length > 12) {
-    throw new Error(`Invalid timetable day at position ${index + 1}`);
-  }
-  let previous = '';
-  day.classes.forEach((item) => {
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time) ||
-      typeof item.name !== 'string' || !item.name.trim() || item.name.length > 32 ||
-      !styles.has(item.style) || item.time < previous) {
-      throw new Error(`Invalid or unsorted class on ${day.day}`);
-    }
-    previous = item.time;
-  });
-});
-const timetableHtml = '<div class="tt-grid">\n' + timetable.days.map((day, index) => {
-  const classes = day.classes.map((item) =>
-    `          <li class="cls-${item.style}"><div class="meta"><span class="time">${item.time}</span><span class="name">${escape(item.name)}</span></div></li>`
-  ).join('\n');
-  return `      <div class="day${index >= 5 ? ' weekend' : ''}">\n` +
-    `        <div class="day-head"><h3>${day.day}</h3><span class="count">${day.classes.length}</span></div>\n` +
-    `        <ul class="day-classes">\n${classes}\n        </ul>\n      </div>`;
-}).join('\n') + '\n    </div>';
+const timetableError = timetableRules.validate(timetable);
+if (timetableError) throw new Error(timetableError);
+const timetableHtml = timetableRules.render(timetable);
 
 const latest = read('content/latest.json');
 const blog = JSON.parse(fs.readFileSync(path.join(out, 'content/latest-posts.json'), 'utf8'));
-const colours = {
-  mint: ['var(--mint-ink)', '#fff'],
-  purple: ['var(--purple-deep)', '#fff'],
-  coral: ['var(--coral)', '#fff'],
-  yellow: ['var(--yellow)', 'var(--ink)'],
-};
-const validHref = (href) => /^\/[A-Za-z0-9_\-/.?=&%]+$/.test(href) || /^https:\/\//.test(href);
-const validImage = (image) => /^\/images\/[A-Za-z0-9_\-/%.]+$/.test(image);
-if (latest.schema_version !== '1.0' || !Array.isArray(latest.tiles) || latest.tiles.length !== 5 ||
-  latest.tiles.filter((tile) => tile.size === 'big').length !== 1 ||
-  blog.schema_version !== '1.0' || !Array.isArray(blog.posts)) {
-  throw new Error('Latest cards must contain five cards, exactly one big');
-}
-latest.tiles.forEach((tile) => {
-  if (!/^[a-z0-9-]+$/.test(tile.id) || !['big', 'standard'].includes(tile.size) ||
-    !['event', 'news', 'class', 'post', 'offer'].includes(tile.kind) || !colours[tile.colour] ||
-    !validHref(tile.href) || !validImage(tile.image) ||
-    ![tile.tag, tile.headline, tile.sub, tile.body, tile.cta].every((v) => typeof v === 'string' && v.trim()) ||
-    tile.tag.length > 24 || tile.headline.length > 44 || tile.sub.length > 70 ||
-    tile.body.length > 230 || tile.cta.length > 36 ||
-    (tile.expires && !/^\d{4}-\d{2}-\d{2}$/.test(tile.expires))) {
-    throw new Error(`Invalid latest card: ${tile.id}`);
-  }
-});
+const {validImage} = latestRules;
+const latestError = latestRules.validate(latest) ||
+  (blog.schema_version !== '1.0' || !Array.isArray(blog.posts) ? 'Blog list for the latest cards is invalid' : '');
+if (latestError) throw new Error(latestError);
 const today = londonDate();
-const used = new Set(latest.tiles.filter((tile) => !tile.expires || tile.expires >= today).map((tile) => tile.href));
-const shorten = (text, limit) => text.length <= limit ? text : text.slice(0, limit - 1).trimEnd() + '…';
-const displayed = latest.tiles.map((tile) => {
-  if (!tile.expires || tile.expires >= today) return tile;
-  const post = blog.posts.find((item) => item.published <= today && !used.has(item.href) && validImage(item.image));
-  if (!post) throw new Error(`No fallback blog post for ${tile.id}`);
-  used.add(post.href);
-  console.log(`Latest card ${tile.id} expired; showing ${post.href}`);
-  return {
-    size: tile.size, colour: tile.colour, tag: 'From the blog',
-    headline: shorten(post.description, 44), sub: shorten(`From the blog · ${post.title}`, 70),
-    body: shorten(post.description, 230), cta: 'Read the post', href: post.href, image: post.image,
-  };
-});
-const latestHtml = '<div class="lx-grid">\n' + displayed.map((tile) => {
-  const [bg, fg] = colours[tile.colour];
-  const external = tile.href.startsWith('https://') ? ' target="_blank" rel="noopener"' : '';
-  return `      <div class="lx-tile${tile.size === 'big' ? ' lx-big' : ''} lx-flip" tabindex="0">\n` +
-    '        <div class="lx-flipper">\n' +
-    '          <div class="lx-face lx-front">\n' +
-    `            <span class="lx-bg" style="background-image:url('${tile.image}')"></span>\n` +
-    `            <span class="lx-tag" style="background:${bg};color:${fg}">${escape(tile.tag)}</span>\n` +
-    `            <span class="lx-bar" style="background:${bg};color:${fg}">${escape(tile.headline)}<span class="lx-sub">${escape(tile.sub)}</span></span>\n` +
-    '          </div>\n' +
-    `          <a class="lx-face lx-back" href="${escape(tile.href)}"${external} style="background:${bg};color:${fg}">\n` +
-    `            <span class="lx-back-tag">${escape(tile.tag)} · ${escape(tile.headline)}</span>\n` +
-    `            <p>${escape(tile.body)}</p>\n` +
-    `            <span class="lx-back-cta">${escape(tile.cta)} →</span>\n` +
-    '          </a>\n        </div>\n      </div>';
-}).join('\n') + '\n    </div>';
+const latestHtml = latestRules.render(latestRules.displayed(latest.tiles, blog.posts, today, console.log));
 
 for (const file of ['index.html', 'classes.html', 'intro-pass.html']) {
   const target = path.join(out, file);

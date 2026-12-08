@@ -41,3 +41,24 @@
 .rt-ed__wording{margin:22px 0 0;border:1px solid #eee6ec;border-radius:11px;padding:0 16px;background:#fcfafb}
 .rt-ed__wording summary{cursor:pointer;font-weight:700;font-size:15px;padding:14px 0}
 .rt-ed__wording[open]{padding-bottom:6px}
+
+/* Grouped menu, overview groups, page tabs and the unsaved-changes line (8 Dec 2026). */
+.sidebar nav .nav-group{display:block;margin:14px 13px 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#cdb9d0}
+.quick-group{font-size:15px;letter-spacing:.02em;margin:30px 0 0;color:#49354f}
+.quick-group+.quick-grid{margin-top:12px}
+.quick-grid .quick{min-height:0}
+.note button#health-open{margin-top:8px}
+.back-link{background:none;border:0;padding:0;margin:0 0 14px;color:#774d70;font-weight:700;font-size:14px;cursor:pointer}
+.page-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;border-bottom:1px solid #e8dee6}
+.page-tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-size:14px;font-weight:600;color:#69616c;cursor:pointer;margin-bottom:-1px}
+.page-tab[aria-selected=true]{color:#49354f;border-bottom-color:#eb6768}
+.page-tab:hover{color:#49354f}
+.also-on{font-size:13px;color:#69616c;margin:0 0 18px;line-height:1.6}
+.also-on__link{background:none;border:0;padding:0;color:#774d70;font-weight:700;text-decoration:underline;cursor:pointer;font-size:13px}
+.copy-group .subpanel__head{align-items:flex-start}
+.copy-group .subpanel__head small{display:block;color:#746c76;margin-top:3px}
+.copy-group__link{font-size:13px;color:#774d70;font-weight:700;white-space:nowrap}
+.editor-actions__info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.editor-draft{font-size:12px;color:#746c76}
+.editor-draft--dirty{color:#a35a00;font-weight:700}
+.editor-problem{font-size:13px;color:#b3261e;font-weight:600}
