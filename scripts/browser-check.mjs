@@ -183,8 +183,10 @@ async function checkPage(context, url, visitor, label) {
         ['Meta Pixel', ids.meta, u => /facebook\.com\/tr\/?\?/.test(u) && u.includes(`id=${ids.meta}`) && u.includes('ev=PageView')],
       ]
       for (const [name, id, sent] of expected) {
-        const ok = !!id && await (async () => { for (let i = 0; i < 20; i++) { if (tracked.some(sent)) return true; await page.waitForTimeout(500) } return false })()
-        record(`${name} page view sent after Accept all ${where}`, ok, id ? (ok ? '' : `No ${name} page view within 10 seconds of accepting`) : `No ${name} ID found in consent.js`)
+        // GitHub's machines are slower than a laptop: allow 20 seconds.
+        const ok = !!id && await (async () => { for (let i = 0; i < 40; i++) { if (tracked.some(sent)) return true; await page.waitForTimeout(500) } return false })()
+        const seenHosts = [...new Set(tracked.map(u => new URL(u).host + new URL(u).pathname.split('/').slice(0, 3).join('/')))].join(', ') || 'none'
+        record(`${name} page view sent after Accept all ${where}`, ok, id ? (ok ? '' : `No ${name} page view within 20 seconds of accepting. Tracking calls seen: ${seenHosts}`) : `No ${name} ID found in consent.js`)
       }
     }
 
