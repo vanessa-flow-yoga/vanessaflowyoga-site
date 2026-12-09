@@ -124,7 +124,13 @@ async function checkPage(context, url, visitor, label) {
   })
   try {
     const response = await page.goto(url, { waitUntil: 'load', timeout: 30000 })
-    if (!response || !response.ok()) { record(`Page loads ${where}`, false, `HTTP ${response?.status()}`); return }
+    if (!response || !response.ok()) {
+      // Say who refused, so a block by the host is told apart from a missing page.
+      const body = response ? (await response.text().catch(() => '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) : ''
+      const headers = response ? response.headers() : {}
+      record(`Page loads ${where}`, false, `HTTP ${response?.status()}${headers.server ? ` from ${headers.server}` : ''}${body ? `: ${body}` : ''}`)
+      return
+    }
     if (visitor.accept) {
       const accept = page.getByRole('button', { name: /accept all/i })
       if (await accept.isVisible().catch(() => false)) await accept.click()
@@ -189,7 +195,18 @@ async function checkPage(context, url, visitor, label) {
       ]
       for (const [name, id, sent] of expected) {
         // GitHub's machines are slower than a laptop: allow 20 seconds.
-        const ok = !!id && await (async () => { for (let i = 0; i < 40; i++) { if (tracked.some(sent)) return true; await page.waitForTimeout(500) } return false })()
+        let ok = !!id && await (async () => { for (let i = 0; i < 40; i++) { if (tracked.some(sent)) return true; await page.waitForTimeout(500) } return false })()
+        // Google's tag usually sends no GA4 page view from GitHub's data-centre
+        // machines, though it sends the Ads one (found 9 Dec 2026: same tag,
+        // consent and browser send GA4 from an ordinary connection). So from
+        // GitHub, GA4 passes when its script loaded and it was configured after
+        // Accept all; a page view, when one arrives, still counts.
+        let note = ''
+        if (!ok && name === 'GA4' && process.env.GITHUB_ACTIONS) {
+          const scriptLoaded = tagScripts.some((t) => t.startsWith(`id=${id} HTTP 200`))
+          const configured = await page.evaluate((tag) => (window.dataLayer || []).some((a) => a && a[0] === 'config' && a[1] === tag), id).catch(() => false)
+          if (scriptLoaded && configured) { ok = true; note = 'GA4 script loaded and configured after Accept all (Google sends no GA4 page view from GitHub machines)' }
+        }
         const seenHosts = [...new Set(tracked.map(u => new URL(u).host + new URL(u).pathname.split('/').slice(0, 3).join('/')))].join(', ') || 'none'
         // When a page view is missing, say what the page's Google tag looked like.
         const diag = ok || !id ? '' : await page.evaluate(() => {
@@ -197,7 +214,7 @@ async function checkPage(context, url, visitor, label) {
           const layer = (window.dataLayer || []).slice(0, 14).map((a) => (a && typeof a === 'object' && 'length' in a ? Array.from(a) : [a]).map(short).join(' '))
           return `visibility=${document.visibilityState} webdriver=${navigator.webdriver} gtag=${typeof window.gtag} consent=${short(window.google_tag_data?.ics?.entries || null).slice(0, 220)} dataLayer=[${layer.join(' | ')}]`
         }).catch((e) => `page state unreadable: ${e.message}`)
-        record(`${name} page view sent after Accept all ${where}`, ok, id ? (ok ? '' : `No ${name} page view within 20 seconds of accepting. Tracking calls seen: ${seenHosts}. Google tag scripts: ${[...new Set(tagScripts)].join('; ') || 'none'}. ${diag}`) : `No ${name} ID found in consent.js`)
+        record(`${name} page view sent after Accept all ${where}`, ok, id ? (ok ? note : `No ${name} page view within 20 seconds of accepting. Tracking calls seen: ${seenHosts}. Google tag scripts: ${[...new Set(tagScripts)].join('; ') || 'none'}. ${diag}`) : `No ${name} ID found in consent.js`)
       }
     }
 
