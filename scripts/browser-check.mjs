@@ -75,7 +75,9 @@ async function formFor(page, path_) {
 
 // Tracking calls that send data to Google or Meta. The check sees each one
 // and then blocks it, so test visits never reach analytics or ad audiences.
-const TRACKING = /^https:\/\/([a-z0-9-]+\.)*(google-analytics\.com|analytics\.google\.com|doubleclick\.net)\/|^https:\/\/(www\.)?google\.[a-z.]+\/(rmkt|ccm|pagead|ads)\/|^https:\/\/(www\.)?facebook\.com\/tr/
+// GA4 can also send its page view through google.<country>/g/collect (seen
+// from GitHub's machines, 9 Dec 2026), so /g/collect on any Google host counts.
+const TRACKING = /^https:\/\/([a-z0-9-]+\.)*(google-analytics\.com|analytics\.google\.com|doubleclick\.net)\/|^https:\/\/([a-z0-9-]+\.)?google\.[a-z.]+\/(rmkt|ccm|pagead|ads|g)\/|^https:\/\/(www\.)?facebook\.com\/tr/
 // The IDs the site loads, read from its own consent.js.
 let TAG_IDS = null
 async function tagIds() {
@@ -110,6 +112,8 @@ async function checkPage(context, url, visitor, label) {
   const badRequests = []
   const tracked = []
   await page.route(TRACKING, route => { tracked.push(route.request().url()); route.abort() })
+  // Beacons the route above might not see still count as sent.
+  page.on('request', r => { const u = r.url(); if (TRACKING.test(u) && !tracked.includes(u)) tracked.push(u) })
   page.on('pageerror', e => jsErrors.push(e.message.split('\n')[0]))
   page.on('response', r => {
     const u = r.url()
