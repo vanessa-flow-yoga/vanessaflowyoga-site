@@ -47,7 +47,7 @@ test('render escapes text, colours starred words and builds the Netlify form', (
   assert.ok(view.main.includes('&lt;script&gt;'))
   assert.ok(view.main.includes('Fish &amp; chips &quot;here&quot;'))
   assert.ok(view.main.replace(/<span class="rt-w" style="--wi:\d+"><span>([^<]*)<\/span><\/span>/g, '$1').includes('Somewhere <span class="rt-accent">slower.</span>'))
-  assert.match(view.main, /<form[^>]+name="retreat-enquiry"[^>]+data-netlify="true"[^>]+action="\/retreat-thank-you\.html"/)
+  assert.match(view.main, /<form[^>]+name="retreat-enquiry"[^>]+data-netlify="true"[^>]+action="\/retreat-thank-you\.html\?f=retreat-enquiry"/)
   assert.ok(view.main.includes('<input type="hidden" name="form-name" value="retreat-enquiry">'))
   assert.ok(view.main.includes('<option>Double for two</option>'))
   assert.ok(!view.main.includes('<option>Private room</option>'), 'full rooms are not offered')
@@ -95,7 +95,7 @@ test('the thank-you page says nothing is booked, plays the retreat clip and link
   data.thank_you.video = 'clip.mov'
   assert.match(retreatPage.validate(data), /thank-you page/)
   // The form can post to another thank-you page (the review copy's own).
-  assert.match(retreatPage.render(copy(), {thankYouPath: '/retreat-preview/x-thank-you'}).main, /action="\/retreat-preview\/x-thank-you\.html"/)
+  assert.match(retreatPage.render(copy(), {thankYouPath: '/retreat-preview/x-thank-you'}).main, /action="\/retreat-preview\/x-thank-you\.html\?f=retreat-enquiry"/)
 })
 
 test('timeline and list lines are trimmed and blank lines dropped', () => {

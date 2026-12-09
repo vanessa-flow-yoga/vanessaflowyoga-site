@@ -219,6 +219,6 @@ Vanessa's feedback on the Siesta & Soul page.
 
 ### Follow-up the same day
 
-- **Save my spot thank-you page**: the form's action now ends in `.html` (`/retreat-preview/<file>-thank-you.html`, `/retreat-thank-you.html`). Without it Netlify showed its own plain "Thank you! Your form submission has been received" page (found by the owner's test submission). The daily audit now fails if a retreat form's thank-you address does not end in `.html` or does not load.
+- **Save my spot thank-you page**: the form's action now ends in `.html?f=retreat-enquiry` (`/retreat-preview/<file>-thank-you.html?f=retreat-enquiry`). The `?f=` tag is needed because Netlify's pretty-URL rewrite strips `.html` from plain links, as it did on the first attempt. Without it Netlify showed its own plain "Thank you! Your form submission has been received" page (found by the owner's test submission). The daily audit now fails if a retreat form's thank-you address does not end in `.html` or does not load.
 - **Privacy policy link** on the form opens in a new tab.
 - **Timeline on computers**: the pinned, scroll-linked row is retired (it moved too little and the arrows sat off screen on shorter laptops). All screens use the slide-through row with arrows; on computers the photos are bigger (280 to 340px) and the row can be dragged with the mouse or a trackpad.

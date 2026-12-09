@@ -56,6 +56,7 @@ test('the retreat Save my spot form is recognised only when Netlify can register
 
 test('a retreat form must name its thank-you page as an .html file', () => {
   assert.equal(formActionProblem('/retreat-preview/siesta-soul-retreat-thank-you.html'), '')
+  assert.equal(formActionProblem('/retreat-preview/siesta-soul-retreat-thank-you.html?f=retreat-enquiry'), '')
   assert.match(formActionProblem('/retreat-preview/siesta-soul-retreat-thank-you'), /plain page/)
   assert.match(formActionProblem(''), /no thank-you/)
 })

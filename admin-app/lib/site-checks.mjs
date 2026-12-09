@@ -140,7 +140,7 @@ export function hasRetreatForm(html) {
 // file (ending .html); otherwise visitors land on its plain "Thank you" page.
 export function formActionProblem(action) {
   if (!action) return 'The form has no thank-you address'
-  if (!/^\/[a-z0-9/_-]+\.html$/i.test(action)) return `The thank-you address ${action} does not end in .html, so Netlify shows its plain page instead`
+  if (!/^\/[a-z0-9/_-]+\.html(\?[a-z0-9=&_-]*)?$/i.test(action)) return `The thank-you address ${action} does not end in .html, so Netlify shows its plain page instead`
   return ''
 }
 async function checkFormAction(html, site, pathname) {

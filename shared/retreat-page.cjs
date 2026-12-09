@@ -350,6 +350,8 @@ const TILTS = [-2.4, 1.8, -1.3, 2.2, -1.9, 1.2, -2.1, 1.6];
 
 // The form's action ends in .html: Netlify finds a form's success page by its
 // exact file, and without it shows its own plain "Thank you" page (9 Dec 2026).
+// The ?f= tag stops Netlify's pretty-URL rewrite from stripping the .html, as on
+// the other forms (/thanks.html?f=contact).
 function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
   const out = [];
   const w = wordingOf(data);
@@ -442,7 +444,7 @@ function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
     return src ? {src, alt} : null;
   };
   const book = (id, extra = '', photo = photoFor(id)) => `<section class="rt-book${extra}" id="${id}"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">${escape(w('form_label'))}</span><h2>${accent(data.enquiry.heading)}</h2>${has(data.enquiry.intro) ? `<p>${escape(data.enquiry.intro)}</p>` : ''}<ul class="rt-final-points">${['form_point1', 'form_point2', 'form_point3'].map((k) => `<li>${escape(w(k))}</li>`).join('')}</ul>${factsShort.length ? `<div class="rt-final-facts">${factsShort.map(([k, v]) => `<div><small>${k}</small><b>${escape(v)}</b></div>`).join('')}</div>` : ''}${photo ? frame(photo.src, photo.alt, 'rt-final-photo', 0.08) : ''}</div>
-<form class="rt-final-card rt-enquiry" name="${FORM_NAME}" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="${escape(thankYouPath)}.html" aria-label="${escape(w('form_title'))} form">
+<form class="rt-final-card rt-enquiry" name="${FORM_NAME}" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="${escape(thankYouPath)}.html?f=${FORM_NAME}" aria-label="${escape(w('form_title'))} form">
 <input type="hidden" name="form-name" value="${FORM_NAME}"><input type="hidden" name="retreat" value="${escape(data.title)}">
 <p class="hp-field" hidden aria-hidden="true"><label>Leave this empty: <input name="bot-field"></label></p>
 <div class="rt-form-head"><b>${escape(w('form_title'))}</b><span>${escape(w('form_subline'))}</span></div>
