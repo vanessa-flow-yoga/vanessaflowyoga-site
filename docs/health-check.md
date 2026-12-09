@@ -14,3 +14,9 @@ The audit checks the sitemap and every listed public page, the separate admin si
 GitHub can disable scheduled workflows in a public repository after 60 days without repository activity. If this site becomes infrequently updated, move the schedule to a dedicated uptime service; do not treat the GitHub schedule as a permanent independent uptime guarantee.
 
 Run locally with `node scripts/health-check.cjs`. To save a report, set `HEALTH_REPORT_PATH=health-report.json`. The live Instagram feed returned HTTP 402 on 22 September 2026 during the initial audit; this predates the new CMS branch and should be checked in Behold.
+
+## GA4 check from GitHub (9 Dec 2026)
+
+From GitHub's machines Google's tag sends the Google Ads and Meta page views but, almost always, no GA4 page view. Diagnosed in a run (f86a731): the GA4 script loads (HTTP 200), `config G-YW7F61L016` is in the data layer, consent is granted, the page is visible. The same tag, consent and automated browser send GA4 every time from an ordinary connection, so Google decides by network. The browser check therefore passes GA4 on GitHub when its script loaded and it was configured after Accept all, and still counts a real page view when one arrives. Google Ads and Meta stay strict. If GA4 numbers ever look wrong, check GA4 Realtime from a normal browser.
+
+Failed page loads now say who refused and how (status, `server` header, start of the body). One run on 9 Dec saw 16 pages answer 403 partway through; it did not recur in the next run.
