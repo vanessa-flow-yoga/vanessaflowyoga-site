@@ -216,3 +216,9 @@ Vanessa's feedback on the Siesta & Soul page.
 - **Less crowded on phones** (up to 600px): smaller headings (34px, Save your spot 38px) and body text (17px), 16px side margins, 60px section spacing, and a wider form (fields 266px to 302px on an iPhone 13).
 - **A day on retreat**: arrow buttons and a hint under the row (owner choice: keep the sideways row, add arrows). Phones: arrows slide the row one photo. Wide screens (pinned row): arrows scroll the page by one photo's worth. Back is disabled at the start, next at the end. In `retreat-page.js`, outside the motion code, so it works with reduced motion too.
 - **Prices**: the early bird price is no longer shown (Vanessa, 9 Dec). Rooms now show the standard prices: Olivera £2,700, single en-suite £2,300 (was the £2,100 early bird), shared twin £1,600 pp. The "Standard £..." lines were removed from the room descriptions, and the FAQ "When does the early bird end?" was removed.
+
+### Follow-up the same day
+
+- **Save my spot thank-you page**: the form's action now ends in `.html` (`/retreat-preview/<file>-thank-you.html`, `/retreat-thank-you.html`). Without it Netlify showed its own plain "Thank you! Your form submission has been received" page (found by the owner's test submission). The daily audit now fails if a retreat form's thank-you address does not end in `.html` or does not load.
+- **Privacy policy link** on the form opens in a new tab.
+- **Timeline on computers**: the pinned, scroll-linked row is retired (it moved too little and the arrows sat off screen on shorter laptops). All screens use the slide-through row with arrows; on computers the photos are bigger (280 to 340px) and the row can be dragged with the mouse or a trackpad.

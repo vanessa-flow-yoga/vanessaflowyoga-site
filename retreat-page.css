@@ -640,3 +640,10 @@ body.rt-few .rt-facts{top:116px}
 .rt-day-arrow:focus-visible{outline:2px solid var(--rt-detail,var(--yellow));outline-offset:3px}
 .rt-day-arrow:disabled{opacity:.3;cursor:default}
 .rt-day.rt-pinned .rt-day-nav{margin-top:16px}
+/* Computers: bigger polaroids in a row you slide through (arrows, trackpad or drag) */
+@media (min-width:861px){
+  .rt .rt-timeline{--pw:clamp(280px,24vw,340px);gap:44px}
+  .rt-day-track{cursor:grab;scroll-padding-left:max(20px,calc((100% - 1180px) / 2))}
+  .rt .rt-tl{scroll-margin-left:0}
+  .rt-day-track.rt-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+}

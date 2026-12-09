@@ -67,10 +67,31 @@
         hint.textContent = 'Keep scrolling, or use the arrows.';
       } else {
         start = scroller.scrollLeft <= 2; end = scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 2;
-        hint.textContent = 'Swipe sideways, or use the arrows.';
+        hint.textContent = window.matchMedia('(pointer: fine)').matches ? 'Drag the photos sideways, or use the arrows.' : 'Swipe sideways, or use the arrows.';
       }
       back.disabled = start; next.disabled = end;
     };
+    // Mouse dragging, so the row can be pulled sideways on a computer too.
+    var drag = null;
+    scroller.addEventListener('pointerdown', function (event) {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      drag = {x: event.clientX, left: scroller.scrollLeft, moved: false};
+      scroller.classList.add('rt-dragging');
+    });
+    window.addEventListener('pointermove', function (event) {
+      if (!drag) return;
+      var dx = event.clientX - drag.x;
+      if (Math.abs(dx) > 4) drag.moved = true;
+      scroller.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('pointerup', function () {
+      if (!drag) return;
+      var moved = drag.moved;
+      drag = null;
+      scroller.classList.remove('rt-dragging');
+      if (moved) scroller.addEventListener('click', function stop(e) { e.preventDefault(); e.stopPropagation(); scroller.removeEventListener('click', stop, true); }, true);
+    });
+    scroller.addEventListener('dragstart', function (event) { event.preventDefault(); });
     scroller.addEventListener('scroll', update, {passive: true});
     window.addEventListener('scroll', update, {passive: true});
     window.addEventListener('resize', update);
@@ -180,7 +201,10 @@
   var dayDistance = 0, dayNow = 0, bar = null;
   function layoutDay() {
     if (!day || !track) return;
-    var pin = window.innerWidth > 860 && window.innerHeight >= 640;
+    // Pinning (the page holds still while the row slides) was retired on 9 Dec 2026:
+    // Vanessa found it moved too little and hid the arrows. Every screen now gets
+    // the slide-through row with arrows, and mouse dragging on computers.
+    var pin = false;
     day.classList.toggle('rt-pinned', pin);
     if (!pin) { day.style.height = ''; track.style.removeProperty('--tx'); return; }
     if (!bar) {

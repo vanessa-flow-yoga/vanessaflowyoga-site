@@ -136,6 +136,21 @@ export async function checkCheckouts(site = SITE) {
 export function hasRetreatForm(html) {
   return /<form\b[^>]*\bname=["']retreat-enquiry["']/i.test(html) && /name=["']form-name["'][^>]*value=["']retreat-enquiry["']/i.test(html)
 }
+// Netlify shows a form's success page only when the action names the exact
+// file (ending .html); otherwise visitors land on its plain "Thank you" page.
+export function formActionProblem(action) {
+  if (!action) return 'The form has no thank-you address'
+  if (!/^\/[a-z0-9/_-]+\.html$/i.test(action)) return `The thank-you address ${action} does not end in .html, so Netlify shows its plain page instead`
+  return ''
+}
+async function checkFormAction(html, site, pathname) {
+  const action = /<form\b[^>]*\bname=["']retreat-enquiry["'][^>]*>/i.exec(html)?.[0].match(/\baction=["']([^"']*)["']/i)?.[1] || ''
+  const name = `Save my spot thank-you page for ${pathname}`
+  const problem = formActionProblem(action)
+  if (problem) return row('forms', name, 'fail', problem, site + pathname)
+  try {const response = await get(site + action); response.body?.cancel(); return row('forms', name, response.ok ? 'pass' : 'fail', response.ok ? action : `${action} returns HTTP ${response.status}`, site + action)}
+  catch (error) {return row('forms', name, 'warn', error.message, site + action)}
+}
 export async function checkRetreatForms(site = SITE) {
   const rows = []
   const pages = ['/retreat-thank-you']
@@ -151,6 +166,7 @@ export async function checkRetreatForms(site = SITE) {
       const html = response.ok ? await response.text() : ''
       if (!response.ok) response.body?.cancel?.()
       rows.push(row('forms', name, response.ok && hasRetreatForm(html) ? 'pass' : 'fail', response.ok ? (hasRetreatForm(html) ? 'Submission and email receipt need a real test' : 'The form is missing from the page') : `HTTP ${response.status}`, url))
+      if (response.ok && hasRetreatForm(html) && pathname !== '/retreat-thank-you') rows.push(await checkFormAction(html, site, pathname))
     } catch (error) {rows.push(row('forms', name, 'fail', error.message, url))}
   }))
   return rows

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {judgeDeploy,judgeCertificate,judgeDomain,judgeMail,judgeCheckout,hasRetreatForm} from '../lib/site-checks.mjs'
+import {judgeDeploy,judgeCertificate,judgeDomain,judgeMail,judgeCheckout,hasRetreatForm,formActionProblem} from '../lib/site-checks.mjs'
 
 const now = Date.parse('2026-12-09T12:00:00Z')
 const commit = (message, minutesAgo) => ({commit: {message, committer: {date: new Date(now - minutesAgo * 60000).toISOString()}}})
@@ -52,4 +52,10 @@ test('the retreat Save my spot form is recognised only when Netlify can register
   assert.ok(hasRetreatForm(`<form class="rt" name="retreat-enquiry" method="POST"><input type="hidden" name="form-name" value="retreat-enquiry">`))
   assert.ok(hasRetreatForm(`<form action='/x' name='retreat-enquiry'><input name='form-name' type='hidden' value='retreat-enquiry'>`))
   assert.equal(hasRetreatForm('<form name="contact"><input type="hidden" name="form-name" value="contact">'), false)
+})
+
+test('a retreat form must name its thank-you page as an .html file', () => {
+  assert.equal(formActionProblem('/retreat-preview/siesta-soul-retreat-thank-you.html'), '')
+  assert.match(formActionProblem('/retreat-preview/siesta-soul-retreat-thank-you'), /plain page/)
+  assert.match(formActionProblem(''), /no thank-you/)
 })
