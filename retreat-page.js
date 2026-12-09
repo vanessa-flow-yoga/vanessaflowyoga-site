@@ -18,6 +18,30 @@
     motion.addEventListener('change', function (event) { if (event.matches) video.pause(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) video.pause(); else if (!motion.matches && !saveData) video.play().catch(function () {}); });
   }
+  // Save my spot: send the form in the background, then go to this retreat's own
+  // thank-you page. Netlify's form setup guide documents this, and it does not
+  // depend on which copy of the form Netlify registered (a plain post landed
+  // people on Netlify's generic "Thank you" page, 9 Dec 2026). If anything goes
+  // wrong, the form posts the ordinary way.
+  document.querySelectorAll('form.rt-enquiry').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      if (form.dataset.rtSending || !window.fetch || !window.URLSearchParams) return;
+      event.preventDefault();
+      form.dataset.rtSending = '1';
+      var button = form.querySelector('[type=submit]');
+      if (button) button.disabled = true;
+      var target = (form.getAttribute('action') || '/retreat-thank-you.html').split('?')[0];
+      fetch('/', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(new FormData(form)).toString()})
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          window.location.assign(target);
+        })
+        .catch(function () {
+          if (button) button.disabled = false;
+          HTMLFormElement.prototype.submit.call(form);
+        });
+    });
+  });
   // Room buttons pre-select that room in the form they lead to.
   document.querySelectorAll('[data-room]').forEach(function (link) {
     link.addEventListener('click', function () {

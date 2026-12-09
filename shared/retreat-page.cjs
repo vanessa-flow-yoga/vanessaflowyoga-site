@@ -479,7 +479,8 @@ ${roomSelect}
 
 // Every deploy carries a hidden copy of the form so Netlify registers it
 // (and its email notification) even while the teaser is showing.
-const formDefinition = `<form name="${FORM_NAME}" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input name="retreat"><input name="first_name"><input name="last_name"><input name="email"><input name="phone"><input name="room"><input name="party"><textarea name="message"></textarea><input name="consent"><input name="bot-field"></form>`;
+// It carries the live thank-you address too, so no copy of the form lacks one.
+const formDefinition = `<form name="${FORM_NAME}" data-netlify="true" netlify-honeypot="bot-field" action="${THANK_YOU_PATH}.html?f=${FORM_NAME}" hidden aria-hidden="true"><input name="retreat"><input name="first_name"><input name="last_name"><input name="email"><input name="phone"><input name="room"><input name="party"><textarea name="message"></textarea><input name="consent"><input name="bot-field"></form>`;
 
 // The page people land on after sending the form. It takes the retreat's own
 // colours, its background clip and the photos from its day, and says plainly
