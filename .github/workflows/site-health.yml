@@ -22,6 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # On a push, Netlify is still publishing: wait first, or both checks
+      # see a half-deployed site and raise a false alarm.
+      - name: Wait for Netlify to publish the change
+        if: github.event_name == 'push'
+        run: sleep 120
       - name: Check the public site
         id: check
         continue-on-error: true
@@ -35,9 +40,6 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.49.1
           npx playwright install --with-deps chromium
-      - name: Wait for Netlify to publish the change
-        if: github.event_name == 'push'
-        run: sleep 120
       - name: Check the public site in a browser
         id: browser
         continue-on-error: true

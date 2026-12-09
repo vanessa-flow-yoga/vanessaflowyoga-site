@@ -59,3 +59,12 @@ const sitemap = fs.readFileSync(sitemapFile, 'utf8');
 const withImages = imageMeta.addSitemapImages(sitemap, pageImages);
 fs.writeFileSync(sitemapFile, withImages);
 console.log(`Image pass: ${sizeCache.size} images sized, ${(withImages.match(/<image:image>/g) || []).length} sitemap image entries`);
+
+// Which change this build contains, so the admin's hourly check can tell when a
+// published change never reached the site (a failed or stuck Netlify build).
+// Netlify sets COMMIT_REF; local builds record null. Schema in docs/admin-editor.md.
+fs.writeFileSync(path.join(output, 'version.json'), JSON.stringify({
+  schema_version: '1.0',
+  commit: /^[0-9a-f]{40}$/.test(process.env.COMMIT_REF || '') ? process.env.COMMIT_REF : null,
+  built_at: new Date().toISOString(),
+}) + '\n');

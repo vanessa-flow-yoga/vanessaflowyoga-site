@@ -1,4 +1,5 @@
 import {credentialChecks} from '../../lib/credential-health.mjs'
+import {checkCertificate,checkDomain,checkMail,checkCheckouts,checkRetreatForms} from '../../lib/site-checks.mjs'
 const SITE = 'https://vanessaflowyoga.co.uk'
 const ADMIN = 'https://vanessa-flow-yoga-admin.netlify.app'
 const BEHOLD_DASHBOARD = 'https://app.behold.so/sign-in'
@@ -53,8 +54,6 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
   add('availability','Admin sign-in page',adminProbe.ok?'pass':'fail',adminProbe.detail||`HTTP ${adminProbe.status}`,admin+'/admin/')
   const identity=await probe(admin+'/.netlify/identity/settings')
   add('security','Admin login service',identity.ok?'pass':'fail',identity.detail||`HTTP ${identity.status}`,admin+'/.netlify/identity/settings')
-  const github=await probe('https://api.github.com/repos/vanessa-flow-yoga/vanessaflowyoga-site')
-  add('github','GitHub repository responding',github.ok?'pass':'fail',github.detail||`HTTP ${github.status}`)
   let pagePaths=[]
   if(sitemap?.ok){try{const xml=await sitemap.text();pagePaths=[...new Set([...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(match=>pagePath(match[1])).filter(Boolean))]}catch(error){add('seo','Sitemap contents','fail',error.message,site+'/sitemap.xml')}}
   try {const response=await get(admin+'/admin/media-library.json');if(response.ok){library=await response.json();pagePaths=[...new Set([...pagePaths,...(library.pages||[])])]}else add('media','Media inventory','warn',`HTTP ${response.status}`)}catch(error){add('media','Media inventory','warn',error.message)}
@@ -106,8 +105,12 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
   const retreatLive=!!retreat&&/name=["']form-name["'][^>]*value=["']retreat-enquiry["']/i.test(retreat.html);
   if(retreatLive)add('forms','Retreat Save my spot form configured',/data-netlify=["']true["']/i.test(retreat.html)?'pass':'fail','Submission and email receipt require a real test',site+'/retreats');
   else add('forms','Retreat Momence lead form configured',retreat?.html.includes('id="momence-plugin-lead-form"')&&retreat.html.includes('source_id="')?'pass':'fail','Submission and receipt in Momence require a real test',site+'/retreats');
+  // Photos used on pages must load. Library photos not on any page only warn:
+  // the admin's photo list refreshes on its next build, so a just-deleted photo
+  // can still be listed for a while.
+  const onPages=new Set(images)
   for(const asset of library?.assets||[])images.add(site+asset.path)
-  await parallel([...images],30,async url=>{const check=await probe(url);add('media',pagePath(url),check.ok?'pass':'fail',check.detail||`HTTP ${check.status}`,url)})
+  await parallel([...images],30,async url=>{const check=await probe(url);const used=onPages.has(url);add('media',pagePath(url),check.ok?'pass':used?'fail':'warn',check.ok||used?check.detail||`HTTP ${check.status}`:`HTTP ${check.status}. In the photo library but not used on any page; probably deleted, and the list updates on the admin's next build.`,url)})
   const behold=pageData.map(page=>/data-behold-url=["'](https:\/\/feeds\.behold\.so\/[^"']+)["']/i.exec(page.html)?.[1]).find(Boolean)
   if(behold){try{const response=await get(behold);const feed=await response.json().catch(()=>null);const overage=response.status===402&&feed?.errorCode==='pausedByOverage';add('integrations','Instagram feed (Behold)',response.ok&&Array.isArray(feed?.posts)?'pass':response.status===429?'warn':'fail',overage?'Monthly view allowance reached. Sign in to Behold to check usage; the feed is paused until the allowance resets or the plan changes.':response.ok?Array.isArray(feed?.posts)?`${feed.posts.length} posts available`:'Feed response has no posts list':feed?.message||`HTTP ${response.status}`,BEHOLD_DASHBOARD)}catch(error){add('integrations','Instagram feed (Behold)','warn',`Behold did not respond: ${error.message}`,BEHOLD_DASHBOARD)}}
   else add('integrations','Instagram feed (Behold)','warn','Feed address was not found in page links',BEHOLD_DASHBOARD)
@@ -122,6 +125,9 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
     try{const response=await get(request.url);const data=await response.json().catch(()=>null);const verdict=judgeSchedule(response.status,data,{pregnancy:request.pregnancy});add('integrations',request.name,verdict.status,verdict.detail,request.url)}
     catch(error){add('integrations',request.name,'warn',`Momence did not respond: ${error.message}`,request.url)}
   })
+  // Added 9 Dec 2026: certificate and domain expiry, email records, every
+  // checkout link in the published prices, and the retreat Save my spot forms.
+  for(const rows of await Promise.all([checkCertificate(),checkDomain(),checkMail(),checkCheckouts(site),checkRetreatForms(site)]))results.push(...[rows].flat())
   return {checkedAt,site,results,summary:{pass:results.filter(r=>r.status==='pass').length,fail:results.filter(r=>r.status==='fail').length,warn:results.filter(r=>r.status==='warn').length},categories:CATEGORIES}
 }
 

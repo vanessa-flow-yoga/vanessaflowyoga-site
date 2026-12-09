@@ -69,8 +69,9 @@ export function parseBrowserReport(body, claims, now = new Date()) {
 }
 
 /* Health-page rows (existing categories, so saved alert settings stay valid). */
-function category(name) {
+export function category(name) {
   if (/form usable/i.test(name)) return 'forms'
+  if (/tracking before cookie choice|page view sent after Accept all/i.test(name)) return 'cookies'
   if (/listed|filled|requests succeed|Instagram|Reviews|Events grid/i.test(name)) return 'integrations'
   if (/\(no cookie choice, phone\)/.test(name)) return 'mobile'
   return 'pages'

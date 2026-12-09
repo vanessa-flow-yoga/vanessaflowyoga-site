@@ -134,7 +134,7 @@ async function openMedia(section){
   search.addEventListener('input',render);filter.addEventListener('change',render);render()
 }
 
-const healthLabels={availability:'Site and admin',pages:'All pages',links:'Internal and external links',security:'Security and HTTPS',seo:'Search and blog SEO',forms:'Forms configured',cookies:'Cookie blocking checks',media:'Images and videos',speed:'Server response time',mobile:'Mobile setup checks',integrations:'Instagram and Momence',github:'GitHub connection'}
+const healthLabels={availability:'Site and admin',pages:'All pages',links:'Internal and external links',security:'Security and HTTPS',seo:'Search and blog SEO',forms:'Forms configured',cookies:'Cookies and tracking',media:'Images and videos',speed:'Server response time',mobile:'Mobile setup checks',integrations:'Instagram and Momence',github:'GitHub connection'}
 async function healthApi(suffix='',options){const response=await fetch('/.netlify/functions/admin-health'+suffix,{credentials:'same-origin',...options});const data=await response.json();if(!response.ok)throw Error(data.error||'Health checks are unavailable.');return data}
 function healthStatusLabel(status){return status==='fail'?'Needs attention':status==='warn'?'Check manually':status==='pass'?'Working':'Not checked'}
 async function openHealth(section){

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {verifyGithubToken,parseBrowserReport,browserRows,withBrowser,OIDC_ISSUER,OIDC_AUDIENCE,REPOSITORY,WORKFLOW} from '../lib/health-browser.mjs'
+import {verifyGithubToken,parseBrowserReport,browserRows,withBrowser,category,OIDC_ISSUER,OIDC_AUDIENCE,REPOSITORY,WORKFLOW} from '../lib/health-browser.mjs'
 
 const enc = value => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url')
 async function keyPair() {
@@ -58,4 +58,12 @@ test('browser failures appear on the health page, and a silent check is flagged'
   assert.equal(browserRows(null)[0].status,'warn')
   const merged = withBrowser({checkedAt:'x',results:[{category:'pages',name:'/',status:'pass'},{category:'pages',name:'Browser: old',status:'fail'}]},browser,new Date(now))
   assert.equal(merged.summary.fail,3); assert.equal(merged.summary.pass,1)
+})
+
+test('browser results are filed under the right health category',()=>{
+  assert.equal(category('Save my spot retreat form usable /retreat-preview/siesta-soul-retreat (no cookie choice, phone)'),'forms')
+  assert.equal(category('No tracking before cookie choice /about (no cookie choice, desktop)'),'cookies')
+  assert.equal(category('Meta Pixel page view sent after Accept all / (all cookies accepted, desktop)'),'cookies')
+  assert.equal(category('Events grid filled /events (no cookie choice, desktop)'),'integrations')
+  assert.equal(category('Buttons clickable / (no cookie choice, phone)'),'mobile')
 })

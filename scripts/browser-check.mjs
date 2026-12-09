@@ -35,7 +35,9 @@ function record(name, ok, detail = '') {
 const VISITORS = {
   'no cookie choice, desktop': { viewport: { width: 1366, height: 860 }, accept: false },
   'no cookie choice, phone': { viewport: { width: 390, height: 844 }, accept: false, isMobile: true, hasTouch: true },
-  'all cookies accepted, desktop': { viewport: { width: 1366, height: 860 }, accept: true },
+  // Meta's pixel ignores browsers that say they are headless, so this visitor
+  // presents a normal Chrome identity.
+  'all cookies accepted, desktop': { viewport: { width: 1366, height: 860 }, accept: true, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' },
 }
 
 // Content that comes from another service after the page loads.
@@ -63,11 +65,40 @@ const FORMS = {
   '/retreats': { name: 'Retreat early bird form usable', selector: '#momence-plugin-lead-form', momence: true },
 }
 
+// The Save my spot form on a retreat page (Netlify form "retreat-enquiry").
+// /retreats carries it while a retreat is live, otherwise the Momence teaser form.
+const RETREAT_FORM = { name: 'Save my spot retreat form usable', selector: 'form[name="retreat-enquiry"]' }
+async function formFor(page, path_) {
+  if (path_.startsWith('/retreat-preview/') && !path_.endsWith('-thank-you')) return RETREAT_FORM
+  if (path_ === '/retreats' && await page.$(RETREAT_FORM.selector)) return RETREAT_FORM
+  return FORMS[path_]
+}
+
+// Tracking calls that send data to Google or Meta. The check sees each one
+// and then blocks it, so test visits never reach analytics or ad audiences.
+const TRACKING = /^https:\/\/([a-z0-9-]+\.)*(google-analytics\.com|analytics\.google\.com|doubleclick\.net)\/|^https:\/\/(www\.)?google\.[a-z.]+\/(rmkt|ccm|pagead|ads)\/|^https:\/\/(www\.)?facebook\.com\/tr/
+// The IDs the site loads, read from its own consent.js.
+let TAG_IDS = null
+async function tagIds() {
+  if (TAG_IDS) return TAG_IDS
+  const code = await (await fetch(`${SITE}/consent.js`, { signal: AbortSignal.timeout(15000) })).text()
+  const id = (name) => new RegExp(`var ${name}\\s*=\\s*'([^']*)'`).exec(code)?.[1] || ''
+  TAG_IDS = { ga4: id('GA4_ID'), ads: id('GOOGLE_ADS_ID'), meta: id('META_PIXEL_ID') }
+  return TAG_IDS
+}
+
 function key(url) { const p = new URL(url).pathname.replace(/\.html$/, '').replace(/\/$/, ''); return p || '/' }
 
 async function pagesFromSitemap() {
   const xml = await (await fetch(`${SITE}/sitemap.xml`, { signal: AbortSignal.timeout(15000) })).text()
-  return [...new Set([...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => SITE + new URL(m[1]).pathname))]
+  const pages = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => SITE + new URL(m[1]).pathname)
+  // Retreat pages are not in the sitemap: each is built at /retreat-preview/<file>
+  // (live or not), and carries the Save my spot form.
+  try {
+    const list = await (await fetch(`${SITE}/content/retreat-list.json`, { signal: AbortSignal.timeout(15000) })).json()
+    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug)) pages.push(`${SITE}/retreat-preview/${retreat.slug}`)
+  } catch (error) { record('Retreat page list readable', false, error.message) }
+  return [...new Set(pages)]
 }
 
 async function waitFor(page, fn, timeout = 15000) {
@@ -79,6 +110,8 @@ async function checkPage(context, url, visitor, label) {
   const where = `${key(url)} (${label})`
   const jsErrors = []
   const badRequests = []
+  const tracked = []
+  await page.route(TRACKING, route => { tracked.push(route.request().url()); route.abort() })
   page.on('pageerror', e => jsErrors.push(e.message.split('\n')[0]))
   page.on('response', r => {
     const u = r.url()
@@ -103,7 +136,7 @@ async function checkPage(context, url, visitor, label) {
       const ok = await waitFor(page, item.ready)
       record(`${item.name} ${where}`, ok, ok ? '' : 'Still empty after 15 seconds')
     }
-    const form = FORMS[path_]
+    const form = await formFor(page, path_)
     if (form) {
       let ok, detail = ''
       if (form.momence) {
@@ -137,6 +170,22 @@ async function checkPage(context, url, visitor, label) {
       record(`${form.name} ${where}`, ok, detail)
       // Close the pop-up again so it does not cover the buttons checked next.
       if (form.open) { await page.reload({ waitUntil: 'load' }); await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}) }
+    }
+
+    // Tracking: nothing may be sent before a cookie choice; after "Accept all"
+    // the homepage must send GA4, Google Ads and Meta Pixel page views.
+    if (!visitor.accept && tracked.length) record(`No tracking before cookie choice ${where}`, false, [...new Set(tracked.map(u => u.split('?')[0]))].slice(0, 3).join('; '))
+    if (visitor.accept && path_ === '/') {
+      const ids = await tagIds()
+      const expected = [
+        ['GA4', ids.ga4, u => /\/g\/collect\?/.test(u) && u.includes(`tid=${ids.ga4}`)],
+        ['Google Ads', ids.ads, u => u.includes(ids.ads.replace(/^AW-/, ''))],
+        ['Meta Pixel', ids.meta, u => /facebook\.com\/tr\/?\?/.test(u) && u.includes(`id=${ids.meta}`) && u.includes('ev=PageView')],
+      ]
+      for (const [name, id, sent] of expected) {
+        const ok = !!id && await (async () => { for (let i = 0; i < 20; i++) { if (tracked.some(sent)) return true; await page.waitForTimeout(500) } return false })()
+        record(`${name} page view sent after Accept all ${where}`, ok, id ? (ok ? '' : `No ${name} page view within 10 seconds of accepting`) : `No ${name} ID found in consent.js`)
+      }
     }
 
     // Buttons covered by something invisible or misplaced (ignores the cookie
@@ -181,7 +230,7 @@ async function run() {
     for (const [label, visitor] of Object.entries(VISITORS)) {
       // Blog posts share one template: check all of them once, a sample otherwise.
       const list = label === 'no cookie choice, desktop' ? [...main, ...posts] : [...main, ...posts.slice(0, 2)]
-      const context = await browser.newContext({ viewport: visitor.viewport, isMobile: visitor.isMobile, hasTouch: visitor.hasTouch, userAgent: undefined })
+      const context = await browser.newContext({ viewport: visitor.viewport, isMobile: visitor.isMobile, hasTouch: visitor.hasTouch, userAgent: visitor.userAgent })
       // Keep the marketing popup out of the way; it is checked by eye, not here.
       await context.addInitScript(() => { try { sessionStorage.setItem('vfy-popup-seen', '1') } catch {} })
       let next = 0

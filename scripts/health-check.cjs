@@ -105,12 +105,9 @@ async function main() {
   const momenceUrls = [...thirdParty];
   record('Momence links present', momenceUrls.length > 0, `${momenceUrls.length} unique links`);
   // Check the booking hub and every membership purchase link, not every repeated class CTA.
-  const keyMomenceUrls = momenceUrls.filter(url => /\/membership\/|\/u\/vanessa-flow-yoga|\/gcc\/13063/.test(url));
+  const keyMomenceUrls = momenceUrls.filter(url => /\/membership\/|\/m\/\d+|\/u\/vanessa-flow-yoga|\/gcc\/13063/.test(url));
   for (const url of keyMomenceUrls) await checkHttp(`Momence ${new URL(url).pathname}`, url);
 
-  await checkHttp('GitHub repository', 'https://api.github.com/repos/vanessa-flow-yoga/vanessaflowyoga-site', body => {
-    try { return JSON.parse(body).full_name === 'vanessa-flow-yoga/vanessaflowyoga-site'; } catch { return false; }
-  });
   finish();
 }
 
