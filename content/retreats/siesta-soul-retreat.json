@@ -16,7 +16,7 @@
     "dates": "30 June to 5 July 2027",
     "location": "Xaló, Costa Blanca",
     "length": "5 nights",
-    "price_from": "From £1,450pp"
+    "price_from": "From £1,600pp"
   },
   "invitation": {
     "heading": "When did you last have a day with *nowhere to be?*",
@@ -38,34 +38,34 @@
     "cards": [
       {
         "heading": "Paella night",
-        "text": "Paella cooked at the villa, live music and a reason to dress up.\n",
-        "image": "/images/library/vanessa-flow-yoga-photo-i0rqr.webp",
-        "image_alt": "A pan of paella"
+        "text": "Paella cooked at the villa a reason to dress up.\n",
+        "image": "/images/retreats/a-pan-of-paella-xv114.webp",
+        "image_alt": "A dish of paella"
       },
       {
         "heading": "Happy Hour Yin",
         "text": "Long, slow holds in the shade during the afternoon, then a cool glass of sangria.",
-        "image": "/images/retreats/vanessa-flow-yoga-photo-6dq5p.webp",
-        "image_alt": "Shaded seating on the villa terrace"
+        "image": "/images/retreats/shaded-seating-on-the-villa-terrace-xvkl1.webp",
+        "image_alt": "Outdoor shala"
       },
       {
         "heading": "A day at the beach",
-        "text": "Sunbeds, sea and lunch out in Moraira.",
-        "image": "/images/retreats/vanessa-flow-yoga-photo-6dun5.webp",
-        "image_alt": "A sun hat and beach bag ready for the day"
+        "text": "Sea, sand & a day spent out with lunch",
+        "image": "/images/retreats/vie-of-beach-xxm19.webp",
+        "image_alt": "View of beach"
       },
       {
         "heading": "An evening stroll in Altea",
         "text": "Wander the old town's white streets, with shopping and dinner out.",
-        "image": "/images/library/general-gallery-i6pet.webp",
-        "image_alt": "A crate of lemons"
+        "image": "/images/retreats/altea-old-town-xujwy.webp",
+        "image_alt": "Altea old town"
       }
     ]
   },
   "photos": [
     {
-      "image": "/images/retreats/sun-loungers-beside-the-pool-at-cuatre-finques-6qvv7.webp",
-      "alt": "Sun loungers beside the pool at Cuatre Finques in the afternoon light"
+      "image": "/images/retreats/1st-page-y1sjk.webp",
+      "alt": "Pool area lounger"
     },
     {
       "image": "/images/library/cuatrefinques-i6e6f.webp",
@@ -88,8 +88,8 @@
       "alt": "The villa and pool lit up at night"
     },
     {
-      "image": "/images/retreats/vanessa-flow-yoga-photo-6dun5.webp",
-      "alt": "A sun hat and beach bag by the pool"
+      "image": "/images/retreats/cuatrefinques-y2o1c.webp",
+      "alt": "People practicing yoga in yoga shala"
     }
   ],
   "gallery_style": "columns",
@@ -112,8 +112,8 @@
       "label": "The food",
       "heading": "Long lunches and *slow suppers*",
       "text": "*Breakfast every morning*, plus three lunches and four dinners at the villa, all *made fresh in the villa kitchen*. There's a *tapas night*, a light salad lunch by the pool and *paella night with live music*. Tea, coffee and water are there all day. Lunch on the beach day and dinner in Altea are out and about, so you can choose what you fancy.",
-      "image": "/images/retreats/vanessa-flow-yoga-photo-6syef.webp",
-      "image_alt": "paella "
+      "image": "/images/retreats/cuatrefinques-y48e9.webp",
+      "image_alt": "breakfast"
     }
   ],
   "band": {
@@ -127,7 +127,7 @@
     "timeline": [
       {
         "time": "7:30",
-        "activity": "Flamenco Barre with Cara",
+        "activity": "Pilates with Cara",
         "image": "/images/library/cuatrefinques-i6hc1.webp",
         "image_alt": "The outdoor yoga shala with mats laid out"
       },
@@ -138,16 +138,10 @@
         "image_alt": "Breakfast on the terrace by the pool"
       },
       {
-        "time": "10:30",
-        "activity": "Stroll to the Xaló flea market",
-        "image": "/images/library/general-gallery-i6pet.webp",
-        "image_alt": "A crate of fresh lemons"
-      },
-      {
         "time": "14:00",
         "activity": "Late lunch at the villa",
-        "image": "/images/library/vanessa-flow-yoga-photo-i0rqr.webp",
-        "image_alt": "A pan of paella"
+        "image": "/images/retreats/a-pan-of-paella-y5ap2.webp",
+        "image_alt": "Lunch on table"
       },
       {
         "time": "15:00",
@@ -157,7 +151,7 @@
       },
       {
         "time": "18:00",
-        "activity": "Cayenne Mandala with Vanessa",
+        "activity": "Evening yoga practice with Vanessa",
         "image": "/images/retreats/674ccb74-29d0-4d10-b9ed-1ed7d4aeaef2-6rzsx.webp",
         "image_alt": "The yoga shala laid out for practice"
       },
@@ -176,7 +170,6 @@
       "Whole-villa exclusive use, with pool and outdoor shala",
       "Breakfast every day",
       "Three lunches and four dinners at the villa",
-      "Paella night with live music",
       "All yoga, Pilates and barre classes",
       "Happy Hour Yin with sangria",
       "Sun hat, beach bag and pool towels to use in your room",
@@ -188,7 +181,7 @@
       "Airport transfers (shared minibus you can join)",
       "Lunch on the beach day and dinner in Altea",
       "Your share of the minibus to the beach and Altea",
-      "Massages (Thursday and Saturday afternoons)",
+      "Massages",
       "Drinks from the villa bar",
       "Travel insurance"
     ],
@@ -201,8 +194,8 @@
     "items": [
       {
         "name": "Olivera, Our four-poster room",
-        "price": 2450,
-        "description": "A four-poster bed and its own dressing room. Our most special room, just for you.\nEarly bird £2,450 · Standard £2,700",
+        "price": 2700,
+        "description": "A four-poster bed and its own dressing room. Our most special room, just for you.\nStandard £2,700",
         "image": "/images/library/room-olivera-i6x4p.webp",
         "image_alt": "four poster bed ",
         "full": false,
@@ -211,7 +204,7 @@
       {
         "name": "Single en-suite room",
         "price": 2100,
-        "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.\nEarly bird £2,100 · Standard £2,300\n",
+        "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.\nStandard £2,300\n",
         "image": "/images/library/room-tossalet-i71d5.webp",
         "image_alt": "A bright double room with white linen",
         "full": false,
@@ -220,7 +213,7 @@
       {
         "name": "Shared twin, book with a friend",
         "price": 1600,
-        "description": "Two beds, one bathroom and someone to share the week with. Price per person.\nEarly bird £1,450 pp · Standard £1,600 pp\n",
+        "description": "Two beds, one bathroom and someone to share the week with. Price per person.\nStandard £1,600 pp\n",
         "image": "/images/library/cuatrefinques-i6fqz.webp",
         "image_alt": "The twin room, with two single beds",
         "full": false,
@@ -233,7 +226,7 @@
   "host": {
     "heading": "Hosted by *Vanessa & Cara.*",
     "text": "Vanessa has run *V Flow Yoga Studio in Clitheroe* for six years and this is her next retreat after *Ibiza and Greece*. Her yoga classes are always *themed, warm and welcoming*, whatever your level.\n\nCara teaches *Pilates and barre* at V Flow Yoga. Her classes are *upbeat*, with plenty of focus on core and posture, and a good playlist.\n\nYou'll be *looked after from the moment you land*.",
-    "image": "/images/staff/vanessa.jpg",
+    "image": "/images/retreats/vanessa-founder-of-vanessa-flow-yoga-yi62w.webp",
     "image_alt": "Vanessa, founder of Vanessa Flow Yoga",
     "image2": "/images/staff/Cara.jpg",
     "image2_alt": "Cara, Pilates and barre teacher at Vanessa Flow Yoga"
@@ -310,5 +303,49 @@
     "base": "#f7f1ea",
     "dark": "#3a2622",
     "deep": "#3a2622"
+  },
+  "wording": {
+    "button": "Save my spot",
+    "invitation_label": "The invitation",
+    "highlights_label": "The highlights",
+    "day_label": "A day on retreat",
+    "included_label": "What's included",
+    "included_heading": "One price. *No surprises.*",
+    "rooms_label": "Rooms and prices",
+    "booking_heading": "How booking works",
+    "booking_step1": "Save your spot",
+    "booking_step1_text": "Fill in the form. No payment yet.",
+    "booking_step2": "Vanessa gets in touch",
+    "booking_step2_text": "She'll answer your questions and talk you through the rooms.",
+    "booking_step3_text": "Secures your place.",
+    "host_label": "Your host",
+    "reviews_label": "From past retreats",
+    "reviews_heading": "What guests say.",
+    "travel_label": "Getting there",
+    "travel_heading": "How to get there.",
+    "faq_label": "Questions",
+    "faq_heading": "Things people ask, *answered.*",
+    "faq_contact": "Anything else, *message Vanessa directly*.",
+    "form_label": "Places now open",
+    "form_point1": "No payment until you're sure",
+    "form_point2": "Vanessa replies personally",
+    "form_point3": "Nothing is booked until you say yes",
+    "form_title": "Save my spot",
+    "form_subline": "Takes a minute. No payment now.",
+    "form_button": "It's a yes from me",
+    "ty_next_heading": "What happens next.",
+    "ty_step1": "Request sent",
+    "ty_step1_text": "Your details are with Vanessa. Nothing is booked and no payment has been taken.",
+    "ty_step2": "Vanessa gets in touch",
+    "ty_step2_text": "By email or phone. She'll answer your questions and talk you through the rooms.",
+    "ty_step3_text": "Only once you've spoken to Vanessa and you're happy.",
+    "ty_help": "Nothing in your inbox after a couple of days? Check your junk folder, or *get in touch*.",
+    "ty_taste_label": "While you wait",
+    "ty_taste_heading": "A taste of what's ahead.",
+    "ty_mean_label": "In the meantime",
+    "ty_mean_heading": "Practise with us before you go.",
+    "ty_mean_text": "Join a class at the Clitheroe studio and meet some of the people you'll be on retreat with.",
+    "ty_mean_button": "See the timetable",
+    "ty_back_button": "Back to the retreat"
   }
 }
