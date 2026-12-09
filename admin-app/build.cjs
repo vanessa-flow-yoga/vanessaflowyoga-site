@@ -19,8 +19,12 @@ const redirectsPath = path.join(dist, '_redirects');
 const siteRedirects = fs.readFileSync(redirectsPath, 'utf8');
 const retiredAdminRules = '/admin  /404.html  404!\n/admin/*  /404.html  404!\n';
 if (!siteRedirects.startsWith(retiredAdminRules)) throw new Error('Expected public-site admin block is missing');
+// The admin serves the retreat layout page its preview borrows; the public
+// site answers 404 for it.
+const layoutRules = /^\/retreat-layout(?:\.html)?  \/404\.html  404!\n/gm;
+if ((siteRedirects.match(layoutRules) || []).length !== 2) throw new Error('Expected retreat layout rules are missing');
 fs.writeFileSync(redirectsPath,
-  '/  /admin/  302!\n' + siteRedirects.slice(retiredAdminRules.length));
+  '/  /admin/  302!\n' + siteRedirects.slice(retiredAdminRules.length).replace(layoutRules, ''));
 
 const headersPath = path.join(dist, '_headers');
 fs.writeFileSync(headersPath,

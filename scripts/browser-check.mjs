@@ -65,12 +65,11 @@ const FORMS = {
   '/retreats': { name: 'Retreat early bird form usable', selector: '#momence-plugin-lead-form', momence: true },
 }
 
-// The Save my spot form on a retreat page (Netlify form "retreat-enquiry").
-// /retreats carries it while a retreat is live, otherwise the Momence teaser form.
+// The Save my spot form on a retreat's own page, /retreats/<file name>
+// (Netlify form "retreat-enquiry"). /retreats always has the Momence form.
 const RETREAT_FORM = { name: 'Save my spot retreat form usable', selector: 'form[name="retreat-enquiry"]' }
 async function formFor(page, path_) {
-  if (path_.startsWith('/retreat-preview/') && !path_.endsWith('-thank-you')) return RETREAT_FORM
-  if (path_ === '/retreats' && await page.$(RETREAT_FORM.selector)) return RETREAT_FORM
+  if (/^\/retreats\/[a-z0-9-]+$/.test(path_)) return RETREAT_FORM
   return FORMS[path_]
 }
 
@@ -92,11 +91,10 @@ function key(url) { const p = new URL(url).pathname.replace(/\.html$/, '').repla
 async function pagesFromSitemap() {
   const xml = await (await fetch(`${SITE}/sitemap.xml`, { signal: AbortSignal.timeout(15000) })).text()
   const pages = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => SITE + new URL(m[1]).pathname)
-  // Review pages are not in the sitemap: each retreat that is not live is built
-  // at /retreat-preview/<file> with the Save my spot form. The live one is /retreats.
+  // Only live retreats are in the sitemap; the others are checked from the list.
   try {
     const list = await (await fetch(`${SITE}/content/retreat-list.json`, { signal: AbortSignal.timeout(15000) })).json()
-    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug) && !retreat.live) pages.push(`${SITE}/retreat-preview/${retreat.slug}`)
+    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug) && !retreat.live) pages.push(`${SITE}/retreats/${retreat.slug}`)
   } catch (error) { record('Retreat page list readable', false, error.message) }
   return [...new Set(pages)]
 }

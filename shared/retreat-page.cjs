@@ -1,6 +1,6 @@
 // Retreat landing page — schema, validation and rendering.
 //
-// SOURCE OF TRUTH for content/retreats/<slug>.json, schema_version "2.1".
+// SOURCE OF TRUTH for content/retreats/<slug>.json, schema_version "2.2".
 // Used by the site build (scripts/render-editor-content.cjs), the admin editor
 // and server-side save validation (admin-app/netlify/functions/admin-validation.mjs).
 //
@@ -14,11 +14,18 @@
 // still read and rendered the same way, and are saved as 2.1 by the admin.
 // Only one 2.0 file exists (Siesta & Soul), whose stars were written for this.
 //
+// Schema 2.2 (9 Dec 2026, minor bump): show_on_retreats_page changed meaning.
+// It used to make the retreat replace the general page at /retreats. Now every
+// retreat has its own address, /retreats/<file name>, and the tick puts it in
+// the Retreats menu link, the sitemap and Google, with a card on /retreats.
+// No field changed shape. 2.0 and 2.1 files are read with the new meaning
+// (no 2.x file was ticked when this changed) and are saved as 2.2.
+//
 // Shape (every text field is plain text; *stars* around words colour them in
 // headings marked "accent" and highlight them in text marked "mark"; blank
 // lines in long text make paragraphs):
 // {
-//   schema_version: "2.1",
+//   schema_version: "2.2",
 //   title,                                   admin name, also the file slug
 //   show_on_retreats_page, last_few_places, fully_booked     booleans
 //   hero:       {eyebrow, heading (accent), intro, image, image_alt, video}
@@ -52,20 +59,31 @@
 // The small label above the title is split at its first "·": the part after
 // it (usually the place) is shown in the highlight colour.
 //
-// /retreats shows the retreat when show_on_retreats_page is true and
-// fully_booked is false. Otherwise the general teaser stays in place.
+// A retreat is live (menu, sitemap, Google, card on /retreats) when
+// show_on_retreats_page is true and fully_booked is false. /retreats itself is
+// always the general page.
 
 const {validVideo} = require('./retreat-teaser.cjs');
 
-const SCHEMA = '2.1';
+const SCHEMA = '2.2';
 // Versions the build and admin read. 2.0 differs only in what stars mean (see above).
-const READABLE = ['2.0', '2.1'];
+const READABLE = ['2.0', '2.1', '2.2'];
 const readable = (data) => READABLE.includes(data?.schema_version);
 const FORM_NAME = 'retreat-enquiry';
-const THANK_YOU_PATH = '/retreat-thank-you';
-// Every retreat is also built at REVIEW_PATH + its file name (noindex, unlinked),
-// so it can be shared and its forms tested before it goes live.
+// Every retreat has one permanent address, /retreats/<file name>, from the day
+// it is first published, and its thank-you page at /retreats/<file name>/thank-you.
+// The file name is fixed at first publish, so the address never changes.
+// Ticking "Make this the live retreats page" only adds it to the menu, the
+// sitemap and Google; until then it is noindex and linked from nowhere.
+// /retreats itself is always the general page.
+const PAGE_PATH = '/retreats/';
+const pagePath = (slug) => PAGE_PATH + slug;
+const thankYouPath = (slug) => pagePath(slug) + '/thank-you';
+// Old review addresses (until 9 Dec 2026); the build redirects them.
 const REVIEW_PATH = '/retreat-preview/';
+// The page the admin preview borrows its head, menu and footer from. Built on
+// every deploy; the customer site answers 404 for it, the admin serves it.
+const LAYOUT_PATH = '/retreat-layout';
 
 const escape = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -352,7 +370,7 @@ const TILTS = [-2.4, 1.8, -1.3, 2.2, -1.9, 1.2, -2.1, 1.6];
 // exact file, and without it shows its own plain "Thank you" page (9 Dec 2026).
 // The ?f= tag stops Netlify's pretty-URL rewrite from stripping the .html, as on
 // the other forms (/thanks.html?f=contact).
-function render(data, {thankYouPath = THANK_YOU_PATH} = {}) {
+function render(data, {thankYouPath = '/retreats'} = {}) {
   const out = [];
   const w = wordingOf(data);
   const h = data.hero, f = data.facts;
@@ -477,15 +495,10 @@ ${roomSelect}
   };
 }
 
-// The one hidden copy of the form, on /retreat-thank-you only, so Netlify
-// registers it (and its email notification) even while the general page is
-// showing. Review thank-you pages leave it out.
-const formDefinition = `<form name="${FORM_NAME}" data-netlify="true" netlify-honeypot="bot-field" action="${THANK_YOU_PATH}.html?f=${FORM_NAME}" hidden aria-hidden="true"><input name="retreat"><input name="first_name"><input name="last_name"><input name="email"><input name="phone"><input name="room"><input name="party"><textarea name="message"></textarea><input name="consent"><input name="bot-field"></form>`;
-
 // The page people land on after sending the form. It takes the retreat's own
 // colours, its background clip and the photos from its day, and says plainly
 // that nothing is booked yet. `back` is where "Back to the retreat" goes.
-function renderThankYou(data, {back = '/retreats', register = true} = {}) {
+function renderThankYou(data, {back = '/retreats'} = {}) {
   const t = data ? data.thank_you : {heading: 'Thank you. *Your request is with Vanessa.*', message: 'Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone.'};
   const w = wordingOf(data);
   const photo = data?.hero.image || '/images/retreat-coast.jpg';
@@ -507,8 +520,19 @@ function renderThankYou(data, {back = '/retreats', register = true} = {}) {
 <section class="rt-ty-next"><div class="rt-wrap"><h2>${accent(w('ty_next_heading'))}</h2><div class="rt-ty-steps${deposit ? '' : ' rt-n2'}"><div class="rt-ty-step rt-done"><small>Done</small><h3>${escape(w('ty_step1'))}</h3><p>${escape(w('ty_step1_text'))}</p></div><div class="rt-ty-step"><small>02</small><h3>${escape(w('ty_step2'))}</h3><p>${escape(w('ty_step2_text'))}</p></div>${deposit}</div><p class="rt-ty-help">${linked(w('ty_help'), '/contact')}</p></div></section>
 ${taste}
 <section class="rt-ty-mean"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">${escape(w('ty_mean_label'))}</span><h2>${accent(w('ty_mean_heading'))}</h2><p>${escape(w('ty_mean_text'))}</p><div class="rt-ty-btns"><a class="rt-btn" href="/classes">${escape(w('ty_mean_button'))} <span aria-hidden="true">→</span></a><a class="rt-btn rt-light" href="${escape(back)}">${escape(w('ty_back_button'))}</a></div></div>${img('/images/staff/vanessa.jpg', 'Vanessa, founder of Vanessa Flow Yoga', 'rt-ty-host')}</div></div></section>
-${register ? formDefinition : ''}
 </main>`;
+}
+
+// The "Next retreat" card on the general /retreats page, one per live retreat.
+function renderNextCard(entries) {
+  if (!entries.length) return '';
+  const cards = entries.map(({slug, data}) => {
+    const f = data.facts || {};
+    const name = plain(data.hero.heading).trim() || data.title;
+    const meta = [f.dates, f.location].filter(has).map(escape).join(' · ');
+    return `<a class="r-next-card" href="${escape(pagePath(slug))}">${has(data.hero.image) ? img(data.hero.image, data.hero.image_alt) : ''}<span class="r-next-body"><span class="r-eyebrow">${entries.length > 1 ? 'Coming up' : 'Next retreat'}</span><b>${escape(name)}</b>${meta ? `<span>${meta}</span>` : ''}${has(f.price_from) ? `<span>From ${escape(fromPrice(f.price_from))}</span>` : ''}<span class="r-next-go">See the retreat <span aria-hidden="true">→</span></span></span></a>`;
+  }).join('');
+  return `<section class="r-next" aria-label="${entries.length > 1 ? 'Coming up' : 'Next retreat'}"><style>.r-next{padding:60px 0;background:#fff}.r-next .r-wrap{display:grid;gap:22px}.r-next-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-radius:26px;overflow:hidden;background:var(--purple-deep);color:#fff;text-decoration:none;box-shadow:0 18px 40px rgba(45,20,70,.18)}.r-next-card img{width:100%;height:100%;min-height:300px;object-fit:cover;display:block}.r-next-body{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:44px}.r-next-body .r-eyebrow{color:#e6e5c1}.r-next-body b{font-size:clamp(34px,4vw,52px);line-height:1.05;letter-spacing:-.03em}.r-next-body span{font-size:17px;color:rgba(255,255,255,.86)}.r-next-go{margin-top:12px;display:inline-block;align-self:flex-start;background:#fff;color:var(--purple-deep)!important;font-weight:800;border-radius:999px;padding:14px 24px}.r-next-go span{color:inherit!important;font-size:inherit!important}.r-next-card:hover .r-next-go,.r-next-card:focus-visible .r-next-go{background:#e6e5c1}@media(max-width:760px){.r-next{padding:40px 0}.r-next-card{grid-template-columns:1fr}.r-next-card img{min-height:220px;max-height:280px}.r-next-body{padding:28px 24px 30px}}</style><div class="r-wrap">${cards}</div></section>`;
 }
 
 // Admin preview: turn any page built from the retreat shell (the always-built
@@ -531,4 +555,4 @@ function previewPage(shellPage, data, {base = '/', known = null, mediaUrl = null
     .replace(/<\/body>/i, () => guard + '</body>');
 }
 
-module.exports = {WORDING, SCHEMA, READABLE, readable, PALETTE, whiteContrast, FORM_NAME, THANK_YOU_PATH, REVIEW_PATH, LIMITS, COUNTS, GALLERY_STYLES, blank, validate, isLive, pickLive, render, renderThankYou, previewPage, lines, escape};
+module.exports = {WORDING, SCHEMA, READABLE, readable, PALETTE, whiteContrast, FORM_NAME, PAGE_PATH, pagePath, thankYouPath, REVIEW_PATH, LAYOUT_PATH, renderNextCard, LIMITS, COUNTS, GALLERY_STYLES, blank, validate, isLive, pickLive, render, renderThankYou, previewPage, lines, escape};

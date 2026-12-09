@@ -130,9 +130,9 @@ export async function checkCheckouts(site = SITE) {
 }
 
 // ---- Retreat Save my spot form ---------------------------------------------
-// The Netlify form "retreat-enquiry" sits on /retreats while a retreat is live
-// and on the review page (/retreat-preview/<file>) of each retreat that is not.
-// /retreat-thank-you carries the one hidden copy that keeps it registered.
+// Every retreat has its own page, /retreats/<file name>, carrying the Netlify
+// form "retreat-enquiry", and its thank-you page at /retreats/<file name>/thank-you.
+// /retreats is always the general page (Momence form).
 export function hasRetreatForm(html) {
   return /<form\b[^>]*\bname=["']retreat-enquiry["']/i.test(html) && /name=["']form-name["'][^>]*value=["']retreat-enquiry["']/i.test(html)
 }
@@ -153,21 +153,33 @@ async function checkFormAction(html, site, pathname) {
 }
 export async function checkRetreatForms(site = SITE) {
   const rows = []
-  const pages = ['/retreat-thank-you']
+  let retreats = []
   try {
     const list = await (await get(`${site}/content/retreat-list.json`, {cache: 'no-store'})).json()
-    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug)) pages.push(retreat.live ? '/retreats' : `/retreat-preview/${retreat.slug}`)
-  } catch (error) {rows.push(row('forms', 'Retreat page list', 'warn', `Could not read the retreat list: ${error.message}`))}
-  await Promise.all(pages.map(async (pathname) => {
+    retreats = (list.retreats || []).filter((retreat) => /^[a-z0-9-]+$/.test(retreat.slug || ''))
+  } catch (error) {return [row('forms', 'Retreat page list', 'warn', `Could not read the retreat list: ${error.message}`)]}
+  await Promise.all(retreats.map(async (retreat) => {
+    const pathname = `/retreats/${retreat.slug}`
     const url = site + pathname
-    const name = pathname === '/retreat-thank-you' ? 'Save my spot form registered (retreat thank-you page)' : `Save my spot form on ${pathname}`
+    const name = `Save my spot form on ${pathname}`
     try {
       const response = await get(url)
       const html = response.ok ? await response.text() : ''
       if (!response.ok) response.body?.cancel?.()
       rows.push(row('forms', name, response.ok && hasRetreatForm(html) ? 'pass' : 'fail', response.ok ? (hasRetreatForm(html) ? 'Submission and email receipt need a real test' : 'The form is missing from the page') : `HTTP ${response.status}`, url))
-      if (response.ok && hasRetreatForm(html) && pathname !== '/retreat-thank-you') rows.push(await checkFormAction(html, site, pathname))
+      if (response.ok && hasRetreatForm(html)) rows.push(await checkFormAction(html, site, pathname))
     } catch (error) {rows.push(row('forms', name, 'fail', error.message, url))}
   }))
+  // With exactly one retreat live, the Retreats menu link goes straight to it.
+  const live = retreats.filter((retreat) => retreat.live)
+  if (live.length === 1) {
+    const to = `/retreats/${live[0].slug}`
+    try {
+      const response = await get(site + '/')
+      const html = response.ok ? await response.text() : ''
+      const ok = html.includes(`<a href="${to}">Retreats<`)
+      rows.push(row('forms', 'Retreats menu link goes to the live retreat', ok ? 'pass' : 'fail', ok ? to : `The home page menu does not link to ${to}`, site + '/'))
+    } catch (error) {rows.push(row('forms', 'Retreats menu link goes to the live retreat', 'warn', error.message, site + '/'))}
+  }
   return rows
 }

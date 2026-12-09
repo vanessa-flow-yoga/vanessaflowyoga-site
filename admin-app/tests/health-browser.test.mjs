@@ -61,7 +61,7 @@ test('browser failures appear on the health page, and a silent check is flagged'
 })
 
 test('browser results are filed under the right health category',()=>{
-  assert.equal(category('Save my spot retreat form usable /retreat-preview/siesta-soul-retreat (no cookie choice, phone)'),'forms')
+  assert.equal(category('Save my spot retreat form usable /retreats/siesta-soul-retreat (no cookie choice, phone)'),'forms')
   assert.equal(category('No tracking before cookie choice /about (no cookie choice, desktop)'),'cookies')
   assert.equal(category('Meta Pixel page view sent after Accept all / (all cookies accepted, desktop)'),'cookies')
   assert.equal(category('Events grid filled /events (no cookie choice, desktop)'),'integrations')

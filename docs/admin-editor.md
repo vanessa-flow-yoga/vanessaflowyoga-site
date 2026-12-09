@@ -234,3 +234,15 @@ Owner rule: a general retreats page and one specific retreat page, nothing else.
 - The design sample (`content/retreat-sample.json`, /retreat-sample) is retired.
 - `retreat-list.json` entries gain `live` (additive; schema stays 2.1). Health checks check /retreats for the live retreat instead of its review page.
 - What's included background swapped from `drone-shot-june-6bizl` (900x500) to `library/villa-and-pool-from-the-air-cf419` (1350x1012).
+
+### Permanent retreat addresses (9 Dec 2026, replaces the section above)
+
+Owner decision: /retreats is always the general page; the menu, not the address, changes.
+- **Every retreat** is built at `/retreats/<file name>` from its first publish, with its thank-you page at `/retreats/<file name>/thank-you`. The file name comes from the title at first publish and never changes, so the address is permanent (better for GA4, ads and shared links).
+- **Not live:** noindex, not in the sitemap or menu; anyone with the link can see it and send its form. This replaces the separate review address.
+- **Live** (`show_on_retreats_page` ticked, not `fully_booked`): indexed, added to the sitemap, a "Next retreat" card on /retreats (`renderNextCard`), and, when exactly one is live, every "Retreats" menu link on the site points at it (build rewrites `href="/retreats">Retreats<`). With several live, the menu stays on /retreats and the card lists them ("Coming up").
+- **Retreat schema 2.2 (minor bump):** `show_on_retreats_page` changed meaning (it used to replace /retreats). No shape change; 2.0 and 2.1 still read, saved as 2.2. `retreat-list.json` is now list schema 2.2 with `live` and `path` per entry.
+- **Old addresses** (301): `/retreat-preview/<slug>` and `-thank-you` to the permanent pages; `/retreat-preview/*`, `/retreat-sample` and `/retreat-thank-you` to /retreats. Written into `_redirects` by `render-editor-content.cjs`.
+- **No hidden form copies.** Every retreat page carries the visible `retreat-enquiry` form, which keeps it registered.
+- **Admin preview layout:** `/retreat-layout.html` is built every deploy; the customer site answers 404 for it (forced rule), and `admin-app/build.cjs` removes that rule so the admin can load it.
+- Health checks: `checkRetreatForms` checks each `/retreats/<slug>` form and thank-you page, and that the home page menu links the live retreat when exactly one is live. The browser check covers retreat pages from the list.

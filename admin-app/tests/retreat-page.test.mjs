@@ -42,12 +42,12 @@ test('render escapes text, colours starred words and builds the Netlify form', (
   const d = copy()
   d.hero.intro = '<script>alert(1)</script>'
   d.faqs[0].answer = 'Fish & chips "here"'
-  const view = retreatPage.render(d)
+  const view = retreatPage.render(d, {thankYouPath: retreatPage.thankYouPath('somewhere')})
   assert.ok(!view.main.includes('<script>'))
   assert.ok(view.main.includes('&lt;script&gt;'))
   assert.ok(view.main.includes('Fish &amp; chips &quot;here&quot;'))
   assert.ok(view.main.replace(/<span class="rt-w" style="--wi:\d+"><span>([^<]*)<\/span><\/span>/g, '$1').includes('Somewhere <span class="rt-accent">slower.</span>'))
-  assert.match(view.main, /<form[^>]+name="retreat-enquiry"[^>]+data-netlify="true"[^>]+action="\/retreat-thank-you\.html\?f=retreat-enquiry"/)
+  assert.match(view.main, /<form[^>]+name="retreat-enquiry"[^>]+data-netlify="true"[^>]+action="\/retreats\/somewhere\/thank-you\.html\?f=retreat-enquiry"/)
   assert.ok(view.main.includes('<input type="hidden" name="form-name" value="retreat-enquiry">'))
   assert.ok(view.main.includes('<option>Double for two</option>'))
   assert.ok(!view.main.includes('<option>Private room</option>'), 'full rooms are not offered')
@@ -66,13 +66,23 @@ test('empty sections are hidden and the banner follows its tick box', () => {
   assert.ok(!view.main.includes('name="room"'), 'no room choice without rooms')
 })
 
-test('the thank-you page always carries the hidden form definition', () => {
-  for (const data of [null, sample]) {
-    const html = retreatPage.renderThankYou(data)
-    assert.match(html, /<form name="retreat-enquiry" data-netlify="true"[^>]*hidden/)
-    for (const name of ['retreat', 'first_name', 'last_name', 'email', 'phone', 'room', 'party', 'message', 'consent']) assert.ok(html.includes(`name="${name}"`), name)
-  }
+test('the thank-you page carries no hidden form copy', () => {
+  for (const data of [null, sample]) assert.doesNotMatch(retreatPage.renderThankYou(data), /data-netlify/)
   assert.ok(retreatPage.renderThankYou(sample).includes('£300 deposit'))
+})
+
+test('each retreat has a permanent address and thank-you page under /retreats', () => {
+  assert.equal(retreatPage.pagePath('siesta-soul-retreat'), '/retreats/siesta-soul-retreat')
+  assert.equal(retreatPage.thankYouPath('siesta-soul-retreat'), '/retreats/siesta-soul-retreat/thank-you')
+  assert.match(retreatPage.render(copy(), {thankYouPath: retreatPage.thankYouPath('x')}).main, /action="\/retreats\/x\/thank-you\.html\?f=retreat-enquiry"/)
+})
+
+test('the general page card links each live retreat and says nothing when none is live', () => {
+  assert.equal(retreatPage.renderNextCard([]), '')
+  const one = retreatPage.renderNextCard([{slug: 'x', data: copy()}])
+  assert.match(one, /<a class="r-next-card" href="\/retreats\/x">/)
+  assert.match(one, /Next retreat/)
+  assert.match(retreatPage.renderNextCard([{slug: 'x', data: copy()}, {slug: 'y', data: copy()}]), /Coming up[\s\S]*href="\/retreats\/y"/)
 })
 
 test('the thank-you page says nothing is booked, plays the retreat clip and links back', () => {
@@ -146,7 +156,7 @@ test('schema 2.1: stars colour story headings and highlight words in text; 2.0 s
   assert.doesNotMatch(main, /\*/)
   assert.doesNotMatch(main, /From From/)
   assert.match(main, /<b>£1,450pp<\/b>/)
-  assert.equal(retreatPage.blank().schema_version, '2.1')
+  assert.equal(retreatPage.blank().schema_version, '2.2')
 })
 
 test('the enquiry form appears under the invitation and at the end, as one Netlify form', () => {
@@ -279,6 +289,3 @@ test('the standard wording is editable and falls back when left empty', () => {
   assert.deepEqual(Object.keys(retreatPage.blank().wording), Object.keys(retreatPage.WORDING))
 })
 
-test('review thank-you pages leave out the hidden form copy', () => {
-  assert.doesNotMatch(retreatPage.renderThankYou(sample, {back: '/retreat-preview/x', register: false}), /data-netlify/)
-})

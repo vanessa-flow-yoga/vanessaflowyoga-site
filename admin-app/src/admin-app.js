@@ -38,7 +38,7 @@ const sections = [
   {id:'timetable',title:'Weekly timetable',intro:'Update the website timetable here. Bookings in Momence must be changed separately.',path:'content/timetable.json',list:'days',fixed:true},
   {id:'prices',title:'Membership options and prices',intro:'Add, change, hide or reorder the options on the pricing page. Set each one up in Momence first.',path:'content/prices.json'},
   {id:'retreats-general',title:'General retreats page',intro:'Edit the general teaser, replace its background video and paste the lead form embed from Momence.',path:'content/retreats-general.json',fields:generalFields},
-  {id:'retreats',title:'Upcoming retreats',intro:'Build a retreat landing page. Tick it to show and it replaces the general retreats page at /retreats.',collection:'retreats'},
+  {id:'retreats',title:'Upcoming retreats',intro:'Build a retreat landing page. Each retreat has its own address from its first publish. Tick it live and the Retreats menu link goes to it.',collection:'retreats'},
   {id:'posts',title:'Blog posts',intro:'Newest publication date first. Write a new post or update an existing article.',collection:'posts'},
   {id:'media',title:'Photo library',intro:'Browse site photos and videos, see file details, and check how each one is described on the website.'},
   {id:'health',title:'Site health',intro:'See what is working, what needs attention, and when hands-on checks were last completed.'},
@@ -276,18 +276,17 @@ async function openEntry(section,path){const content=document.getElementById('co
 
 // Where this retreat is on the website, and what publishing did.
 const RETREAT_URL='https://vanessaflowyoga.co.uk/retreats'
-function retreatLink(){const a=el('a','','vanessaflowyoga.co.uk/retreats');a.href=RETREAT_URL;a.target='_blank';a.rel='noopener';return a}
-function reviewLink(){const m=/^content\/retreats\/(.+)\.json$/.exec(state.path||'');if(!m)return null;const a=el('a','','vanessaflowyoga.co.uk'+retreatPage.REVIEW_PATH+m[1]);a.href='https://vanessaflowyoga.co.uk'+retreatPage.REVIEW_PATH+m[1];a.target='_blank';a.rel='noopener';return a}
-function reviewNote(link){return link?['It has a private review link: ',link,'. Anyone with the link can see the page and send its forms; it is not in the menu or on Google. /retreats still shows the general teaser page.']:['Publish it once to get a private review link. /retreats still shows the general teaser page.']}
+function retreatLink(){const m=/^content\/retreats\/(.+)\.json$/.exec(state.path||'');const at=m?retreatPage.pagePath(m[1]):'/retreats';const a=el('a','','vanessaflowyoga.co.uk'+at);a.href='https://vanessaflowyoga.co.uk'+at;a.target='_blank';a.rel='noopener';return a}
+function reviewNote(){return state.path?['Its address is ',retreatLink(),'. It is hidden from Google and not in the menu, so only people with the link can see it and send its form.']:['Publish it once to give it its address. The address comes from the title and never changes after that.']}
 function retreatLiveStatus(){
   const slot=document.getElementById('rt-live-status');if(!slot)return
-  if(state.saved&&retreatPage.isLive(state.saved)){slot.className='message';slot.replaceChildren(el('strong','','On the website now. '),'This retreat is the live retreats page at ',retreatLink(),'. Changes show there after you publish. Its old review link now opens this page.')}
-  else{slot.className='note';slot.replaceChildren(el('strong','','Not live yet. '),...reviewNote(reviewLink()),' When it is ready, tick "Make this the live retreats page" and publish.')}
+  if(state.saved&&retreatPage.isLive(state.saved)){slot.className='message';slot.replaceChildren(el('strong','','On the website now. '),'This retreat is at ',retreatLink(),'. The Retreats menu link goes there, and /retreats shows a card for it. Changes show after you publish.')}
+  else{slot.className='note';slot.replaceChildren(el('strong','','Not live yet. '),...reviewNote(),' /retreats stays the general page. When it is ready, tick "Make this the live retreats page" and publish.')}
 }
 function retreatPublished(){
   const slot=document.getElementById('status');if(!slot)return;const box=message('')
-  if(retreatPage.isLive(state.data))box.append(el('strong','','Published. '),'This retreat is now the live retreats page at ',retreatLink(),'. The website updates within about two minutes.')
-  else box.append(el('strong','','Saved. '),...reviewNote(reviewLink()),' The review link updates within about two minutes. To put it live, tick "Make this the live retreats page" and publish again. It will then be at ',retreatLink(),'.')
+  if(retreatPage.isLive(state.data))box.append(el('strong','','Published. '),'This retreat is live at ',retreatLink(),'. Within about two minutes the Retreats menu link goes there and /retreats shows a card for it. The address has not changed, so links you have already shared still work.')
+  else box.append(el('strong','','Saved. '),...reviewNote(),' It updates within about two minutes. To put it live, tick "Make this the live retreats page" and publish again; the address stays the same.')
   slot.replaceChildren(box)
 }
 // Preview: the retreat page as it would look from the unsaved editor content.
@@ -296,7 +295,7 @@ async function previewRetreat(){
   document.querySelector('.preview-modal')?.remove()
   const modal=el('div','preview-modal');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Retreat page preview')
   const dialog=el('div','preview-dialog');modal.appendChild(dialog)
-  const bar=el('div','preview-bar');const text=el('div','preview-bar__text');text.append(el('strong','','Preview'),el('span','',retreatPage.isLive(state.data)?'Your changes, not published yet. When you publish, this is what visitors see at vanessaflowyoga.co.uk/retreats.':'Your changes, not published yet. Until "Make this the live retreats page" is ticked and published, this page is only at its private review link.'))
+  const bar=el('div','preview-bar');const text=el('div','preview-bar__text');text.append(el('strong','','Preview'),el('span','',retreatPage.isLive(state.data)?'Your changes, not published yet. When you publish, this is what visitors see at this retreat\'s page.':'Your changes, not published yet. Until "Make this the live retreats page" is ticked and published, this page is only seen by people with its link.'))
   const sizes=el('div','preview-sizes');const stage=el('div','preview-stage');const frame=el('iframe','preview-frame');frame.title='Retreat page preview';stage.appendChild(frame)
   const size=(name,width)=>{const b=button(name,'btn btn--plain',()=>{stage.style.setProperty('--preview-width',width);sizes.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});return b}
   const desk=size('Desktop','100%'),phone=size('Phone','390px');desk.setAttribute('aria-pressed','true');phone.setAttribute('aria-pressed','false');sizes.append(desk,phone)
@@ -304,7 +303,7 @@ async function previewRetreat(){
   const onKey=(e)=>{if(e.key==='Escape')close.click()};document.addEventListener('keydown',onKey)
   bar.append(text,sizes,close);dialog.append(bar,stage);document.body.appendChild(modal);close.focus()
   try{
-    const [shell,library]=await Promise.all([fetch(retreatPage.THANK_YOU_PATH+'.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Could not load the page layout for the preview.');return r.text()}),fetch('/admin/media-library.json',{cache:'no-store'}).then(r=>r.ok?r.json():{assets:[]}).catch(()=>({assets:[]}))])
+    const [shell,library]=await Promise.all([fetch(retreatPage.LAYOUT_PATH+'.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Could not load the page layout for the preview.');return r.text()}),fetch('/admin/media-library.json',{cache:'no-store'}).then(r=>r.ok?r.json():{assets:[]}).catch(()=>({assets:[]}))])
     const known=new Set(library.assets.map(a=>a.path))
     const mediaUrl=demo?null:(p)=>'/.netlify/functions/admin-content?'+new URLSearchParams({'media-file':p.slice(1)})
     frame.onload=()=>{try{frame.contentWindow.addEventListener('keydown',onKey)}catch{}};frame.srcdoc=retreatPage.previewPage(shell,state.data,{base:location.origin+'/',known,mediaUrl})
@@ -330,11 +329,11 @@ function retreatEditor(container){
   const word=(parent,key,label,{wide=false,hint=''}={})=>{const w=W[key];const box=input(parent,d.wording,key,label,w.max,w.max>100?'textarea':'text',null,{wide,hint:[hint,kindHint[w.kind],'Leave empty for: '+w.text].filter(Boolean).join(' ')});return box}
   const wordingBox=(parent,title)=>{const box=el('details','rt-ed__wording');box.appendChild(el('summary','',title));parent.appendChild(box);return grid(box)}
 
-  let s=section(1,'Show, hide and urgency','What visitors see at /retreats.');{const live=el('div');live.id='rt-live-status';s.appendChild(live)}
+  let s=section(1,'Show, hide and urgency','Whether the Retreats menu link goes to this retreat.');{const live=el('div');live.id='rt-live-status';s.appendChild(live)}
   let g=grid(s);input(g,d,'title','Retreat name',L.title,'text',null,{wide:true,hint:'For you. Also sent with each enquiry so you know which retreat it is for.'})
-  tickCard(s,d,'show_on_retreats_page','Make this the live retreats page','When you publish with this ticked, anyone visiting vanessaflowyoga.co.uk/retreats (the Retreats link in the menu) sees this retreat instead of the general teaser page. The teaser is kept, not deleted: untick this and publish again to bring it back. Leave it unticked while you work on the page and use Preview to check it. Tick this on one retreat at a time.')
+  tickCard(s,d,'show_on_retreats_page','Make this the live retreats page','When you publish with this ticked, the Retreats link in the menu goes to this retreat, it shows on Google, and /retreats shows a card for it. Its address does not change. Untick and publish to point the menu back at the general page.')
   tickCard(s,d,'last_few_places','Show the "Last few places" banner','Adds a yellow banner across the top of the page.')
-  tickCard(s,d,'fully_booked','Fully booked','When you publish, takes this page off /retreats and puts the general teaser page back.')
+  tickCard(s,d,'fully_booked','Fully booked','When you publish, the Retreats menu link and the /retreats card stop pointing here. The page stays at its address.')
   g=grid(s);word(g,'button','Booking button text',{hint:'Used on every button that jumps to the form.'})
 
   s=section(2,'Top of the page','The big photo or video, title and the key facts bar under it.')

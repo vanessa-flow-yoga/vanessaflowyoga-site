@@ -227,10 +227,11 @@ for (const page of ['terms','cancellation']) {
   fs.writeFileSync(target,replaceRegion(fs.readFileSync(target,'utf8'),'<!-- editor:legal:start -->','<!-- editor:legal:end -->',legal.render(data),page));
 }
 
-// Retreat landing page. /retreats shows the general teaser unless one retreat
-// is ticked "Show this retreat on the retreats page" and not "Fully booked".
-// The retreat thank-you page is always built, and carries a hidden copy of the
-// enquiry form so Netlify keeps the form registered between retreats.
+// Retreat pages. /retreats is always the general page. Every retreat is built
+// at /retreats/<file name> with its thank-you page at /retreats/<file name>/thank-you.
+// A retreat ticked "Make this the live retreats page" (and not fully booked) is
+// added to the menu, the sitemap and Google, and gets a card on /retreats;
+// the others are noindex and linked from nowhere, for review.
 const retreatPage = require('../shared/retreat-page.cjs');
 {
   const folder = path.join(root, process.env.VFY_RETREATS_DIR || 'content/retreats');
@@ -241,8 +242,7 @@ const retreatPage = require('../shared/retreat-page.cjs');
     if (error) throw new Error(`Retreat ${name}: ${error}`);
     return [{slug: name.slice(0, -5), data}];
   }) : [];
-  const live = retreatPage.pickLive(entries);
-  if (entries.filter((entry) => retreatPage.isLive(entry.data)).length > 1) console.warn(`Several retreats are ticked to show. Showing ${live.slug}.`);
+  const lives = entries.filter((entry) => retreatPage.isLive(entry.data)).sort((a, b) => a.slug.localeCompare(b.slug));
 
   const teaserFile = path.join(out, 'retreats.html');
   const teaser = fs.readFileSync(teaserFile, 'utf8');
@@ -274,45 +274,67 @@ const retreatPage = require('../shared/retreat-page.cjs');
     return html;
   };
 
-  if (live) {
-    const view = retreatPage.render(live.data);
-    fs.writeFileSync(teaserFile, page(view.main, view));
-  }
-  fs.writeFileSync(path.join(out, 'retreat-thank-you.html'), page(retreatPage.renderThankYou(live && live.data), {
-    title: 'Thank you · Retreats · Vanessa Flow Yoga',
-    description: 'Thank you. Vanessa will be in touch personally.',
-    image: (live && live.data.hero.image) || '/images/retreat-coast.jpg',
-    path: retreatPage.THANK_YOU_PATH, noindex: true,
+  // The page the admin preview borrows its layout from (404 on the customer site).
+  fs.writeFileSync(path.join(out, retreatPage.LAYOUT_PATH.slice(1) + '.html'), page('<main id="main" class="rt"></main>', {
+    title: 'Retreat · Vanessa Flow Yoga', description: '', image: '/images/retreat-coast.jpg', path: retreatPage.LAYOUT_PATH, noindex: true,
   }));
-  // Review copies: a retreat that is not live is also built at
-  // /retreat-preview/<file name>, noindex and linked from nowhere, so it can be
-  // shared for review and its form tested before "Make this the live retreats
-  // page" is ticked. Its form lands on <file name>-thank-you, which links back.
-  // The live retreat gets no review copy: its old review links redirect to
-  // /retreats (see the redirects written below), so there is only ever one
-  // page for it.
-  for (const entry of entries.filter((item) => item !== live)) {
-    const at = retreatPage.REVIEW_PATH + entry.slug;
-    const view = retreatPage.render(entry.data, {thankYouPath: `${at}-thank-you`});
-    fs.mkdirSync(path.join(out, retreatPage.REVIEW_PATH), {recursive: true});
-    fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}.html`), page(view.main, {
-      ...view, path: at, noindex: true,
-    }));
-    fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}-thank-you.html`), page(retreatPage.renderThankYou(entry.data, {back: at, register: false}), {
+  for (const entry of entries) {
+    const at = retreatPage.pagePath(entry.slug);
+    const shown = lives.includes(entry);
+    const view = retreatPage.render(entry.data, {thankYouPath: retreatPage.thankYouPath(entry.slug)});
+    fs.mkdirSync(path.join(out, at.slice(1)), {recursive: true});
+    fs.writeFileSync(path.join(out, at.slice(1) + '.html'), page(view.main, {...view, path: at, noindex: !shown}));
+    fs.writeFileSync(path.join(out, at.slice(1), 'thank-you.html'), page(retreatPage.renderThankYou(entry.data, {back: at}), {
       title: `Thank you · ${entry.data.title} · Vanessa Flow Yoga`,
       description: 'Thank you. Vanessa will be in touch personally.',
-      image: entry.data.hero.image, path: `${at}-thank-you`, noindex: true,
+      image: entry.data.hero.image, path: retreatPage.thankYouPath(entry.slug), noindex: true,
     }));
-    console.log(`Retreat page: built the review copy at ${retreatPage.REVIEW_PATH}${entry.slug}`);
+    console.log(`Retreat page: built ${at}${shown ? ' (live: menu, sitemap, card on /retreats)' : ' (not live: noindex, unlinked)'}`);
   }
-  // Review links that no longer have a page go to the live retreats page:
-  // the live retreat's own review link (and its thank-you page), and those of
-  // retreats since deleted. 302, not 301, because unticking a retreat brings
-  // its review page back. Netlify serves a file that exists before these
-  // rules, so review pages of retreats that are not live still open.
-  const rules = ['', '# Retreat review links (written by render-editor-content.cjs)'];
-  if (live) rules.push(`${retreatPage.REVIEW_PATH}${live.slug}-thank-you  ${retreatPage.THANK_YOU_PATH}  302`);
-  rules.push(`${retreatPage.REVIEW_PATH}*  /retreats  302`, '/retreat-sample  /retreats  302', '');
+
+  // The general page gets a card for each live retreat, above its form.
+  if (lives.length) {
+    const marker = '<section class="r-interest"';
+    if (!teaser.includes(marker)) throw new Error('Retreat page: the general page form section was not found');
+    fs.writeFileSync(teaserFile, teaser.replace(marker, () => retreatPage.renderNextCard(lives) + '\n  ' + marker));
+  }
+
+  // The Retreats menu link goes straight to the live retreat when there is
+  // exactly one; with none or several it stays on /retreats.
+  if (lives.length === 1) {
+    const to = retreatPage.pagePath(lives[0].slug);
+    let changed = 0;
+    const walk = (folder) => { for (const item of fs.readdirSync(folder, {withFileTypes: true})) {
+      const file = path.join(folder, item.name);
+      if (item.isDirectory()) walk(file);
+      else if (item.name.endsWith('.html')) {
+        const html = fs.readFileSync(file, 'utf8');
+        const next = html.replace(/<a href="\/retreats"((?: aria-current="page")?)>Retreats</g, (_, current) => { changed += 1; return `<a href="${to}"${file.endsWith(path.join(...to.slice(1).split('/')) + '.html') ? ' aria-current="page"' : ''}>Retreats<`; });
+        if (next !== html) fs.writeFileSync(file, next);
+      }
+    } };
+    walk(out);
+    if (!changed) throw new Error('Retreat page: no Retreats menu links found to point at the live retreat');
+    console.log(`Retreat page: ${changed} Retreats menu links now go to ${to}`);
+  }
+
+  // Live retreat pages join the sitemap; the others stay out of it.
+  if (lives.length) {
+    const sitemapFile = path.join(out, 'sitemap.xml');
+    const today = new Date().toISOString().slice(0, 10);
+    const urls = lives.map((entry) => `  <url><loc>https://vanessaflowyoga.co.uk${retreatPage.pagePath(entry.slug)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`).join('');
+    fs.writeFileSync(sitemapFile, fs.readFileSync(sitemapFile, 'utf8').replace('</urlset>', () => urls + '</urlset>'));
+  }
+
+  // Old addresses: review links (until 9 Dec 2026) go to each retreat's
+  // permanent page; anything else from that time goes to /retreats.
+  const rules = ['', '# Retreat addresses (written by render-editor-content.cjs)'];
+  for (const entry of entries) {
+    rules.push(`${retreatPage.REVIEW_PATH}${entry.slug}-thank-you  ${retreatPage.thankYouPath(entry.slug)}  301`);
+    rules.push(`${retreatPage.REVIEW_PATH}${entry.slug}  ${retreatPage.pagePath(entry.slug)}  301`);
+  }
+  rules.push(`${retreatPage.REVIEW_PATH}*  /retreats  301`, '/retreat-sample  /retreats  301', '/retreat-thank-you  /retreats  301');
+  rules.push(`${retreatPage.LAYOUT_PATH}  /404.html  404!`, `${retreatPage.LAYOUT_PATH}.html  /404.html  404!`, '');
   fs.appendFileSync(path.join(out, '_redirects'), rules.join('\n'));
-  console.log(live ? `Retreat page: showing ${live.slug} at /retreats` : 'Retreat page: no retreat ticked to show, keeping the teaser at /retreats');
+  console.log(lives.length ? `Retreat page: live ${lives.map((entry) => entry.slug).join(', ')}` : 'Retreat page: no retreat live; /retreats is the general page');
 }
