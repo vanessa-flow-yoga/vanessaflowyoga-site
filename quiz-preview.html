@@ -31,7 +31,7 @@
 .mq-ov{position:fixed;inset:0;z-index:3000;background:#25362e99;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
 .mq-ov.open{display:flex;animation:mqFade .2s ease}
 @keyframes mqFade{from{opacity:0}to{opacity:1}}
-.mq-box{position:relative;width:100%;max-width:600px;max-height:calc(100dvh - 40px);overflow:auto;background:#fff;border-radius:28px;box-shadow:0 32px 100px #182c3860;font-family:var(--body);color:var(--ink);animation:mqUp .3s ease-out;scrollbar-width:thin}
+.mq-box{position:relative;width:100%;max-width:760px;max-height:calc(100dvh - 40px);overflow:auto;background:#fff;border-radius:28px;box-shadow:0 32px 100px #182c3860;font-family:var(--body);color:var(--ink);animation:mqUp .3s ease-out;scrollbar-width:thin}
 @keyframes mqUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.mq-ov.open,.mq-box{animation:none}}
 
@@ -49,7 +49,7 @@
 .mq-prog{position:absolute;left:0;right:0;bottom:0;z-index:2;height:5px;background:rgba(255,255,255,.55)}
 .mq-prog i{display:block;height:100%;width:0;background:var(--coral);border-radius:0 99px 99px 0;transition:width .4s ease}
 
-.mq-body{padding:26px 36px 32px}
+.mq-body{padding:30px 48px 36px}
 .mq-body:focus,.mq-body h2:focus{outline:none}
 .mq-eyebrow{display:block;font:700 11px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--coral);margin:0 0 10px}
 .mq-q{font:800 clamp(24px,3.8vw,30px)/1.12 var(--sans);letter-spacing:-.035em;color:var(--ink);margin:0 0 8px}
@@ -332,18 +332,22 @@ body.show-notes .mk-notes{display:block}
 <section class="mk-notes" id="mkNotesPanel">
   <!-- direct link: add #logic to the page address -->
   <h2 style="margin-top:0">How the quiz decides</h2>
-  <p>The quiz works out two things: <b>the plan that fits once they're settled</b> (from how often they'll come, their year and how they like to pay) and <b>the best first step</b> (from how ready they feel and whether they've been to the studio). If those differ, the result shows a path: "start with this, then move to that". Then it matches real classes from the timetable to their goals, heat preference and the times they can make.</p>
-  <h2 style="font-size:20px">1. The plan once they're settled</h2>
+  <p>The quiz works out two things: <b>the plan that fits once they're settled</b> (from how often they'll come, their year and how they like to pay) and <b>the best first step</b> (from how ready they feel and whether they've been to the studio). If those differ, the result shows a path, and the headline names both, for example "Start with the intro pass, then Unlimited." Then it matches real classes from the timetable to their goals, heat preference and the times they can make.</p>
+  <h2 style="font-size:20px">1. Timetable check</h2>
+  <p>Before choosing a plan, the quiz counts how many classes a week actually fit them: inside the times they picked, at a heat they're happy with, and at the right level (brand-new people aren't counted for classes that need experience). If they want to come more often than the timetable allows, the plan is based on what's realistic and the result tells them, for example "Only 3 classes a week fit the times and heat you picked, so we've planned for two or three a week."</p>
+  <p>The count also shows in the result ("11 classes a week fit your times and goals, so there's plenty to fill a membership") and decides whether Unlimited is offered to someone coming once a week.</p>
+  <h2 style="font-size:20px">2. The plan once they're settled</h2>
   <table>
     <thead><tr><th>How often</th><th>Result</th></tr></thead>
     <tbody>
       <tr><td>Now and then</td><td>5 Class Pass. 10 Class Pass if they're away a lot or want the best price (six months to use it).</td></tr>
-      <tr><td>Once a week</td><td>10 Class Pass: £15 a class, cheaper than Unlimited (£18) at that pace.</td></tr>
-      <tr><td>Two or three a week</td><td>Unlimited. Annual if they're here most weeks and want the best price (never for "curious" people).</td></tr>
-      <tr><td>Four or more</td><td>Annual if they're here most weeks and want the best price (not for "curious" people). Otherwise Unlimited, with Annual as the alternative if they're around all year.</td></tr>
+      <tr><td>Once a week</td><td>Unlimited if they want one steady cost every four weeks and at least three classes a week fit their times. Otherwise the 10 Class Pass (£15 a class, cheaper than Unlimited at £18 at that pace), with Unlimited as the alternative when four or more classes fit.</td></tr>
+      <tr><td>Two or three a week</td><td>Unlimited. Annual if they're here most weeks and want the best price.</td></tr>
+      <tr><td>Four or more</td><td>Annual if they're here most weeks, unless they want to pay as they go. Otherwise Unlimited.</td></tr>
     </tbody>
   </table>
-  <h2 style="font-size:20px">2. The first step</h2>
+  <p>"Curious" people are never offered Annual, or Unlimited at once a week.</p>
+  <h2 style="font-size:20px">3. The first step</h2>
   <table>
     <thead><tr><th>Readiness</th><th>New to the studio</th><th>Been before</th></tr></thead>
     <tbody>
@@ -353,7 +357,7 @@ body.show-notes .mk-notes{display:block}
     </tbody>
   </table>
   <p>The intro pass is never suggested to someone who'll only come now and then: 21 days of unlimited classes is poor value at that pace.</p>
-  <h2 style="font-size:20px">3. Class matching</h2>
+  <h2 style="font-size:20px">4. Class matching</h2>
   <p>Every class on the timetable is tagged below. A class scores points for each goal it matches, is removed if it's outside their times, is removed if it's hot and they don't want heat, and is pushed down if it needs experience and they're brand new. The top three or four different classes are shown.</p>
   <div id="mkClassTable"></div>
   <h2 style="font-size:20px">Questions for Vanessa</h2>
@@ -571,29 +575,52 @@ const slotOf = (day,time)=>{ const h=parseInt(time,10); if(day==='Sat'||day==='S
 /* =========================================================
    DECISION LOGIC
    ========================================================= */
+/* sessions per week that suit them: inside their times, heat they're happy with, right level.
+   "fit" = those that also match at least one goal. */
+function weekFit(a){
+  let avail=0, fit=0;
+  TIMETABLE.forEach(d=>d.classes.forEach(([time,name])=>{
+    const m=CLASSES[name]; if(!m) return;
+    if (!a.times.includes(slotOf(d.day,time))) return;
+    if (m.heat==='hot' && (a.heat==='warm'||a.heat==='cool')) return;
+    if (m.heat==='warm' && a.heat==='cool') return;
+    if (a.exp==='new' && m.lvl==='exp') return;
+    avail++; if (m.tags.some(t=>a.goals.includes(t))) fit++;
+  }));
+  return {avail, fit};
+}
+
 function recommend(a){
-  const f=a.freq, here=a.year==='here', away=a.year!=='here', b=a.budget;
-  const notes = [];
+  const here=a.year==='here', away=a.year!=='here', b=a.budget, curious=a.ready==='curious';
+  const wk = weekFit(a);
+  // 0. reality check against the timetable: can they actually come that often at their times?
+  let f=a.freq, capped=false;
+  if (f==='four' && wk.avail<4) { f = wk.avail>=2 ? 'two' : 'one'; capped=true; }
+  else if (f==='two' && wk.avail<2) { f='one'; capped=true; }
+
   // 1. the plan once settled
   let target;
   if (f==='occ') target = (away||b==='value') ? 'pass10' : 'pass5';
-  else if (f==='one') target = 'pass10';
-  else target = (here && b==='value' && a.ready!=='curious') ? 'annual' : 'unlimited';
+  else if (f==='one') target = (b==='monthly' && wk.avail>=3 && !curious) ? 'unlimited' : 'pass10';
+  else if (f==='two') target = (here && b==='value' && !curious) ? 'annual' : 'unlimited';
+  else target = (here && b!=='payg' && !curious) ? 'annual' : 'unlimited';
+  const member = target==='unlimited'||target==='annual';
 
   // 2. the first step
   const eligible = a.exp !== 'studio';
   let start;
-  if (a.ready==='curious') start = 'pass3';
+  if (curious) start = 'pass3';
   else if (eligible && f!=='occ') start = 'intro';
   else start = target;
-  if (start==='pass3' && target==='pass3') start = target;
   const then = start!==target ? target : null;
 
-  // 3. alternative
+  // 3. alternative (a membership wherever it's a sensible option)
   let alt, altWhy;
+  const roomy = wk.avail>=4;
   if (start==='intro' && a.ready==='allin') { alt=target; altWhy='Already know you\'re staying? Skip the intro pass and go straight to '+PRODUCTS[target].name+'.'; }
   else if (start==='intro') { alt='pass3'; altWhy='Not sure about 21 days in a row? Try three classes over six weeks first.'; }
   else if (start==='pass3' && eligible && f!=='occ') { alt='intro'; altWhy='Want to try lots of classes quickly? 21 days of unlimited classes for £35 is the fastest way to find your favourites.'; }
+  else if (target==='pass10' && f==='one' && roomy && !curious) { alt='unlimited'; altWhy=wk.avail+' classes a week fit your times. If once a week turns into twice, Unlimited drops to £9 a class.'; }
   else {
     const nb = {
       annual:   ['unlimited','Prefer to pay as you go along? Unlimited is the same classes, paid every four weeks.'],
@@ -608,26 +635,35 @@ function recommend(a){
 
   // reasons
   const why = [];
-  const fl = FREQ[f].l;
+  const fl = FREQ[f].l, fn = FREQ[f].n;
   if (start==='pass3') why.push('You\'d like to try it first, so three classes over six weeks keeps it low commitment.');
   if (start==='intro') why.push('You\'re new to the studio and ready to go. 21 days of unlimited classes is the best way to find what you love, for £35.');
   const tWhy = {
     pass5: 'Coming '+fl+', five classes with 13 weeks to use them fits without pressure.',
     pass10: f==='one' ? 'At once a week, the 10 Class Pass is £15 a class with six months to use it. That\'s cheaper than Unlimited at your pace.'
                       : 'Ten classes with six months to use them, so busy spells and time away don\'t cost you.',
-    unlimited: 'At '+fl+', Unlimited works out at about '+gbp(PRODUCTS.unlimited.perClass(FREQ[f].n))+' a class.'+(away?' Paying every four weeks suits a year with time away better than a twelve-month commitment.':''),
-    annual: 'You\'re here most weeks and want the best price. Annual is unlimited classes for £840 a year, £96 less than paying every four weeks.'
+    unlimited: f==='one'
+      ? 'You\'d like one steady cost. Unlimited is £72 every four weeks, so any extra class is free: twice a week brings it down to £9 a class.'
+      : 'At '+fl+', Unlimited works out at about '+gbp(PRODUCTS.unlimited.perClass(fn))+' a class.'+(away?' Paying every four weeks suits a year with time away better than a twelve-month commitment.':''),
+    annual: b==='value'
+      ? 'You\'re here most weeks and want the best price. Annual is unlimited classes for £840 a year, £96 less than paying every four weeks.'
+      : 'You\'re here most weeks and plan on '+fl+'. Annual brings that to about '+gbp(PRODUCTS.annual.perClass(fn))+' a class, £96 less than paying every four weeks.'
   }[target];
   why.push(then ? 'After that, '+tWhy.charAt(0).toLowerCase()+tWhy.slice(1) : tWhy);
+  // the timetable, in their words
+  if (capped) why.push('Only '+wk.avail+' class'+(wk.avail===1?'':'es')+' a week fit the times and heat you picked, so we\'ve planned for '+fl+'. Add more times and more options open up.');
+  else if (member && wk.fit>=4) why.push(wk.fit+' classes a week fit your times and goals, so there\'s plenty to fill a membership.');
+  else if (wk.avail>0 && f!=='occ') why.push(wk.avail+(wk.avail===1?' class a week fits':' classes a week fit')+' your times'+(wk.fit<wk.avail ? (wk.fit ? ', and '+wk.fit+' of '+(wk.fit===1?'them is':'them are')+' especially good for your goals.' : '.') : ' and goals.'));
   if (a.heat==='love') why.push('Every hot class is included: Hot Sequence, Hot Pilates, Hot Sculpt and Hot Flow.');
   else if (a.exp==='new') why.push('Every class is open to you, including beginner-friendly Foundations and Gentle.');
 
+  const tn = {unlimited:'Unlimited.',annual:'Annual.'}[target];
   const headline =
-    start==='pass3' ? 'Start small,|then build.' :
-    start==='intro' ? 'Get going with|the intro pass.' :
+    start==='pass3' ? (tn ? 'Try three classes,|then '+tn : 'Start small,|then build.') :
+    start==='intro' ? (tn ? 'Start with the intro pass,|then '+tn : 'Get going with|the intro pass.') :
     target==='annual' ? 'You\'re ready|for Annual.' :
     target==='unlimited' ? 'Unlimited is|your match.' : 'A class pass|suits you best.';
-  return { start, then, alt, altWhy, why, headline };
+  return { start, then, alt, altWhy, why, headline, wk, f };
 }
 
 function pickClasses(a){
@@ -732,8 +768,8 @@ function renderIntro(){
 function renderResult(){
   const r = recommend(answers), S=PRODUCTS[r.start], T=r.then&&PRODUCTS[r.then], A=PRODUCTS[r.alt];
   setImg(IMG_RESULT);
-  const fN = FREQ[answers.freq].n;
-  const pcStart = r.start==='intro' ? `About ${gbp(S.perClass(fN))} a class at ${FREQ[answers.freq].l}`
+  const fN = FREQ[r.f].n;
+  const pcStart = r.start==='intro' ? `About ${gbp(S.perClass(fN))} a class at ${FREQ[r.f].l}`
                 : r.start==='pass3' ? `${gbp(S.perClass())} a class` : `About ${gbp(S.perClass(fN))} a class at your pace`;
   const cls = pickClasses(answers);
   const goalNames = answers.goals.map(g=>GOALS[g].t.toLowerCase());
