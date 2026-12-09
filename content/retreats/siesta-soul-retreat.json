@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.1",
+  "schema_version": "2.2",
   "title": "Siesta & Soul Retreat ",
-  "show_on_retreats_page": false,
+  "show_on_retreats_page": true,
   "last_few_places": false,
   "fully_booked": false,
   "hero": {
