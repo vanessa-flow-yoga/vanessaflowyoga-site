@@ -35,7 +35,7 @@ export function uploadMessage(folder, filename) {
 }
 const imageTypes = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp'}
 const singletons = new Set([
-  'content/legal/cancellation.json', 'content/legal/terms.json', 'content/popup.json', 'content/timetable.json', 'content/latest.json', 'content/prices.json',
+  'content/legal/cancellation.json', 'content/legal/terms.json', 'content/legal/retreat-terms.json', 'content/popup.json', 'content/timetable.json', 'content/latest.json', 'content/prices.json',
   'content/retreats-general.json', 'content/page-copy/home.json',
   'content/page-copy/classes.json', 'content/page-copy/membership.json',
 ])

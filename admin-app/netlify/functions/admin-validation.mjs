@@ -39,7 +39,7 @@ export function validateContent(path, text) {
   // Membership options and prices use their own schema (2.0); see shared/prices.cjs.
   if (path === 'content/prices.json') return prices.validate(value)
   if (value?.schema_version !== '1.0') return 'The content version is missing.'
-  if (['content/legal/cancellation.json','content/legal/terms.json'].includes(path)) return legal.validate(value)
+  if (['content/legal/cancellation.json','content/legal/terms.json','content/legal/retreat-terms.json'].includes(path)) return legal.validate(value)
   if (path === 'content/popup.json') return popup.validate(value)
   if (pageLimits[path]) {
     for (const [key, max] of Object.entries(pageLimits[path])) {

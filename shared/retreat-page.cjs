@@ -435,7 +435,7 @@ function render(data, {thankYouPath = '/retreats'} = {}) {
   const r = data.rooms;
   if (r.items.length || has(r.deposit)) {
     const rooms = r.items.map((room) => `<div class="rt-room${room.most_booked && !room.full ? ' rt-pop' : ''}${room.full ? ' rt-gone' : ''}">${room.image ? img(room.image, room.image_alt) : ''}<div class="rt-room-body"><h3>${escape(room.name)}</h3>${has(room.description) ? `<p class="rt-desc">${escape(room.description)}</p>` : ''}<div class="rt-price">${price(room.price)}<small>per person</small></div>${room.full ? '<span class="rt-btn rt-btn-off">Fully booked</span>' : `<a class="rt-btn" href="#book" data-room="${escape(room.name)}">${escape(w('button'))}</a>`}</div></div>`).join('');
-    const steps = has(r.deposit) ? `<div class="rt-pay"><h3>${escape(w('booking_heading'))}</h3><ol class="rt-pay-plan"><li><small>Step 1</small><b>${escape(w('booking_step1'))}</b><span>${escape(w('booking_step1_text'))}</span></li><li><small>Step 2</small><b>${escape(w('booking_step2'))}</b><span>${escape(w('booking_step2_text'))}</span></li><li><small>Step 3</small><b>${escape(r.deposit)}</b><span>${escape(w('booking_step3_text'))}${has(r.balance) ? ' ' + escape(r.balance.trim()).replace(/\.?$/, '.') : ''}</span></li></ol></div>` : '';
+    const steps = has(r.deposit) ? `<div class="rt-pay"><h3>${escape(w('booking_heading'))}</h3><ol class="rt-pay-plan"><li><small>Step 1</small><b>${escape(w('booking_step1'))}</b><span>${escape(w('booking_step1_text'))}</span></li><li><small>Step 2</small><b>${escape(w('booking_step2'))}</b><span>${escape(w('booking_step2_text'))}</span></li><li><small>Step 3</small><b>${escape(r.deposit)}</b><span>${escape(w('booking_step3_text'))}${has(r.balance) ? ' ' + escape(r.balance.trim()).replace(/\.?$/, '.') : ''}</span></li></ol><p class="rt-pay-terms">Booking is covered by our <a href="/retreat-terms">retreat terms</a>.</p></div>` : '';
     out.push(`<section class="rt-rooms" id="rooms"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('rooms_label'))}</span>${has(r.heading) ? `<h2>${accent(r.heading)}</h2>` : ''}${has(r.intro) ? `<p>${escape(r.intro)}</p>` : ''}</div>${rooms ? `<div class="rt-room-grid rt-n${Math.min(r.items.length, 3)}">${rooms}</div>` : ''}${steps}</div></section>`);
   }
 
@@ -473,6 +473,7 @@ ${roomSelect}
 <label>Anything you'd like to ask? <span>(optional)</span><textarea name="message" rows="3"></textarea></label>
 <label class="rt-check"><input type="checkbox" name="consent" value="yes" required><span>I'm happy for Vanessa to contact me about this retreat. See our <a href="/privacy" target="_blank" rel="noopener">privacy policy</a> (opens in a new tab).</span></label>
 <button class="rt-btn" type="submit">${escape(w('form_button'))} <span aria-hidden="true">→</span></button>
+<p class="rt-form-terms">Your place is confirmed when your deposit is paid. Bookings are covered by our <a href="/retreat-terms" target="_blank" rel="noopener">retreat terms</a> (opens in a new tab).</p>
 </form></div></div></section>`;
   // Under the invitation, straight after it, when the invitation is shown.
   const at = out.findIndex((part) => part.startsWith('<section class="rt-intro"'));

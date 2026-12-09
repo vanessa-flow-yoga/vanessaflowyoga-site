@@ -30,6 +30,7 @@ const legalFields = [field('heading','Section heading',160),field('body','Sectio
 const sections = [
   {id:'terms',title:'Terms and conditions',intro:'Edit each section and the updated date. Use blank lines for paragraphs, - for bullet points, **bold** and [link wording](https://example.com).',path:'content/legal/terms.json',legal:true},
   {id:'cancellation',title:'Cancellation policy',intro:'The full cancellation and freeze rules live here. Terms and FAQs link here. Edit sections and the updated date.',path:'content/legal/cancellation.json',legal:true},
+  {id:'retreat-terms',title:'Retreat terms',intro:'The booking terms for retreats: deposits, payments, cancellations and liability. Retreat pages link here. Edit sections and the updated date.',path:'content/legal/retreat-terms.json',legal:true},
   {id:'popup',title:'Website popup',intro:'Switch your announcement on or off and change its message. It shows once per visit, after cookie choices. Leave the photo or both button fields blank to hide them.',path:'content/popup.json',fields:popupFields},
   {id:'home-copy',title:'Homepage wording',intro:'Change the words visitors see on the homepage. Character limits protect the layout.',path:'content/page-copy/home.json',fields:pageHome},
   {id:'classes-copy',title:'Classes page wording',intro:'Edit classes-page descriptions. The weekly schedule has its own section.',path:'content/page-copy/classes.json',fields:pageClasses},

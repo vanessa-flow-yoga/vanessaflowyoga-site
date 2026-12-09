@@ -195,6 +195,9 @@ body.rt-few .rt-facts{top:116px}
 .rt-enquiry .rt-check{display:flex;gap:10px;align-items:flex-start;font:500 14px var(--body);color:var(--rt-soft)}
 .rt-enquiry .rt-check input{margin-top:3px;accent-color:var(--coral);flex:none}
 .rt-enquiry .rt-check a{color:var(--purple-deep)}
+.rt-final .rt-enquiry .rt-form-terms{margin:0;font:500 13px/1.5 var(--body);color:var(--rt-soft);text-align:center}
+.rt-form-terms a,.rt-pay-terms a{color:var(--purple-deep)}
+.rt-pay-terms{margin:14px 0 0;font:500 14px/1.5 var(--body);color:var(--rt-soft)}
 .rt-enquiry .rt-btn{width:100%;margin-top:6px}
 .rt-final-card .rt-small{font-size:13.5px;color:var(--rt-soft);margin:14px 0 0;text-align:center}
 .rt .hp-field{display:none}

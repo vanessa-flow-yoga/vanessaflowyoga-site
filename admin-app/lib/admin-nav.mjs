@@ -20,6 +20,7 @@ export const NAV = [
   {group: 'Policies', items: [
     {id: 'terms', label: 'Terms and conditions', blurb: 'Edit sections and the updated date.'},
     {id: 'cancellation', label: 'Cancellation policy', blurb: 'Notice periods and freeze rules.'},
+    {id: 'retreat-terms', label: 'Retreat terms', blurb: 'Deposits, payments and cancellations for retreats.'},
   ]},
   {group: 'Tools', items: [
     {id: 'media', label: 'Photo library', blurb: 'Add photos and see where each one is used.'},
