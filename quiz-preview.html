@@ -651,7 +651,7 @@ function recommend(a){
   }[target];
   why.push(then ? 'After that, '+tWhy.charAt(0).toLowerCase()+tWhy.slice(1) : tWhy);
   // the timetable, in their words
-  if (capped) why.push('Only '+wk.avail+' class'+(wk.avail===1?'':'es')+' a week fit the times and heat you picked, so we\'ve planned for '+fl+'. Add more times and more options open up.');
+  if (capped) why.push('Only '+wk.avail+' class'+(wk.avail===1?'':'es')+' a week fit the times and heat you picked, so we\'ve planned for '+fl+'.');
   else if (member && wk.fit>=4) why.push(wk.fit+' classes a week fit your times and goals, so there\'s plenty to fill a membership.');
   else if (wk.avail>0 && f!=='occ') why.push(wk.avail+(wk.avail===1?' class a week fits':' classes a week fit')+' your times'+(wk.fit<wk.avail ? (wk.fit ? ', and '+wk.fit+' of '+(wk.fit===1?'them is':'them are')+' especially good for your goals.' : '.') : ' and goals.'));
   if (a.heat==='love') why.push('Every hot class is included: Hot Sequence, Hot Pilates, Hot Sculpt and Hot Flow.');
