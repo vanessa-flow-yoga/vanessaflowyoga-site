@@ -11,3 +11,9 @@ test('media paths resolve only to this site and ignore query strings', () => {
   assert.equal(mediaPath('https://other.example/images/team.webp'), null)
   assert.equal(mediaPath('data:image/png;base64,AAAA'), null)
 })
+
+test('a re-uploaded photo is recognised by the same id GitHub uses', async () => {
+  const {gitBlobSha} = await import('../netlify/functions/admin-content.mjs')
+  // `printf 'hello\n' | git hash-object --stdin`
+  assert.equal(gitBlobSha(Buffer.from('hello\n')), 'ce013625030ba8dba906f756967f9e9ca394464a')
+})

@@ -1,4 +1,5 @@
 import popup from '../../../shared/popup.cjs'
+import {createHash} from 'node:crypto'
 import {listPosts} from '../../lib/post-list.mjs'
 import {getUser, verifyRequestOrigin} from '@netlify/identity'
 import {validateContent} from './admin-validation.mjs'
@@ -15,6 +16,9 @@ export const libraryFile = (value) => /^images\/library\/[a-z0-9]+(?:-[a-z0-9]+)
 // Photos the admin can upload: the library and each photo field's folder.
 // Listed live so the picker shows photos added since the admin was last built.
 export const UPLOAD_FOLDERS = ['images', 'images/blog', 'images/retreats', LIBRARY_FOLDER]
+// Git's id for a file's bytes, as GitHub reports it in folder listings. The
+// same photo uploaded twice has the same id, so the upload reuses the file.
+export const gitBlobSha = (bytes) => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex')
 export const uploadedFile = (value) => /^images\/(?:(?:blog|retreats|library)\/)?[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|jpeg|png|webp)$/.test(value || '')
 // Content that can point at a photo. A library photo used in any of these is
 // never deleted.
@@ -105,6 +109,15 @@ export default async function handler(req) {
             bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ||
             (bytes.toString('ascii',0,4)==='RIFF' && bytes.toString('ascii',8,12)==='WEBP')))) {
         return respond({error: 'That media format is not supported, or the file exceeds the upload limit.'}, 400)
+      }
+      if (!video) {
+        const sha = gitBlobSha(bytes)
+        for (const place of UPLOAD_FOLDERS) {
+          const listing = await github(place)
+          if (!listing.ok) continue
+          const same = (await listing.json()).find((entry) => entry.type === 'file' && entry.sha === sha && uploadedFile(entry.path))
+          if (same) return respond({path: `/${same.path}`, reused: true})
+        }
       }
       const imagePath = `${folder}/${filename}`
       const existing = await github(imagePath)

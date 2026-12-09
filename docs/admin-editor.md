@@ -198,3 +198,12 @@ Follows the health checks audit in the workspace (`site/docs/admin-audit-2026-12
 - **Failed builds** (hourly): each build writes `/version.json` (schema 1.0: `{schema_version, commit, built_at}`, commit from Netlify's `COMMIT_REF`, null locally). The hourly check compares it with GitHub main and fails if a change has not reached the site after 20 minutes. Commits marked `[skip netlify]` are ignored.
 - The HTML check now also probes `momence.com/m/<id>` product links.
 - Full audit runtime measured at about 12 seconds against the live site.
+
+## Photo fields: thumbnails, one photo library, no duplicate uploads (9 December 2026)
+
+Owner request after Vanessa started editing the Siesta & Soul retreat photos.
+
+- **Thumbnail on every photo field** (all editors): shows the chosen photo and updates when the path is typed, a photo is picked or one is uploaded. A photo not yet on the admin's copy of the site falls back to the admin's GitHub file view.
+- **Every photo upload goes into the photo library** (`images/library/`), whichever editor it comes from, so the library is the one place photos live. Library uploads commit with `[skip netlify]`; the photo ships with the next publish that uses it. Older photos in `images/retreats/`, `images/blog/` and `images/` stay where they are and remain in the library view and picker.
+- **No duplicate files**: the upload function compares the photo's git blob id with every file in the upload folders and, if the same photo is already there, returns that file (`{path, reused: true}`) instead of saving a copy. Resizing in the same browser was checked to give identical bytes; an edited or re-exported photo counts as a new one.
+- Unused retreat uploads from 9 Dec (`a-crate-of-lemons-xodn3`, `altea-old-town-xpdaf`, `cuatrefinques-xylkp` in `images/retreats/`) were left in place pending the owner's say.
