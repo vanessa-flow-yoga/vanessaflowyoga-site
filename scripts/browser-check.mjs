@@ -115,8 +115,11 @@ async function checkPage(context, url, visitor, label) {
   // Beacons the route above might not see still count as sent.
   page.on('request', r => { const u = r.url(); if (TRACKING.test(u) && !tracked.includes(u)) tracked.push(u) })
   page.on('pageerror', e => jsErrors.push(e.message.split('\n')[0]))
+  const tagScripts = []
+  page.on('requestfailed', r => { if (/googletagmanager\.com/.test(r.url())) tagScripts.push(`${r.url().split('?')[1] || r.url()} failed: ${r.failure()?.errorText}`) })
   page.on('response', r => {
     const u = r.url()
+    if (/googletagmanager\.com/.test(u)) tagScripts.push(`${u.split('?')[1] || u} HTTP ${r.status()}`)
     if (r.status() >= 400 && /(^https:\/\/(api\.)?momence\.com\/)|feeds\.behold\.so/.test(u)) badRequests.push(`HTTP ${r.status()} ${u.split('?')[0]}`)
   })
   try {
@@ -188,7 +191,13 @@ async function checkPage(context, url, visitor, label) {
         // GitHub's machines are slower than a laptop: allow 20 seconds.
         const ok = !!id && await (async () => { for (let i = 0; i < 40; i++) { if (tracked.some(sent)) return true; await page.waitForTimeout(500) } return false })()
         const seenHosts = [...new Set(tracked.map(u => new URL(u).host + new URL(u).pathname.split('/').slice(0, 3).join('/')))].join(', ') || 'none'
-        record(`${name} page view sent after Accept all ${where}`, ok, id ? (ok ? '' : `No ${name} page view within 20 seconds of accepting. Tracking calls seen: ${seenHosts}`) : `No ${name} ID found in consent.js`)
+        // When a page view is missing, say what the page's Google tag looked like.
+        const diag = ok || !id ? '' : await page.evaluate(() => {
+          const short = (x) => { try { return typeof x === 'object' ? JSON.stringify(x).slice(0, 90) : String(x) } catch { return '?' } }
+          const layer = (window.dataLayer || []).slice(0, 14).map((a) => (a && typeof a === 'object' && 'length' in a ? Array.from(a) : [a]).map(short).join(' '))
+          return `visibility=${document.visibilityState} webdriver=${navigator.webdriver} gtag=${typeof window.gtag} consent=${short(window.google_tag_data?.ics?.entries || null).slice(0, 220)} dataLayer=[${layer.join(' | ')}]`
+        }).catch((e) => `page state unreadable: ${e.message}`)
+        record(`${name} page view sent after Accept all ${where}`, ok, id ? (ok ? '' : `No ${name} page view within 20 seconds of accepting. Tracking calls seen: ${seenHosts}. Google tag scripts: ${[...new Set(tagScripts)].join('; ') || 'none'}. ${diag}`) : `No ${name} ID found in consent.js`)
       }
     }
 
