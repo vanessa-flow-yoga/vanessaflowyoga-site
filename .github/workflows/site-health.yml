@@ -39,13 +39,16 @@ jobs:
       - name: Install the test browser
         run: |
           npm install --no-save --no-package-lock playwright@1.49.1
-          npx playwright install --with-deps chromium
+          npx playwright install-deps chromium
       - name: Check the public site in a browser
         id: browser
         continue-on-error: true
         env:
           HEALTH_REPORT_PATH: health-report.json
           BROWSER_REPORT_PATH: browser-report.json
+          # Real Google Chrome (preinstalled on GitHub's Ubuntu machines). Playwright's
+          # own test browser never showed GA4's page view, so the tracking check failed.
+          BROWSER_CHANNEL: chrome
         run: node scripts/browser-check.mjs
       - name: Show the browser results in the admin's Site health page
         if: always() && hashFiles('browser-report.json') != ''
