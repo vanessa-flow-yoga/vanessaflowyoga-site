@@ -30,7 +30,7 @@
       form.dataset.rtSending = '1';
       var button = form.querySelector('[type=submit]');
       if (button) button.disabled = true;
-      var target = (form.getAttribute('action') || '/retreat-thank-you.html').split('?')[0];
+      var target = (form.getAttribute('action') || '/retreat-thank-you.html').split('?')[0].replace(/\.html$/, '');
       fetch('/', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(new FormData(form)).toString()})
         .then(function (response) {
           if (!response.ok) throw new Error('HTTP ' + response.status);

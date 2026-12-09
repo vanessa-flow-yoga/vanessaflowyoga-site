@@ -477,15 +477,15 @@ ${roomSelect}
   };
 }
 
-// Every deploy carries a hidden copy of the form so Netlify registers it
-// (and its email notification) even while the teaser is showing.
-// It carries the live thank-you address too, so no copy of the form lacks one.
+// The one hidden copy of the form, on /retreat-thank-you only, so Netlify
+// registers it (and its email notification) even while the general page is
+// showing. Review thank-you pages leave it out.
 const formDefinition = `<form name="${FORM_NAME}" data-netlify="true" netlify-honeypot="bot-field" action="${THANK_YOU_PATH}.html?f=${FORM_NAME}" hidden aria-hidden="true"><input name="retreat"><input name="first_name"><input name="last_name"><input name="email"><input name="phone"><input name="room"><input name="party"><textarea name="message"></textarea><input name="consent"><input name="bot-field"></form>`;
 
 // The page people land on after sending the form. It takes the retreat's own
 // colours, its background clip and the photos from its day, and says plainly
 // that nothing is booked yet. `back` is where "Back to the retreat" goes.
-function renderThankYou(data, {back = '/retreats'} = {}) {
+function renderThankYou(data, {back = '/retreats', register = true} = {}) {
   const t = data ? data.thank_you : {heading: 'Thank you. *Your request is with Vanessa.*', message: 'Nothing is booked yet and no payment has been taken. Vanessa reads every request herself and will be in touch by email or phone.'};
   const w = wordingOf(data);
   const photo = data?.hero.image || '/images/retreat-coast.jpg';
@@ -507,7 +507,7 @@ function renderThankYou(data, {back = '/retreats'} = {}) {
 <section class="rt-ty-next"><div class="rt-wrap"><h2>${accent(w('ty_next_heading'))}</h2><div class="rt-ty-steps${deposit ? '' : ' rt-n2'}"><div class="rt-ty-step rt-done"><small>Done</small><h3>${escape(w('ty_step1'))}</h3><p>${escape(w('ty_step1_text'))}</p></div><div class="rt-ty-step"><small>02</small><h3>${escape(w('ty_step2'))}</h3><p>${escape(w('ty_step2_text'))}</p></div>${deposit}</div><p class="rt-ty-help">${linked(w('ty_help'), '/contact')}</p></div></section>
 ${taste}
 <section class="rt-ty-mean"><div class="rt-wrap"><div class="rt-final"><div><span class="rt-eyebrow">${escape(w('ty_mean_label'))}</span><h2>${accent(w('ty_mean_heading'))}</h2><p>${escape(w('ty_mean_text'))}</p><div class="rt-ty-btns"><a class="rt-btn" href="/classes">${escape(w('ty_mean_button'))} <span aria-hidden="true">→</span></a><a class="rt-btn rt-light" href="${escape(back)}">${escape(w('ty_back_button'))}</a></div></div>${img('/images/staff/vanessa.jpg', 'Vanessa, founder of Vanessa Flow Yoga', 'rt-ty-host')}</div></div></section>
-${formDefinition}
+${register ? formDefinition : ''}
 </main>`;
 }
 

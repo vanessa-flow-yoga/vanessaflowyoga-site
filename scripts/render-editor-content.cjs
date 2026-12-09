@@ -284,38 +284,35 @@ const retreatPage = require('../shared/retreat-page.cjs');
     image: (live && live.data.hero.image) || '/images/retreat-coast.jpg',
     path: retreatPage.THANK_YOU_PATH, noindex: true,
   }));
-  // Review copies: every retreat is also built at /retreat-preview/<file name>,
-  // noindex and linked from nowhere, so it can be shared for review and its
-  // enquiry forms tested before "Make this the live retreats page" is ticked.
-  // Its forms land on its own thank-you page (<file name>-thank-you), in its
-  // own colours, which links back to the review copy.
-  for (const entry of entries) {
+  // Review copies: a retreat that is not live is also built at
+  // /retreat-preview/<file name>, noindex and linked from nowhere, so it can be
+  // shared for review and its form tested before "Make this the live retreats
+  // page" is ticked. Its form lands on <file name>-thank-you, which links back.
+  // The live retreat gets no review copy: its old review links redirect to
+  // /retreats (see the redirects written below), so there is only ever one
+  // page for it.
+  for (const entry of entries.filter((item) => item !== live)) {
     const at = retreatPage.REVIEW_PATH + entry.slug;
     const view = retreatPage.render(entry.data, {thankYouPath: `${at}-thank-you`});
     fs.mkdirSync(path.join(out, retreatPage.REVIEW_PATH), {recursive: true});
     fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}.html`), page(view.main, {
       ...view, path: at, noindex: true,
     }));
-    fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}-thank-you.html`), page(retreatPage.renderThankYou(entry.data, {back: at}), {
+    fs.writeFileSync(path.join(out, retreatPage.REVIEW_PATH, `${entry.slug}-thank-you.html`), page(retreatPage.renderThankYou(entry.data, {back: at, register: false}), {
       title: `Thank you · ${entry.data.title} · Vanessa Flow Yoga`,
       description: 'Thank you. Vanessa will be in touch personally.',
       image: entry.data.hero.image, path: `${at}-thank-you`, noindex: true,
     }));
     console.log(`Retreat page: built the review copy at ${retreatPage.REVIEW_PATH}${entry.slug}`);
   }
-  // Temporary design sample for owner review: /retreat-sample (noindex, unlinked).
-  // Delete content/retreat-sample.json to remove it.
-  const sampleFile = path.join(root, 'content/retreat-sample.json');
-  if (fs.existsSync(sampleFile)) {
-    const sample = JSON.parse(fs.readFileSync(sampleFile, 'utf8'));
-    const error = retreatPage.validate(sample);
-    if (error) throw new Error(`Retreat sample: ${error}`);
-    const view = retreatPage.render(sample);
-    const note = '<div class="rt-sample-note" role="note">Sample page for review. All wording and photos are placeholders.</div>';
-    fs.writeFileSync(path.join(out, 'retreat-sample.html'), page(view.main.replace('<main id="main" class="rt">', () => '<main id="main" class="rt">\n' + note), {
-      ...view, title: 'Sample · ' + view.title, path: '/retreat-sample', noindex: true,
-    }));
-    console.log('Retreat page: built the design sample at /retreat-sample');
-  }
+  // Review links that no longer have a page go to the live retreats page:
+  // the live retreat's own review link (and its thank-you page), and those of
+  // retreats since deleted. 302, not 301, because unticking a retreat brings
+  // its review page back. Netlify serves a file that exists before these
+  // rules, so review pages of retreats that are not live still open.
+  const rules = ['', '# Retreat review links (written by render-editor-content.cjs)'];
+  if (live) rules.push(`${retreatPage.REVIEW_PATH}${live.slug}-thank-you  ${retreatPage.THANK_YOU_PATH}  302`);
+  rules.push(`${retreatPage.REVIEW_PATH}*  /retreats  302`, '/retreat-sample  /retreats  302', '');
+  fs.appendFileSync(path.join(out, '_redirects'), rules.join('\n'));
   console.log(live ? `Retreat page: showing ${live.slug} at /retreats` : 'Retreat page: no retreat ticked to show, keeping the teaser at /retreats');
 }

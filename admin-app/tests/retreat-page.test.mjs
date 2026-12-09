@@ -278,3 +278,7 @@ test('the standard wording is editable and falls back when left empty', () => {
   // New retreats start with every piece of standard wording filled in.
   assert.deepEqual(Object.keys(retreatPage.blank().wording), Object.keys(retreatPage.WORDING))
 })
+
+test('review thank-you pages leave out the hidden form copy', () => {
+  assert.doesNotMatch(retreatPage.renderThankYou(sample, {back: '/retreat-preview/x', register: false}), /data-netlify/)
+})

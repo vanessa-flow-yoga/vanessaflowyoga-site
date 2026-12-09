@@ -92,11 +92,11 @@ function key(url) { const p = new URL(url).pathname.replace(/\.html$/, '').repla
 async function pagesFromSitemap() {
   const xml = await (await fetch(`${SITE}/sitemap.xml`, { signal: AbortSignal.timeout(15000) })).text()
   const pages = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => SITE + new URL(m[1]).pathname)
-  // Retreat pages are not in the sitemap: each is built at /retreat-preview/<file>
-  // (live or not), and carries the Save my spot form.
+  // Review pages are not in the sitemap: each retreat that is not live is built
+  // at /retreat-preview/<file> with the Save my spot form. The live one is /retreats.
   try {
     const list = await (await fetch(`${SITE}/content/retreat-list.json`, { signal: AbortSignal.timeout(15000) })).json()
-    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug)) pages.push(`${SITE}/retreat-preview/${retreat.slug}`)
+    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug) && !retreat.live) pages.push(`${SITE}/retreat-preview/${retreat.slug}`)
   } catch (error) { record('Retreat page list readable', false, error.message) }
   return [...new Set(pages)]
 }

@@ -130,9 +130,9 @@ export async function checkCheckouts(site = SITE) {
 }
 
 // ---- Retreat Save my spot form ---------------------------------------------
-// The Netlify form "retreat-enquiry" sits on every retreat page
-// (/retreat-preview/<file>, and /retreats while one is live). The retreat
-// thank-you page carries a hidden copy that keeps the form registered.
+// The Netlify form "retreat-enquiry" sits on /retreats while a retreat is live
+// and on the review page (/retreat-preview/<file>) of each retreat that is not.
+// /retreat-thank-you carries the one hidden copy that keeps it registered.
 export function hasRetreatForm(html) {
   return /<form\b[^>]*\bname=["']retreat-enquiry["']/i.test(html) && /name=["']form-name["'][^>]*value=["']retreat-enquiry["']/i.test(html)
 }
@@ -156,7 +156,7 @@ export async function checkRetreatForms(site = SITE) {
   const pages = ['/retreat-thank-you']
   try {
     const list = await (await get(`${site}/content/retreat-list.json`, {cache: 'no-store'})).json()
-    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug)) pages.push(`/retreat-preview/${retreat.slug}`)
+    for (const retreat of list.retreats || []) if (/^[a-z0-9-]+$/.test(retreat.slug)) pages.push(retreat.live ? '/retreats' : `/retreat-preview/${retreat.slug}`)
   } catch (error) {rows.push(row('forms', 'Retreat page list', 'warn', `Could not read the retreat list: ${error.message}`))}
   await Promise.all(pages.map(async (pathname) => {
     const url = site + pathname

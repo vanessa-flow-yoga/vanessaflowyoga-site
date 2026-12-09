@@ -281,7 +281,7 @@ function reviewLink(){const m=/^content\/retreats\/(.+)\.json$/.exec(state.path|
 function reviewNote(link){return link?['It has a private review link: ',link,'. Anyone with the link can see the page and send its forms; it is not in the menu or on Google. /retreats still shows the general teaser page.']:['Publish it once to get a private review link. /retreats still shows the general teaser page.']}
 function retreatLiveStatus(){
   const slot=document.getElementById('rt-live-status');if(!slot)return
-  if(state.saved&&retreatPage.isLive(state.saved)){slot.className='message';slot.replaceChildren(el('strong','','On the website now. '),'This retreat is the live retreats page at ',retreatLink(),'. Changes show there after you publish.')}
+  if(state.saved&&retreatPage.isLive(state.saved)){slot.className='message';slot.replaceChildren(el('strong','','On the website now. '),'This retreat is the live retreats page at ',retreatLink(),'. Changes show there after you publish. Its old review link now opens this page.')}
   else{slot.className='note';slot.replaceChildren(el('strong','','Not live yet. '),...reviewNote(reviewLink()),' When it is ready, tick "Make this the live retreats page" and publish.')}
 }
 function retreatPublished(){
