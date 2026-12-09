@@ -602,3 +602,41 @@ body.rt-few .rt-facts{top:116px}
 .rt-ty-mean .rt-final .rt-eyebrow{color:var(--coral)}
 .rt-ty-mean .rt-ty-host{box-shadow:-18px 18px 0 var(--coral)}
 @media (max-width:860px){.rt .rt-ty-mean{padding:70px 0 80px}}
+
+/* ===== Phones (9 Dec 2026, Vanessa's feedback) =====
+   Stacked grids use fixed row gaps: a percentage gap is worked out differently
+   by Safari and Chrome once the columns stack, and in Safari it pushed the
+   "This retreat is for you if" box under the Save your spot card. */
+@media (max-width:860px){
+  .rt-hero-inner,.rt-intro-grid,.rt-host-grid,.rt-faq-grid,.rt-story,.rt-story.rt-flip,.rt .rt-final,.rt-ty-mean .rt-final{row-gap:32px}
+}
+/* Less crowded on phones: smaller headings and body text, slimmer side
+   margins, and a wider Save my spot form. */
+@media (max-width:600px){
+  .rt-wrap{width:calc(100% - 32px)}
+  .rt section{padding:60px 0}
+  .rt-sec-head h2,.rt-intro h2,.rt-host h2{font-size:34px}
+  .rt-final h2{font-size:38px;margin-bottom:16px}
+  .rt-story h3{font-size:28px}
+  .rt-sec-head p,.rt-intro p,.rt-host p,.rt-final p{font-size:17px}
+  .rt-story p{font-size:16.5px}
+  .rt-for-you{padding:24px 20px}
+  .rt-for-you h3{font-size:20px}
+  .rt .rt-final{padding:32px 18px 14px;border-radius:24px}
+  .rt .rt-final-card{margin:0 -8px;padding:24px 18px 20px;border-radius:20px}
+  .rt-form-head{margin-bottom:20px;padding-bottom:16px}
+  .rt-form-head b{font-size:24px}
+  .rt-enquiry label{margin-bottom:14px}
+  .rt-enquiry input:not([type=checkbox]):not([type=radio]),.rt-enquiry select,.rt-enquiry textarea{padding:14px 16px}
+}
+
+/* A day on retreat: arrows and hint under the row (9 Dec 2026) */
+.rt-day-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+.rt-day-hint{margin:0;font-size:14px;color:rgba(255,255,255,.65)}
+.rt-day-arrows{display:flex;gap:10px;flex:none}
+.rt-day-arrow{width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .3s,border-color .3s,opacity .3s}
+.rt-day-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rt-day-arrow:hover:not(:disabled){background:var(--rt-detail,var(--yellow));border-color:var(--rt-detail,var(--yellow));color:var(--rt-ink-deep)}
+.rt-day-arrow:focus-visible{outline:2px solid var(--rt-detail,var(--yellow));outline-offset:3px}
+.rt-day-arrow:disabled{opacity:.3;cursor:default}
+.rt-day.rt-pinned .rt-day-nav{margin-top:16px}

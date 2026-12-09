@@ -29,6 +29,54 @@
     });
   });
 
+  // A day on retreat: arrow buttons and a hint under the row (9 Dec 2026, Vanessa
+  // found the sideways movement hard to work). On phones the row swipes, so the
+  // arrows slide it one photo at a time. On wide screens the row is pinned and
+  // moves with the page, so the arrows scroll the page by one photo's worth.
+  (function () {
+    var dayEl = document.querySelector('main.rt .rt-day');
+    var scroller = dayEl && dayEl.querySelector('.rt-day-track');
+    var row = scroller && scroller.querySelector('.rt-timeline');
+    if (!row || row.children.length < 2) return;
+    var nav = document.createElement('div');
+    nav.className = 'rt-wrap rt-day-nav';
+    nav.innerHTML = '<p class="rt-day-hint"></p><div class="rt-day-arrows">' +
+      '<button type="button" class="rt-day-arrow" data-step="-1" aria-label="Earlier in the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<button type="button" class="rt-day-arrow" data-step="1" aria-label="Later in the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>';
+    scroller.after(nav);
+    var hint = nav.querySelector('.rt-day-hint');
+    var back = nav.querySelector('[data-step="-1"]'), next = nav.querySelector('[data-step="1"]');
+    var pinned = function () { return dayEl.classList.contains('rt-pinned'); };
+    var step = function () {
+      var first = row.children[0], second = row.children[1];
+      return second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    };
+    var smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    nav.addEventListener('click', function (event) {
+      var button = event.target.closest('.rt-day-arrow');
+      if (!button) return;
+      var by = step() * Number(button.getAttribute('data-step'));
+      if (pinned()) window.scrollBy({top: by, behavior: smooth});
+      else scroller.scrollBy({left: by, behavior: smooth});
+    });
+    var update = function () {
+      var start, end;
+      if (pinned()) {
+        var box = dayEl.getBoundingClientRect(), travel = dayEl.offsetHeight - window.innerHeight;
+        start = box.top >= -2; end = travel <= 0 || -box.top >= travel - 2;
+        hint.textContent = 'Keep scrolling, or use the arrows.';
+      } else {
+        start = scroller.scrollLeft <= 2; end = scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 2;
+        hint.textContent = 'Swipe sideways, or use the arrows.';
+      }
+      back.disabled = start; next.disabled = end;
+    };
+    scroller.addEventListener('scroll', update, {passive: true});
+    window.addEventListener('scroll', update, {passive: true});
+    window.addEventListener('resize', update);
+    setTimeout(update, 0);
+  })();
+
   // Motion. Content is only hidden once this has run, so nothing disappears
   // without JavaScript, and none of it runs for people who ask for reduced motion.
   var main = document.querySelector('main.rt');

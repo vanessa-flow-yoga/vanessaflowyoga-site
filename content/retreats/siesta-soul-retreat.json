@@ -195,7 +195,7 @@
       {
         "name": "Olivera, Our four-poster room",
         "price": 2700,
-        "description": "A four-poster bed and its own dressing room. Our most special room, just for you.\nStandard £2,700",
+        "description": "A four-poster bed and its own dressing room. Our most special room, just for you.",
         "image": "/images/library/room-olivera-i6x4p.webp",
         "image_alt": "four poster bed ",
         "full": false,
@@ -203,8 +203,8 @@
       },
       {
         "name": "Single en-suite room",
-        "price": 2100,
-        "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.\nStandard £2,300\n",
+        "price": 2300,
+        "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.",
         "image": "/images/library/room-tossalet-i71d5.webp",
         "image_alt": "A bright double room with white linen",
         "full": false,
@@ -213,7 +213,7 @@
       {
         "name": "Shared twin, book with a friend",
         "price": 1600,
-        "description": "Two beds, one bathroom and someone to share the week with. Price per person.\nStandard £1,600 pp\n",
+        "description": "Two beds, one bathroom and someone to share the week with. Price per person.",
         "image": "/images/library/cuatrefinques-i6fqz.webp",
         "image_alt": "The twin room, with two single beds",
         "full": false,
@@ -258,10 +258,6 @@
     {
       "question": "How do I pay?",
       "answer": "A £450 non-refundable deposit secures your place. Pay the rest in full, or in two equal payments by 26 February and 26 April 2027. All payments are by bank transfer.\n"
-    },
-    {
-      "question": "When does the early bird end?",
-      "answer": "Sunday 31 January 2027."
     },
     {
       "question": "Can I come on my own?",

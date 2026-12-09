@@ -207,3 +207,12 @@ Owner request after Vanessa started editing the Siesta & Soul retreat photos.
 - **Every photo upload goes into the photo library** (`images/library/`), whichever editor it comes from, so the library is the one place photos live. Library uploads commit with `[skip netlify]`; the photo ships with the next publish that uses it. Older photos in `images/retreats/`, `images/blog/` and `images/` stay where they are and remain in the library view and picker.
 - **No duplicate files**: the upload function compares the photo's git blob id with every file in the upload folders and, if the same photo is already there, returns that file (`{path, reused: true}`) instead of saving a copy. Resizing in the same browser was checked to give identical bytes; an edited or re-exported photo counts as a new one.
 - Unused retreat uploads from 9 Dec (`a-crate-of-lemons-xodn3`, `altea-old-town-xpdaf`, `cuatrefinques-xylkp` in `images/retreats/`) were left in place pending the owner's say.
+
+## Retreat page: phone layout, timeline arrows, standard prices (9 December 2026)
+
+Vanessa's feedback on the Siesta & Soul page.
+
+- **Phone overlap fixed**: stacked grids on the retreat page now use fixed row gaps on screens up to 860px. Percentage gaps resolve differently once columns stack; in Safari (reproduced in WebKit 18.2) the "This retreat is for you if" box ran 60px under the Save your spot card, and in Chrome the intro photo sat outside its grid.
+- **Less crowded on phones** (up to 600px): smaller headings (34px, Save your spot 38px) and body text (17px), 16px side margins, 60px section spacing, and a wider form (fields 266px to 302px on an iPhone 13).
+- **A day on retreat**: arrow buttons and a hint under the row (owner choice: keep the sideways row, add arrows). Phones: arrows slide the row one photo. Wide screens (pinned row): arrows scroll the page by one photo's worth. Back is disabled at the start, next at the end. In `retreat-page.js`, outside the motion code, so it works with reduced motion too.
+- **Prices**: the early bird price is no longer shown (Vanessa, 9 Dec). Rooms now show the standard prices: Olivera £2,700, single en-suite £2,300 (was the £2,100 early bird), shared twin £1,600 pp. The "Standard £..." lines were removed from the room descriptions, and the FAQ "When does the early bird end?" was removed.
