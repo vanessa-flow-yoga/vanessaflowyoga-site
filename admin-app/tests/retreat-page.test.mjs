@@ -289,3 +289,43 @@ test('the standard wording is editable and falls back when left empty', () => {
   assert.deepEqual(Object.keys(retreatPage.blank().wording), Object.keys(retreatPage.WORDING))
 })
 
+
+test('urgency banners: own top wording, room bands, sold out by default, readable text', () => {
+  const d = copy()
+  d.last_few_places = true
+  d.wording = {...(d.wording || {}), urgency_text: 'Only 4 rooms left for 2027'}
+  d.rooms.items[0].banner = true
+  d.rooms.items[0].banner_text = 'Only 2 left'
+  if (d.rooms.items[1]) d.rooms.items[1].full = true
+  assert.equal(retreatPage.validate(d), null)
+  const html = retreatPage.render(d).main
+  assert.match(html, /<div class="rt-urgency[^"]*" role="status">.*<b>Only 4 rooms left for 2027<\/b>/)
+  assert.match(html, /<span class="rt-room-flag[^"]*"><span>Only 2 left<\/span><\/span>/)
+  if (d.rooms.items[1]) assert.match(html, /<span class="rt-room-flag[^"]*rt-room-flag--gone[^"]*"><span>Sold out<\/span><\/span>/)
+  // A ticked banner needs words unless the room is full; older files without the fields stay valid.
+  d.rooms.items[0].banner_text = ''
+  assert.match(retreatPage.validate(d), /banner wording for room 1/)
+  const old = copy(); for (const room of old.rooms.items) {delete room.banner; delete room.banner_text}
+  assert.equal(retreatPage.validate(old), null)
+  // Banners use the Accent colour: white words on a deep accent, dark words on a pale one.
+  const deep = copy(); deep.last_few_places = true; deep.palette = {...(deep.palette || {}), accent: '#b8322a', dark: '#3a2622'}
+  assert.match(retreatPage.render(deep).main, /rt-urgency rt-on-pop-light/)
+  const pale = copy(); pale.last_few_places = true; pale.palette = {...(pale.palette || {}), accent: '#fad732'}
+  assert.match(retreatPage.render(pale).main, /rt-urgency rt-on-pop-dark/)
+})
+
+test('room prices and the starting price are optional', () => {
+  const d = copy()
+  d.show_on_retreats_page = true
+  d.facts.price_from = ''
+  for (const room of d.rooms.items) room.price = 0
+  delete d.rooms.items[0].price
+  assert.equal(retreatPage.validate(d), null)
+  const html = retreatPage.render(d).main
+  assert.doesNotMatch(html, /rt-price/)
+  assert.doesNotMatch(html, /From £/)
+  d.rooms.items[0].price = 1600
+  assert.match(retreatPage.render(d).main, /<div class="rt-price">£1,600<small>per person<\/small><\/div>/)
+  d.rooms.items[0].price = 12.5
+  assert.match(retreatPage.validate(d), /whole-pound price for room 1/)
+})

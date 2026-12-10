@@ -650,3 +650,31 @@ body.rt-few .rt-facts{top:116px}
   .rt .rt-tl{scroll-margin-left:0}
   .rt-day-track.rt-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 }
+/* Urgency banners (10 Dec 2026), in the retreat's Accent colour (its buttons' colour),
+   white words unless dark ones read better on it.
+   Top: a rich band with a pulsing dot, bold words and a white "Save my spot" pill.
+   Rooms: a slanted, stitched ribbon across the photo, like the tape on the polaroids;
+   a sold-out room's ribbon is dark and its photo fades. */
+.rt-urgency{background:linear-gradient(100deg,color-mix(in srgb,var(--coral) 82%,#000) 0%,var(--coral) 45%,color-mix(in srgb,var(--coral) 82%,#000) 100%);padding:8px 20px;font:600 15px var(--sans);box-shadow:0 10px 24px -12px rgba(0,0,0,.45);overflow:hidden}
+.rt-urgency::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);animation:rtShine 5s ease-in-out 1.5s infinite;pointer-events:none}
+.rt-urgency-in{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.rt-urgency b{font-weight:900;letter-spacing:.01em}
+.rt-urgency .rt-dot{margin:0;background:currentColor;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.rt-urgency a{margin:0;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--coral)!important;font:800 13px var(--sans);padding:7px 15px;border-radius:999px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .2s}
+.rt-urgency a:hover{transform:translateY(-1px)}
+.rt-urgency.rt-on-pop-light{color:#fff}
+.rt-urgency.rt-on-pop-dark{color:var(--rt-ink-deep)}
+.rt-urgency.rt-on-pop-dark a{background:var(--rt-ink-deep);color:#fff!important}
+
+.rt-room-photo{position:relative;overflow:hidden}
+.rt-room-flag{position:absolute;z-index:2;left:-8%;right:-8%;bottom:14%;transform:rotate(-5deg);display:flex;justify-content:center;background:var(--coral);color:#fff;padding:5px 0;box-shadow:0 14px 30px -8px rgba(0,0,0,.45);overflow:hidden;pointer-events:none}
+.rt-room-flag>span{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;padding:12px 20px;border-top:1.5px dashed rgba(255,255,255,.6);border-bottom:1.5px dashed rgba(255,255,255,.6);font:900 16px var(--sans);letter-spacing:.16em;text-transform:uppercase;line-height:1.2;text-align:center}
+.rt-room-flag>span::before,.rt-room-flag>span::after{content:'\2726';font-size:11px;letter-spacing:0;opacity:.85}
+.rt-room-flag::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-100%);animation:rtShine 6s ease-in-out 2s infinite}
+.rt-room-flag.rt-on-pop-dark{color:var(--rt-ink-deep)}.rt-room-flag.rt-on-pop-dark>span{border-color:rgba(0,0,0,.35)}
+.rt-room-flag--gone{background:var(--rt-ink-deep);color:#fff}.rt-room-flag--gone::after{display:none}
+.rt-room-flag--plain{position:relative;left:auto;right:auto;bottom:auto;transform:none;box-shadow:none}
+.rt-room.rt-gone{opacity:1}.rt-room.rt-gone img{opacity:.6;filter:grayscale(.5)}.rt-room.rt-gone .rt-room-body{opacity:.55}
+@keyframes rtShine{0%{transform:translateX(-100%)}35%,100%{transform:translateX(100%)}}
+@media (max-width:760px){.rt-urgency{padding:7px 12px;font-size:13.5px}.rt-urgency-in{gap:10px}.rt-urgency a{padding:5px 12px;font-size:12px}.rt-room-flag>span{font-size:14px;padding:10px 16px;letter-spacing:.13em}}
+@media (prefers-reduced-motion:reduce){.rt-urgency::after,.rt-room-flag::after{animation:none;display:none}}

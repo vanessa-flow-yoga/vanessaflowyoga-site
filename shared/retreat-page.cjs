@@ -38,7 +38,10 @@
 //   band:       {image, image_alt, line (accent)}               full-width photo
 //   day:        {heading, intro, timeline[]: {time, activity, image, image_alt}, note}   timeline photos optional (2.1)
 //   included:   {yes[], no[], image, image_alt}               background photo optional (2.1)
-//   rooms:      {heading, intro, items[]: {name, price, description, image, image_alt, full, most_booked}, deposit, balance}
+//   rooms:      {heading, intro, items[]: {name, price, description, image, image_alt, full, most_booked, banner, banner_text}, deposit, balance}
+//               banner (boolean) and banner_text optional (added 10 Dec 2026, additive): a band across the top of the
+//               room card in the Accent colour, e.g. "Only 2 left". price: 0 or missing hides the price (10 Dec 2026). A full room shows a "Sold out" band unless banner_text says otherwise.
+//   wording.urgency_text (optional, additive 10 Dec 2026): the top banner's words when last_few_places is ticked.
 //   host:       {heading (accent), text (mark), image, image_alt, image2, image2_alt}   second photo optional (2.1)
 //   reviews[]:  {quote, name, retreat}
 //   travel[3]:  {heading, text}
@@ -170,7 +173,7 @@ const LIMITS = {
   band: {line: 70, image_alt: 130},
   day: {heading: 60, intro: 140, time: 8, activity: 60, note: 140},
   included: 70,
-  rooms: {heading: 50, intro: 160, name: 35, description: 140, image_alt: 130, deposit: 30, balance: 60},
+  rooms: {heading: 50, intro: 160, name: 35, description: 140, image_alt: 130, deposit: 30, balance: 60, banner_text: 40},
   host: {heading: 50, text: 600, image_alt: 130},
   review: {quote: 300, name: 30, retreat: 40},
   travel: {heading: 35, text: 200},
@@ -190,6 +193,7 @@ const WORDING = {
   day_label: {text: 'A day on retreat', kind: 'label', max: 30},
   included_label: {text: "What's included", kind: 'label', max: 30},
   included_heading: {text: 'One price. *No surprises.*', kind: 'heading', max: 60},
+  urgency_text: {text: 'Last few places left.', kind: 'text', max: 70},
   rooms_label: {text: 'Rooms and prices', kind: 'label', max: 30},
   booking_heading: {text: 'How booking works', kind: 'text', max: 40},
   booking_step1: {text: 'Save your spot', kind: 'text', max: 40},
@@ -274,7 +278,7 @@ function validate(data) {
   if (h.video && !validVideo(h.video)) add('Choose an MP4 video from the website or an HTTPS MP4 link.');
   const f = data.facts;
   add(text(f.dates, L.facts.dates, 'dates', live), text(f.location, L.facts.location, 'location', live),
-    text(f.length, L.facts.length, 'length'), text(f.price_from, L.facts.price_from, 'starting price', live));
+    text(f.length, L.facts.length, 'length'), text(f.price_from, L.facts.price_from, 'starting price'));
   const inv = data.invitation;
   add(text(inv.heading, L.invitation.heading, 'invitation heading'), text(inv.text, L.invitation.text, 'invitation text'),
     text(inv.for_you_heading, L.invitation.for_you_heading, '"for you if" heading'), list(inv.for_you, COUNTS.for_you, '"for you if" points'),
@@ -305,8 +309,13 @@ function validate(data) {
   if (Array.isArray(r.items)) r.items.forEach((room, i) => {
     add(text(room?.name, L.rooms.name, `room ${i + 1} name`, true), text(room?.description, L.rooms.description, `room ${i + 1} description`),
       photo(room?.image, `room ${i + 1} photo`), text(room?.image_alt, L.rooms.image_alt, `room ${i + 1} photo description`));
-    if (!Number.isInteger(room?.price) || room.price < 1 || room.price > 20000) add(`Enter a whole-pound price for room ${i + 1}.`);
+    // Price is optional (10 Dec 2026): 0, empty or missing hides it on the card.
+    if (!hasPrice(room) && ![0, null, undefined].includes(room?.price)) add(`Enter a whole-pound price for room ${i + 1}, or leave it empty to hide it.`);
     if (typeof room?.full !== 'boolean' || typeof room?.most_booked !== 'boolean') add(`Check the tick boxes for room ${i + 1}.`);
+    // Optional room banner (additive): older files have neither field.
+    if (room?.banner !== undefined && typeof room.banner !== 'boolean') add(`Check the banner tick box for room ${i + 1}.`);
+    add(text(room?.banner_text, L.rooms.banner_text, `room ${i + 1} banner wording`));
+    if (room?.banner === true && !room.full && !has(room.banner_text)) add(`Write the banner wording for room ${i + 1}, for example: Only 2 left.`);
   });
   add(text(data.host.heading, L.host.heading, 'host heading'), text(data.host.text, L.host.text, 'host text'), photo(data.host.image, 'host photo'), text(data.host.image_alt, L.host.image_alt, 'host photo description'),
     photo(data.host.image2, 'second host photo'), text(data.host.image2_alt, L.host.image_alt, 'second host photo description'));
@@ -350,6 +359,7 @@ function pickLive(entries) {
 }
 
 const price = (amount) => '£' + Number(amount).toLocaleString('en-GB');
+const hasPrice = (room) => Number.isInteger(room?.price) && room.price >= 1 && room.price <= 20000;
 const img = (src, alt, cls = '', extra = '') => `<img${cls ? ` class="${cls}"` : ''} src="${escape(src)}" alt="${escape(alt || '')}" loading="lazy" decoding="async"${extra}>`;
 const tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7"/></svg>';
 // A photo in a frame that hides its edges, so the photo can drift inside it
@@ -373,11 +383,16 @@ const TILTS = [-2.4, 1.8, -1.3, 2.2, -1.9, 1.2, -2.1, 1.6];
 function render(data, {thankYouPath = '/retreats'} = {}) {
   const out = [];
   const w = wordingOf(data);
+  // Urgency banners use the retreat's main colour (Accent, the buttons' colour)
+  // with white words, or dark words where those read better on it.
+  const accentHex = data.palette && HEX.test(data.palette.accent || '') ? data.palette.accent : PALETTE.accent.site;
+  const ink = data.palette && HEX.test(data.palette.dark || '') ? data.palette.dark : PALETTE.dark.site;
+  const onPop = whiteContrast(accentHex) >= whiteContrast(ink) / whiteContrast(accentHex) ? ' rt-on-pop-light' : ' rt-on-pop-dark';
   const h = data.hero, f = data.facts;
   const cta = (cls = '') => `<a class="rt-btn${cls}" href="#book">${escape(w('button'))} <span aria-hidden="true">→</span></a>`;
   const facts = [['Dates', f.dates], ['Where', f.location], ['Length', f.length], ['From', fromPrice(f.price_from)]].filter(([, v]) => has(v));
 
-  if (data.last_few_places) out.push(`<div class="rt-urgency" role="status"><span class="rt-dot" aria-hidden="true"></span><b>Last few places left.</b> <a href="#book">${escape(w('button'))} →</a></div>`);
+  if (data.last_few_places) out.push(`<div class="rt-urgency${onPop}" role="status"><span class="rt-urgency-in"><span class="rt-dot" aria-hidden="true"></span><b>${escape(w('urgency_text'))}</b><a href="#book">${escape(w('button'))} <span aria-hidden="true">→</span></a></span></div>`);
 
   const media = has(h.video)
     ? `${img(h.image, h.image_alt, 'rt-poster', ' fetchpriority="high"').replace(' loading="lazy"', '')}<video class="rt-poster rt-clip" muted loop playsinline preload="none" aria-hidden="true" data-rt-video><source data-src="${escape(h.video)}" type="video/mp4"></video>`
@@ -434,7 +449,8 @@ function render(data, {thankYouPath = '/retreats'} = {}) {
 
   const r = data.rooms;
   if (r.items.length || has(r.deposit)) {
-    const rooms = r.items.map((room) => `<div class="rt-room${room.most_booked && !room.full ? ' rt-pop' : ''}${room.full ? ' rt-gone' : ''}">${room.image ? img(room.image, room.image_alt) : ''}<div class="rt-room-body"><h3>${escape(room.name)}</h3>${has(room.description) ? `<p class="rt-desc">${escape(room.description)}</p>` : ''}<div class="rt-price">${price(room.price)}<small>per person</small></div>${room.full ? '<span class="rt-btn rt-btn-off">Fully booked</span>' : `<a class="rt-btn" href="#book" data-room="${escape(room.name)}">${escape(w('button'))}</a>`}</div></div>`).join('');
+    const flag = (room) => (has(room.banner_text) && (room.banner === true || room.full) ? room.banner_text.trim() : room.full ? 'Sold out' : '');
+    const rooms = r.items.map((room) => `<div class="rt-room${room.most_booked && !room.full ? ' rt-pop' : ''}${room.full ? ' rt-gone' : ''}${flag(room) ? ' rt-flagged' : ''}">${room.image ? `<div class="rt-room-photo">${img(room.image, room.image_alt)}${flag(room) ? `<span class="rt-room-flag${room.full ? ' rt-room-flag--gone' : onPop}"><span>${escape(flag(room))}</span></span>` : ''}</div>` : flag(room) ? `<span class="rt-room-flag rt-room-flag--plain${room.full ? ' rt-room-flag--gone' : onPop}"><span>${escape(flag(room))}</span></span>` : ''}<div class="rt-room-body"><h3>${escape(room.name)}</h3>${has(room.description) ? `<p class="rt-desc">${escape(room.description)}</p>` : ''}${hasPrice(room) ? `<div class="rt-price">${price(room.price)}<small>per person</small></div>` : ''}${room.full ? '<span class="rt-btn rt-btn-off">Fully booked</span>' : `<a class="rt-btn" href="#book" data-room="${escape(room.name)}">${escape(w('button'))}</a>`}</div></div>`).join('');
     const steps = has(r.deposit) ? `<div class="rt-pay"><h3>${escape(w('booking_heading'))}</h3><ol class="rt-pay-plan"><li><small>Step 1</small><b>${escape(w('booking_step1'))}</b><span>${escape(w('booking_step1_text'))}</span></li><li><small>Step 2</small><b>${escape(w('booking_step2'))}</b><span>${escape(w('booking_step2_text'))}</span></li><li><small>Step 3</small><b>${escape(r.deposit)}</b><span>${escape(w('booking_step3_text'))}${has(r.balance) ? ' ' + escape(r.balance.trim()).replace(/\.?$/, '.') : ''}</span></li></ol><p class="rt-pay-terms">Booking is covered by our <a href="/retreat-terms">retreat terms</a>.</p></div>` : '';
     out.push(`<section class="rt-rooms" id="rooms"><div class="rt-wrap"><div class="rt-sec-head"><span class="rt-eyebrow">${escape(w('rooms_label'))}</span>${has(r.heading) ? `<h2>${accent(r.heading)}</h2>` : ''}${has(r.intro) ? `<p>${escape(r.intro)}</p>` : ''}</div>${rooms ? `<div class="rt-room-grid rt-n${Math.min(r.items.length, 3)}">${rooms}</div>` : ''}${steps}</div></section>`);
   }
