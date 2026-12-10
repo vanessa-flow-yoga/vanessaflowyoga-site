@@ -207,7 +207,7 @@
         "name": "Single en-suite room",
         "price": 0,
         "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.",
-        "image": "/images/library/room-tossalet-i71d5.webp",
+        "image": "/images/library/a-bright-double-room-with-white-linen-4ms7o.webp",
         "image_alt": "A bright double room with white linen",
         "full": false,
         "most_booked": true,
@@ -215,10 +215,10 @@
         "banner_text": ""
       },
       {
-        "name": "Shared twin, book with a friend",
+        "name": "Shared room, book with friends",
         "price": 0,
-        "description": "Two beds, one bathroom and someone to share the week with. Price per person.",
-        "image": "/images/library/cuatrefinques-i6fqz.webp",
+        "description": "Room for 2 or 4, one bathroom and your favourite people to share the week with. \n2 sharing £1,700pp, 4 sharing £1,400pp.",
+        "image": "/images/library/the-twin-room-with-two-single-beds-4go21.webp",
         "image_alt": "The twin room, with two single beds",
         "full": false,
         "most_booked": false,
