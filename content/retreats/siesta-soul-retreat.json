@@ -194,12 +194,14 @@
     "items": [
       {
         "name": "Olivera, Our four-poster room",
-        "price": 2700,
+        "price": 0,
         "description": "A four-poster bed and its own dressing room. Our most special room, just for you.",
         "image": "/images/library/room-olivera-i6x4p.webp",
         "image_alt": "four poster bed ",
         "full": false,
-        "most_booked": false
+        "most_booked": false,
+        "banner": false,
+        "banner_text": ""
       },
       {
         "name": "Single en-suite room",
@@ -208,7 +210,9 @@
         "image": "/images/library/room-tossalet-i71d5.webp",
         "image_alt": "A bright double room with white linen",
         "full": false,
-        "most_booked": true
+        "most_booked": true,
+        "banner": false,
+        "banner_text": ""
       },
       {
         "name": "Shared twin, book with a friend",
@@ -217,7 +221,9 @@
         "image": "/images/library/cuatrefinques-i6fqz.webp",
         "image_alt": "The twin room, with two single beds",
         "full": false,
-        "most_booked": false
+        "most_booked": false,
+        "banner": false,
+        "banner_text": ""
       }
     ],
     "deposit": "£450 deposit",
@@ -342,6 +348,7 @@
     "ty_mean_heading": "Practise with us before you go.",
     "ty_mean_text": "Join a class at the Clitheroe studio and meet some of the people you'll be on retreat with.",
     "ty_mean_button": "See the timetable",
-    "ty_back_button": "Back to the retreat"
+    "ty_back_button": "Back to the retreat",
+    "urgency_text": "Last few places left."
   }
 }
