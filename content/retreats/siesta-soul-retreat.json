@@ -194,7 +194,7 @@
     "items": [
       {
         "name": "Olivera, Our four-poster room",
-        "price": 2700,
+        "price": 0,
         "description": "A four-poster bed and its own dressing room. Our most special room, just for you.",
         "image": "/images/library/room-olivera-i6x4p.webp",
         "image_alt": "four poster bed ",
@@ -205,7 +205,7 @@
       },
       {
         "name": "Single en-suite room",
-        "price": 2300,
+        "price": 0,
         "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.",
         "image": "/images/library/room-tossalet-i71d5.webp",
         "image_alt": "A bright double room with white linen",
@@ -216,7 +216,7 @@
       },
       {
         "name": "Shared twin, book with a friend",
-        "price": 1600,
+        "price": 0,
         "description": "Two beds, one bathroom and someone to share the week with. Price per person.",
         "image": "/images/library/cuatrefinques-i6fqz.webp",
         "image_alt": "The twin room, with two single beds",
