@@ -104,14 +104,14 @@
     {
       "label": "The yoga",
       "heading": "Slow and spicy, *sun and shade*",
-      "text": "Vanessa's yoga and Cara's Pilates are made to work as a pair. Expect a gentle Land and Arrive practice, *Happy Hour Yin*, a sleepy *Yoga Nidra* after the beach and a two-hour *Cayenne Mandala*. Cara brings *Sunrise Core*, Spicy HIIT Pilates, *Flamenco Barre* and Fiesta Full Body. Every class is optional and *all levels are welcome*.",
+      "text": "Vanessa's yoga and Cara's Pilates are made to work as a pair: over 15 hours of practice, with around 12 hours of yoga and 3½ of Pilates and barre. Embrace challenge as you build heat and strength, then discover rest in slow, quiet practices as the sun goes down. It's the yin and yang of retreat life, with a few surprises along the way. Every class is optional and all levels are welcome.",
       "image": "/images/library/yoga-shala-mats-and-blankets-cf268.webp",
       "image_alt": "The outdoor yoga shala with mats and blankets"
     },
     {
       "label": "The food",
       "heading": "Long lunches and *slow suppers*",
-      "text": "*Breakfast every morning*, plus three lunches and four dinners at the villa, all *made fresh in the villa kitchen*. There's a *tapas night*, a light salad lunch by the pool and *paella night with live music*. Tea, coffee and water are there all day. Lunch on the beach day and dinner in Altea are out and about, so you can choose what you fancy.",
+      "text": "*Breakfast every morning*, plus three lunches and four dinners at the villa, all *made fresh in the villa kitchen*. There's a *tapas night*, a light salad lunch by the pool and *paella night*. Tea, coffee and water are there all day. Lunch on the beach day and dinner in Altea are out and about, so you can choose what you fancy.",
       "image": "/images/retreats/cuatrefinques-y48e9.webp",
       "image_alt": "breakfast"
     }
@@ -127,7 +127,7 @@
     "timeline": [
       {
         "time": "7:30",
-        "activity": "Pilates with Cara",
+        "activity": "Morning Pilates & yoga",
         "image": "/images/library/cuatrefinques-i6hc1.webp",
         "image_alt": "The outdoor yoga shala with mats laid out"
       },
@@ -151,13 +151,13 @@
       },
       {
         "time": "18:00",
-        "activity": "Evening yoga practice with Vanessa",
+        "activity": "Evening practice or an adventure out",
         "image": "/images/library/outdoor-yoga-shala-with-mats-cf255.webp",
         "image_alt": "The outdoor yoga shala laid out for practice"
       },
       {
         "time": "20:30",
-        "activity": "Relaxed tapas dinner",
+        "activity": "Dinner together",
         "image": "/images/retreats/cuatre-finques-by-night-6e71o.webp",
         "image_alt": "The villa and pool lit up at night"
       }
@@ -170,7 +170,7 @@
       "Whole-villa exclusive use, with pool and outdoor shala",
       "Breakfast every day",
       "Three lunches and four dinners at the villa",
-      "All yoga, Pilates and barre classes",
+      "Over 15 hours of practice: nearly 12 of yoga, 3½ of Pilates",
       "Happy Hour Yin with sangria",
       "Sun hat, beach bag and pool towels to use in your room",
       "Tea, coffee and water all day",
