@@ -69,7 +69,7 @@ async function views(section, data, body) {
   }
   if (id === 'popup') {
     const detail = JSON.parse(JSON.stringify(data))
-    return [{label: 'Homepage with the popup', src: '/index.html', onload: (frame) => {
+    return [{label: 'Homepage with the popup', html: withBase(await page('/index.html')), onload: (frame) => {
       const win = frame.contentWindow
       win.dispatchEvent(new win.CustomEvent('vfy:popup-preview', {detail}))
     }}]
@@ -131,7 +131,15 @@ export function showHtml(frame, html, onShown) {
     try {
       const doc = frame.contentDocument
       doc.open(); doc.write(html); doc.close()
-      onShown?.()
+      // Run onShown once the written page has finished loading (its scripts
+      // have run). A written page sends no load event to listeners added here.
+      let tries = 0
+      const whenReady = () => {
+        if (frame.contentDocument !== doc) return
+        if (doc.readyState === 'complete' || ++tries > 200) onShown?.()
+        else setTimeout(whenReady, 50)
+      }
+      whenReady()
     } catch {}
   }
   frame.src = PREVIEW_HOST + '?' + Date.now()

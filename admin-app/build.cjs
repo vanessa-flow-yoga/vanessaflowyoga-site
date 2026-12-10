@@ -17,7 +17,12 @@ fs.writeFileSync(path.join(dist, 'admin', 'media-library.json'), JSON.stringify(
 // Blank page the editor Previews write into (src/preview.js PREVIEW_HOST). It
 // sits outside /admin/ so it gets the website's own security headers, not the
 // admin's stricter ones, and a preview looks exactly like the published page.
-fs.writeFileSync(path.join(dist, 'preview-frame.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Preview</title>\n');
+// Its own extra policy (enforced on top of the website's) blocks Google and
+// Meta scripts and connections, so a preview never records a visit or an ad
+// event, even when cookies were accepted on the admin. Momence stays allowed.
+const previewPolicy = "script-src 'self' 'unsafe-inline' https://momence.com https://*.momence.com; " +
+  "connect-src 'self' https://api.momence.com https://momence.com https://*.momence.com wss://momence.com wss://*.momence.com https://feeds.behold.so";
+fs.writeFileSync(path.join(dist, 'preview-frame.html'), `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${previewPolicy}"><meta name="robots" content="noindex"><title>Preview</title>\n`);
 
 const redirectsPath = path.join(dist, '_redirects');
 const siteRedirects = fs.readFileSync(redirectsPath, 'utf8');
