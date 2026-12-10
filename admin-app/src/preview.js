@@ -118,6 +118,25 @@ async function views(section, data, body) {
   throw Error('There is no preview for this section.')
 }
 
+// The admin's own pages (/admin/*) have a strict security policy that blocks
+// inline styles and scripts, and a srcdoc frame inherits it, which stripped
+// each retreat's colours, the photo layout and the preview's form guard.
+// So the preview is written into a blank page at a website address
+// (PREVIEW_HOST, made by build.cjs), which has the website's own policy.
+export const PREVIEW_HOST = '/preview-frame.html'
+export function showHtml(frame, html, onShown) {
+  frame.removeAttribute('srcdoc')
+  frame.onload = () => {
+    frame.onload = null
+    try {
+      const doc = frame.contentDocument
+      doc.open(); doc.write(html); doc.close()
+      onShown?.()
+    } catch {}
+  }
+  frame.src = PREVIEW_HOST + '?' + Date.now()
+}
+
 export async function openPreview(section, data, body = '') {
   document.querySelector('.preview-modal')?.remove()
   const modal = el('div', 'preview-modal'); modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Page preview')
@@ -136,8 +155,8 @@ export async function openPreview(section, data, body = '') {
     const list = await views(section, structuredClone(data), body)
     const show = (view) => {
       // Escape closes the preview even after clicking inside the page.
-      frame.onload = () => {try {frame.contentWindow.addEventListener('keydown', onKey); view.onload?.(frame); if (view.focus) frame.contentDocument.querySelector(view.focus)?.scrollIntoView({block: 'start'})} catch {}}
-      if (view.src) {frame.removeAttribute('srcdoc'); frame.src = view.src} else frame.srcdoc = view.html
+      const ready = () => {try {frame.contentWindow.addEventListener('keydown', onKey); view.onload?.(frame); if (view.focus) frame.contentDocument.querySelector(view.focus)?.scrollIntoView({block: 'start'})} catch {}}
+      if (view.src) {frame.removeAttribute('srcdoc'); frame.onload = ready; frame.src = view.src} else showHtml(frame, view.html, ready)
       pages.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.label === view.label)))
     }
     if (list.length > 1) for (const view of list) {const b = button(view.label, 'btn btn--plain', () => show(view)); b.dataset.label = view.label; pages.appendChild(b)}

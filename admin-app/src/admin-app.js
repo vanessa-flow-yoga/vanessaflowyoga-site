@@ -12,7 +12,7 @@ import YAML from 'yaml'
 import timetableRules from '../../shared/timetable.cjs'
 import latestRules from '../../shared/latest.cjs'
 import {NAV, TAB_LABELS, ALSO_ON, COPY_SECTIONS, navFor, tabsFor, parseRoute, routeFor, draftKey} from '../lib/admin-nav.mjs'
-import {openPreview} from './preview.js'
+import {openPreview, showHtml} from './preview.js'
 
 const root = document.getElementById('app')
 const demo = ['localhost', '127.0.0.1'].includes(location.hostname)
@@ -307,7 +307,7 @@ async function previewRetreat(){
     const [shell,library]=await Promise.all([fetch(retreatPage.LAYOUT_PATH+'.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Could not load the page layout for the preview.');return r.text()}),fetch('/admin/media-library.json',{cache:'no-store'}).then(r=>r.ok?r.json():{assets:[]}).catch(()=>({assets:[]}))])
     const known=new Set(library.assets.map(a=>a.path))
     const mediaUrl=demo?null:(p)=>'/.netlify/functions/admin-content?'+new URLSearchParams({'media-file':p.slice(1)})
-    frame.onload=()=>{try{frame.contentWindow.addEventListener('keydown',onKey)}catch{}};frame.srcdoc=retreatPage.previewPage(shell,state.data,{base:location.origin+'/',known,mediaUrl})
+    showHtml(frame,retreatPage.previewPage(shell,state.data,{base:location.origin+'/',known,mediaUrl}),()=>{try{frame.contentWindow.addEventListener('keydown',onKey)}catch{}})
   }catch(error){stage.replaceChildren(message(error.message||'Could not build the preview.',true))}
 }
 
@@ -322,7 +322,7 @@ function retreatEditor(container){
   const photo=(parent,obj,key,altKey,label)=>{input(parent,obj,key,label,220,'image','images/retreats');input(parent,obj,altKey,label+' description',L.photo_alt,'text',null,{hint:'Describe the photo for people using screen readers.'})}
   const linesBox=(parent,obj,key,label,each,count,hint)=>{const wrap=el('div','wide');const box=el('label','field');box.appendChild(el('span','',label));const area=el('textarea');area.value=obj[key].join('\n');area.rows=Math.max(4,obj[key].length+1);const note=el('small','',`${hint} Up to ${count}, each under ${each} characters.`);area.oninput=()=>{obj[key]=retreatPage.lines(area.value)};box.append(area,note);wrap.appendChild(box);parent.appendChild(wrap)}
   const tickCard=(parent,obj,key,title,detail)=>{const label=el('label','rt-ed__tick');const box=el('input');box.type='checkbox';box.checked=!!obj[key];const set=()=>label.classList.toggle('on',box.checked);box.onchange=()=>{obj[key]=box.checked;set()};const text=el('span');text.append(el('b','',title),el('small','',detail));label.append(box,text);set();parent.appendChild(label);return box}
-  const repeat=(parent,items,{title,draw,empty,add,max})=>{const holder=el('div');parent.appendChild(holder);const redraw=()=>{holder.replaceChildren();items.forEach((item,index)=>{const card=el('div','subpanel');const head=el('div','subpanel__head');head.appendChild(el('h3','',title(item,index)));head.appendChild(button('Remove','',()=>{items.splice(index,1);redraw()}));card.appendChild(head);draw(card,item,index);holder.appendChild(card)});if(items.length<max)holder.appendChild(button(add,'btn btn--soft',()=>{items.push(empty());redraw()}))};redraw()}
+  const repeat=(parent,items,{title,draw,empty,add,max,move=false})=>{const holder=el('div');parent.appendChild(holder);const redraw=()=>{holder.replaceChildren();items.forEach((item,index)=>{const card=el('div','subpanel');const head=el('div','subpanel__head');head.appendChild(el('h3','',title(item,index)));if(move){const swap=(to)=>{[items[index],items[to]]=[items[to],items[index]];redraw()};const up=button('↑ Up','',()=>swap(index-1));up.disabled=index===0;const down=button('↓ Down','',()=>swap(index+1));down.disabled=index===items.length-1;head.append(up,down)}head.appendChild(button('Remove','',()=>{items.splice(index,1);redraw()}));card.appendChild(head);draw(card,item,index);holder.appendChild(card)});if(items.length<max)holder.appendChild(button(add,'btn btn--soft',()=>{items.push(empty());redraw()}))};redraw()}
   const stars='Put *stars* around words to colour them.';const marks='Leave a blank line between paragraphs. Put *stars* around words to highlight them, for example *away from the hustle and bustle*.'
   // Standard wording (section labels, fixed headings, buttons). Every retreat starts with the usual text; an emptied box goes back to it.
   const W=retreatPage.WORDING;if(!d.wording||typeof d.wording!=='object'||Array.isArray(d.wording))d.wording={};for(const key of Object.keys(W))if(typeof d.wording[key]!=='string')d.wording[key]=W[key].text
@@ -359,12 +359,12 @@ function retreatEditor(container){
   s=section(7,'A day on retreat','A full-width photo with one line over it, then the day as a row of polaroid photos on the dark band.')
   g=grid(s);photo(g,d.band,'image','image_alt','Full-width photo (wide photos work best)');input(g,d.band,'line','Line over the photo',L.band.line,'text',null,{wide:true,hint:stars+' Coloured words go on a second line.'})
   s.appendChild(el('h3','rt-ed__mini','Timeline'));g=grid(s);word(g,'day_label','Small label above the heading');input(g,d.day,'heading','Heading',L.day.heading,'text',null,{hint:stars});input(g,d.day,'intro','Introduction',L.day.intro,'text',null,{wide:true})
-  {const wrap=el('div','wide');const box=el('label','field');box.appendChild(el('span','','Timeline'));const area=el('textarea');area.value=d.day.timeline.map(t=>`${t.time} | ${t.activity}`).join('\n');area.rows=Math.max(5,d.day.timeline.length+1);let wait;area.oninput=()=>{const old=d.day.timeline;const rows=retreatPage.lines(area.value).map(line=>{const at=line.indexOf('|');return at<0?{time:'',activity:line}:{time:line.slice(0,at).trim(),activity:line.slice(at+1).trim()}});
-      // Keep each line's photo when the text changes: same line, else same time, else same position.
-      d.day.timeline=rows.map((row,i)=>{const was=old.find(o=>o.time===row.time&&o.activity===row.activity)||old.find(o=>o.time&&o.time===row.time)||(rows.length===old.length?old[i]:null);return {...row,image:was?.image||'',image_alt:was?.image_alt||''}});clearTimeout(wait);wait=setTimeout(drawPhotos,500)}
-    box.append(area,el('small','',`One line per moment: the time, then a |, then what happens. For example: 8:00 | Morning flow. Up to ${C.timeline}. Add a photo for each line below.`));wrap.appendChild(box);g.appendChild(wrap)}
-  const tlPhotos=el('div','rt-ed__cards');const drawPhotos=()=>{tlPhotos.replaceChildren();d.day.timeline.forEach(t=>{const box=el('div','subpanel');box.appendChild(el('h3','',[t.time,t.activity].filter(Boolean).join(' · ')||'New line'));photo(box,t,'image','image_alt','Polaroid photo (optional)');tlPhotos.appendChild(box)})}
-  s.appendChild(el('h3','rt-ed__mini','Polaroid photos'));s.appendChild(tlPhotos);drawPhotos();g=grid(s)
+  // Timeline: one card per moment, with its own time, wording and polaroid photo, so a
+  // photo always stays with its moment (the old single text box re-matched photos by text
+  // and lost them when lines changed).
+  s.appendChild(el('h3','rt-ed__mini','Moments of the day'));s.appendChild(el('p','muted',`One card per moment of the day, in order. Up to ${C.timeline}. Use Up and Down to change the order.`))
+  repeat(s,d.day.timeline,{title:(item,i)=>[item.time,item.activity].filter(Boolean).join(' · ')||`Moment ${i+1}`,max:C.timeline,add:'+ Add a moment',move:true,empty:()=>({time:'',activity:'',image:'',image_alt:''}),draw:(card,item)=>{const tg=grid(card);input(tg,item,'time','Time',L.day.time,'text',null,{hint:'For example: 7:30'});input(tg,item,'activity','What happens',L.day.activity,'text',null,{hint:'For example: Pilates with Cara'});photo(tg,item,'image','image_alt','Polaroid photo (without one, the time shows in a coloured box)');card.addEventListener('input',()=>{const t=card.querySelector('.subpanel__head h3');if(t)t.textContent=[item.time,item.activity].filter(Boolean).join(' · ')||'New moment'})}})
+  g=grid(s)
   input(g,d.day,'note','Small note under the timeline',L.day.note,'text',null,{wide:true})
 
   s=section(8,"What's included",'Two lists side by side, over a background photo.')

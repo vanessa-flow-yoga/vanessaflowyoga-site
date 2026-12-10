@@ -14,6 +14,10 @@ execFileSync(process.execPath, ['scripts/build-site.cjs'], {cwd: siteRoot, stdio
 fs.cpSync(siteOutput, dist, {recursive: true});
 fs.cpSync(path.join(adminRoot, 'admin'), path.join(dist, 'admin'), {recursive: true});
 fs.writeFileSync(path.join(dist, 'admin', 'media-library.json'), JSON.stringify(buildMediaLibrary(siteOutput)));
+// Blank page the editor Previews write into (src/preview.js PREVIEW_HOST). It
+// sits outside /admin/ so it gets the website's own security headers, not the
+// admin's stricter ones, and a preview looks exactly like the published page.
+fs.writeFileSync(path.join(dist, 'preview-frame.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Preview</title>\n');
 
 const redirectsPath = path.join(dist, '_redirects');
 const siteRedirects = fs.readFileSync(redirectsPath, 'utf8');
