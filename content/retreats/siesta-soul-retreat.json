@@ -220,7 +220,7 @@
         "description": "Room for 2 or 4, one bathroom and your favourite people to share the week with \n2 or 4 sharing. 2 sharing £1,700pp, 4 sharing £1,400pp.",
         "image": "/images/library/the-twin-room-with-two-single-beds-4go21.webp",
         "image_alt": "The twin room, with two single beds",
-        "full": false,
+        "full": true,
         "most_booked": false,
         "banner": false,
         "banner_text": ""
