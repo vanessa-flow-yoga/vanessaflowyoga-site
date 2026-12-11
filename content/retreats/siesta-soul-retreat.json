@@ -198,7 +198,7 @@
         "description": "A four-poster bed and its own dressing room. Our most special room, just for you.",
         "image": "/images/library/room-olivera-i6x4p.webp",
         "image_alt": "four poster bed ",
-        "full": false,
+        "full": true,
         "most_booked": false,
         "banner": false,
         "banner_text": ""
@@ -209,7 +209,7 @@
         "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.",
         "image": "/images/library/a-bright-double-room-with-white-linen-4ms7o.webp",
         "image_alt": "A bright double room with white linen",
-        "full": false,
+        "full": true,
         "most_booked": true,
         "banner": false,
         "banner_text": ""
