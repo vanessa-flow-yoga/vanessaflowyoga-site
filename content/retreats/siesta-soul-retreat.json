@@ -1,7 +1,7 @@
 {
   "schema_version": "2.2",
   "title": "Siesta & Soul Retreat ",
-  "show_on_retreats_page": false,
+  "show_on_retreats_page": true,
   "last_few_places": false,
   "fully_booked": false,
   "hero": {
@@ -16,7 +16,7 @@
     "dates": "30 June to 5 July 2027",
     "location": "Xaló, Costa Blanca",
     "length": "5 nights",
-    "price_from": "From £1,600pp"
+    "price_from": "From £1,400pp"
   },
   "invitation": {
     "heading": "When did you last have a day with *nowhere to be?*",
@@ -194,7 +194,7 @@
     "items": [
       {
         "name": "Olivera, Our four-poster room",
-        "price": 0,
+        "price": 2800,
         "description": "A four-poster bed and its own dressing room. Our most special room, just for you.",
         "image": "/images/library/room-olivera-i6x4p.webp",
         "image_alt": "four poster bed ",
@@ -205,7 +205,7 @@
       },
       {
         "name": "Single en-suite room",
-        "price": 0,
+        "price": 2400,
         "description": "Your own room and bathroom, with a sun hat, beach bag and pool towels waiting.",
         "image": "/images/library/a-bright-double-room-with-white-linen-4ms7o.webp",
         "image_alt": "A bright double room with white linen",
@@ -216,8 +216,8 @@
       },
       {
         "name": "Shared room, book with friends",
-        "price": 0,
-        "description": "Room for 2 or 4, one bathroom and your favourite people to share the week with \n2 or 4 sharing. ",
+        "price": 1700,
+        "description": "Room for 2 or 4, one bathroom and your favourite people to share the week with \n2 or 4 sharing. 2 sharing £1,700pp, 4 sharing £1,400pp.",
         "image": "/images/library/the-twin-room-with-two-single-beds-4go21.webp",
         "image_alt": "The twin room, with two single beds",
         "full": false,
