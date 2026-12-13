@@ -315,6 +315,26 @@
   // Public: reopen settings from footer / cookie policy
   window.vfyOpenCookieSettings = function () { openModal(); };
 
+  /* ----- booking clicks (analytics consent only) -----
+     Records a GA4 `booking_click` whenever a visitor clicks any link to
+     Momence, on any page, including links added later by scripts. The admin's
+     Website stats screen reads it: page from GA4's own page path, product from
+     `link_url` (GA4's built-in Link URL dimension). Nothing is sent without
+     analytics consent. Documented in docs/admin-editor.md (Website stats). */
+  function bookingClick(e) {
+    if (e.type === 'auxclick' && e.button !== 1) return;
+    if (!ready.analytics || !window.gtag) return;
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a || !/^https:\/\/([a-z0-9-]+\.)?momence\.com\//i.test(a.href)) return;
+    window.gtag('event', 'booking_click', {
+      link_url: a.href.slice(0, 300),
+      link_text: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100),
+      transport_type: 'beacon'
+    });
+  }
+  document.addEventListener('click', bookingClick, true);
+  document.addEventListener('auxclick', bookingClick, true);
+
   /* ----- boot ----- */
   function init() {
     var existing = readConsent();

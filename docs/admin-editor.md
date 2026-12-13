@@ -263,3 +263,27 @@ Owner decision: /retreats is always the general page; the menu, not the address,
 - **Optional prices (owner request 10 Dec).** A room's price is optional: empty, 0 or missing hides the price line on its card (the admin field shows empty for 0). The Starting price fact is optional even when the retreat is live; empty hides "From ..." in the facts bar, the phone booking bar and the /retreats card. Previously a room could not be saved without a price, and a live retreat needed a starting price. Prices 1 to 20,000 whole pounds as before.
 - **Schema.** Retreat 2.2. New optional fields are additive; price 0 or missing (previously refused) now means "not shown"; no existing value changes meaning, so no version bump. Logged here and in the schema notes in `shared/retreat-page.cjs`.
 - Verified: admin tests 98/98 (banner and optional-price tests), admin and site builds pass; in Preview under the live security rules, desktop and phone: terracotta top banner with custom wording and white pill, "Only 2 left" ribbon in terracotta across the photo, "Sold out" ribbon dark, no prices shown and no save problem with all prices and the starting price empty.
+
+## Website stats from Google Analytics (13 December 2026)
+
+New admin screen **Tools > Website stats** (`#/marketing`). Owner decision 13 Dec: read the existing GA4 property (option A) rather than build our own counter, so nothing new tracks visitors and Netlify credit use stays near zero.
+
+**What it shows**, for the last 7, 28 or 90 days, each compared with the same number of days before: visits, visitors, booking button clicks, purchases and value, membership enquiries, engaged visits; visits per day; where visitors come from (channel) with booking clicks, purchases and value; first page people see (landing pages) with click-to-book rate; where people click to book (page and Momence product); what people bought; form enquiries (thank-you page views by `?f=`); sources and campaigns (utm tags); common next steps (page to page, from GA4's page referrer); most viewed pages; devices; towns.
+
+**Limits, shown on the screen:** GA4 only loads after analytics consent, so totals undercount; use them for comparison. GA4 may hide very small numbers (thresholding); the screen says so when it happens. Purchases only cover membership-type products, as in `thankyou.html`.
+
+**New site event `booking_click`** (`consent.js`): any click (or middle-click) on a link to `momence.com`, on any page including script-added links, sends `link_url` and `link_text` to GA4, only when analytics consent is given. Counting starts from the deploy; earlier periods show none. Covered by the existing cookie policy wording.
+
+**How it works:** `admin-app/netlify/functions/marketing-scheduled.mjs` runs daily at 05:40 UTC; **Update now** calls `admin-marketing` (admin role required). Both use `lib/ga4.mjs` (service-account sign-in, read-only `analytics.readonly` scope, no library) and `lib/marketing-report.mjs` (16 reports per period, 12 batch calls per refresh). Product names come from the published `content/prices.json`. The result is stored in the private Netlify Blobs store `vfy-marketing` (key `report`, plus `last-error`): aggregate counts only, no visitor-level data.
+
+**Stored report contract:** `schema_version` 1.0, defined in `lib/marketing-contract.mjs` with the field list in the `lib/marketing-report.mjs` header. Change it per the schema-versioning rule.
+
+**Owner setup (one-off; the screen says "not connected" until done):**
+1. In Google Cloud, using Vanessa Flow Yoga's Google account (not a BLC or other project's account), create a project, enable the **Google Analytics Data API**, create a **service account** and a JSON key for it.
+2. In GA4 (property for `G-YW7F61L016`), Admin > Property access management: add the service account's email as **Viewer**. Note the numeric **Property ID** (Admin > Property details).
+3. On the **admin** Netlify project (not the public site), add environment variables scoped to Functions: `GA4_PROPERTY_ID` (numbers only), `GA4_CLIENT_EMAIL`, `GA4_PRIVATE_KEY` (the key's `private_key` value; `\n` escapes are fine). Netlify Functions have a 4 KB limit on all their environment variables together; the key is about 1.7 KB, so keep other variables scoped to Builds where they are not needed by Functions.
+4. Redeploy the admin, open Website stats and press **Update now**.
+
+**Rollback:** remove the three variables (the screen shows "not connected" and the daily job skips), or remove the `marketing-scheduled` schedule and the `vfy-marketing` store. The public site is unaffected apart from the `booking_click` listener in `consent.js`.
+
+Verified 13 Dec: admin tests 106/106 (8 new: settings, signed token, request batching, labels, report shaping, 403 message, contract); site and admin builds pass; screen checked in local preview with sample figures, desktop and phone, all three periods, no console errors; `booking_click` checked on a local copy with tracking IDs blanked: sent for a Momence link with analytics consent, not for an internal link, not without analytics consent. **Not verified:** a real GA4 pull (needs the owner setup above).

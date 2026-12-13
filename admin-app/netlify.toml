@@ -19,3 +19,7 @@
 # Lightweight public-site/admin/Identity/token checks; full audit remains daily.
 [functions."health-essential-scheduled"]
   schedule = "47 * * * *"
+
+# Website stats: pull yesterday's Google Analytics figures once a day.
+[functions."marketing-scheduled"]
+  schedule = "40 5 * * *"

@@ -13,6 +13,7 @@ import timetableRules from '../../shared/timetable.cjs'
 import latestRules from '../../shared/latest.cjs'
 import {NAV, TAB_LABELS, ALSO_ON, COPY_SECTIONS, navFor, tabsFor, parseRoute, routeFor, draftKey} from '../lib/admin-nav.mjs'
 import {openPreview, showHtml} from './preview.js'
+import {openMarketing} from './marketing.js'
 
 const root = document.getElementById('app')
 const demo = ['localhost', '127.0.0.1'].includes(location.hostname)
@@ -42,6 +43,7 @@ const sections = [
   {id:'retreats',title:'Upcoming retreats',intro:'Build a retreat landing page. Each retreat has its own address from its first publish. Tick it live and the Retreats menu link goes to it.',collection:'retreats'},
   {id:'posts',title:'Blog posts',intro:'Newest publication date first. Write a new post or update an existing article.',collection:'posts'},
   {id:'media',title:'Photo library',intro:'Browse site photos and videos, see file details, and check how each one is described on the website.'},
+  {id:'marketing',title:'Website stats',intro:'Visits, where people come from, and where they click to book. From Google Analytics, updated every morning.'},
   {id:'health',title:'Site health',intro:'See what is working, what needs attention, and when hands-on checks were last completed.'},
 ]
 
@@ -89,7 +91,7 @@ async function loadHealth(){const slot=document.getElementById('health-status');
 function heading(title,intro){const wrap=el('div','page-head');const left=el('div');left.innerHTML=`<span class="eyebrow">Manage content</span><h1>${escapeHtml(title)}</h1><p>${escapeHtml(intro)}</p>`;wrap.appendChild(left);return wrap}
 async function api(query,options){if(demo){if(options)throw Error('Local preview is read-only. Sign in on the hosted admin to save.');const url=new URLSearchParams(query);if(url.has('collection')){const posts=url.get('collection')==='posts';const r=await fetch(posts?'/content/latest-posts.json':'/content/retreat-list.json');if(!r.ok)throw Error('Could not load preview entries.');const data=await r.json();return {entries:posts?data.posts.map(p=>({name:p.title,title:p.title,published:p.published,path:`post/${p.href.split('/').pop()}.md`})):(data.retreats||[]).map(r=>({name:r.title,path:`content/retreats/${r.slug}.json`}))}}if(url.get('path')?.endsWith('.md'))throw Error('Existing blog articles open after the hosted admin is connected.');const r=await fetch('/'+url.get('path'));if(!r.ok)throw Error('Could not load local preview data.');return {path:url.get('path'),sha:null,content:await r.text()}}const url='/.netlify/functions/admin-content?'+new URLSearchParams(query);const r=await fetch(url,{credentials:'same-origin',...options});const json=await r.json();if(!r.ok)throw Error(json.error||'Unable to load content.');return json}
 async function loadMode(){if(demo)return;const result=await resolveEditorMode(()=>api({mode:'1'}));state.mode=result.mode;state.modeError=result.error}
-async function openSection(id){const section=sections.find(s=>s.id===id);state.view=id;leaveEditor();activeNav(id);const content=document.getElementById('content');content.replaceChildren(heading(section.title,section.intro),el('div','loading','Loading…'));try{await loadMode();if(id==='media'){await openMedia(section);return}if(id==='health'){await openHealth(section);return}if(section.collection){await listEntries(section);return}const entry=await api({path:section.path});state.path=section.path;state.sha=entry.sha;state.data=JSON.parse(entry.content);renderEditor(section)}catch(error){content.appendChild(message(error.message,true))}}
+async function openSection(id){const section=sections.find(s=>s.id===id);state.view=id;leaveEditor();activeNav(id);const content=document.getElementById('content');content.replaceChildren(heading(section.title,section.intro),el('div','loading','Loading…'));try{await loadMode();if(id==='media'){await openMedia(section);return}if(id==='health'){await openHealth(section);return}if(id==='marketing'){await openMarketing(content,{demo});return}if(section.collection){await listEntries(section);return}const entry=await api({path:section.path});state.path=section.path;state.sha=entry.sha;state.data=JSON.parse(entry.content);renderEditor(section)}catch(error){content.appendChild(message(error.message,true))}}
 
 function formatBytes(bytes){return bytes<1024?`${bytes} B`:bytes<1048576?`${Math.round(bytes/1024)} KB`:`${(bytes/1048576).toFixed(1)} MB`}
 function mediaCard(asset,onRemove){
