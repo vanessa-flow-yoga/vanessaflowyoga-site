@@ -1,5 +1,6 @@
 /* Vanessa Flow Yoga - live events grid
- * Pulls upcoming special events/workshops from the Momence host-schedule API and
+ * Pulls upcoming special events/workshops (plus any sessions with the tags in
+ * data-tag-ids) from the Momence host-schedule API and
  * renders our own brand-styled cards (the weekly class timetable lives elsewhere).
  * Read-only data fetch (no cookies set), so it runs without cookie consent.
  * All host-entered text is rendered with textContent (never innerHTML); image and
@@ -12,6 +13,12 @@
 
   var host = el.getAttribute('data-host') || '13063';
   var count = parseInt(el.getAttribute('data-count') || '9', 10);
+  // Optional Momence tag IDs (comma-separated). Sessions carrying any of these tags
+  // show alongside special events even if Momence lists them as ordinary classes
+  // (e.g. tag 516817 = the monthly Forrest and Mandala Sunday immersions).
+  var tagIds = (el.getAttribute('data-tag-ids') || '').split(',')
+    .map(function (t) { return t.trim(); })
+    .filter(function (t) { return /^\d+$/.test(t); });
 
   // Upcoming window: from now, generous page size (we filter + sort client-side).
   var from = new Date().toISOString();
@@ -19,6 +26,21 @@
   var url = 'https://api.momence.com/host-plugins/host/' + host +
     '/host-schedule/sessions?startsAfter=' + encodeURIComponent(from) + '&pageSize=100&page=';
   var MAX_PAGES = 5;
+
+  // IDs of sessions that carry one of the tags above. A failed tag fetch only
+  // drops the tagged sessions; special events still render.
+  function fetchTagged() {
+    if (!tagIds.length) return Promise.resolve({});
+    var q = tagIds.map(function (t) { return '&tagIds=' + t; }).join('');
+    return fetch(url + '0' + q, { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var ids = {};
+        ((d && d.payload) || []).forEach(function (x) { if (x && x.id) ids[x.id] = true; });
+        return ids;
+      })
+      .catch(function () { return {}; });
+  }
 
   function fetchAll(page, acc) {
     return fetch(url + page, { credentials: 'omit' })
@@ -183,11 +205,14 @@
     return a;
   }
 
-  fetchAll(0, [])
-    .then(function (data) {
+  Promise.all([fetchAll(0, []), fetchTagged()])
+    .then(function (res) {
+      var data = res[0], tagged = res[1];
       var list = (data && data.payload) || [];
       var events = list
-        .filter(function (x) { return x && x.type === 'special-event-new' && !x.isCancelled; })
+        .filter(function (x) {
+          return x && !x.isCancelled && (x.type === 'special-event-new' || tagged[x.id]);
+        })
         .sort(function (a, b) { return new Date(a.startsAt) - new Date(b.startsAt); })
         .slice(0, count);
       if (!events.length) {
