@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
-  "enabled": true,
-  "eyebrow": "A little escape",
-  "headline": "Somewhere slower....",
-  "message": "A little space to step away, breathe deeply and find your flow. Be the first to hear about our next retreat.",
-  "button_text": "Discover the retreat",
-  "button_url": "/retreats",
-  "image": "/images/library/tree-pose-by-the-pool-gg07.webp",
+  "enabled": false,
+  "eyebrow": "Christmas at V Flow Yoga",
+  "headline": "Give the gift of time on the mat",
+  "message": "Looking for a present that isn't more stuff? A V Flow gift card gives someone you love a bit of space just for them. Our Christmas hours: our last classes are on the 21st of December and we're back on the mat from the 27th of December. Thank you for being part of our studio this year.",
+  "button_text": "Buy a gift card",
+  "button_url": "https://momence.com/Vanessa-Flow-Yoga/gift-card-checkout/13063",
+  "image": "/images/library/turquoise-sea-along-a-peaceful-coastline-ammeg.webp",
   "image_alt": "Turquoise sea along a peaceful coastline",
   "delay_seconds": 3,
   "pages": "homepage",
   "schedule_enabled": false,
   "start_date": "",
-  "end_date": ""
+  "end_date": "2026-12-24"
 }
