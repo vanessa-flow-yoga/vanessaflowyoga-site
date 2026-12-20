@@ -10,21 +10,26 @@
     {
       "id": "what-we-collect",
       "heading": "2. What we collect",
-      "body": "Depending on how you use our studio or website, we may collect:\n\n- **Identity and contact details:** such as your name, email address, phone number and, where provided, your postal address.\n- **Booking and account information:** including the classes, memberships, passes, packs and events you book, along with your attendance history and booking account.\n- **Payment information:** payments are processed securely by our booking provider. We don't store your full payment card details.\n- **Health information:** where you choose to tell us about injuries, pregnancy or health conditions so we can help keep you safe during classes. This is treated as special category data (see Section 4).\n- **Marketing preferences:** whether you've chosen to receive marketing emails or texts from us.\n- **Messages:** anything you send us through our contact form, by email or via social media.\n- **Website and device information:** such as your IP address, browser type and pages visited, collected through cookies and similar technologies. Please see our [Cookie Policy](cookies.html) for more information."
+      "body": "Depending on how you use our studio or website, we may collect:\n\n- **Identity and contact details:** such as your name, email address, phone number and, where provided, your postal address.\n- **Booking and account information:** including the classes, memberships, passes, packs and events you book, along with your attendance history and booking account.\n- **Payment information:** payments are processed securely by our booking provider. We don't store your full payment card details.\n- **Health information:** where you choose to tell us about injuries, pregnancy or health conditions so we can help keep you safe during classes. This is treated as special category data (see Section 5).\n- **Marketing preferences:** whether you've chosen to receive marketing emails or texts from us.\n- **Messages:** anything you send us through our contact form, by email or via social media.\n- **Website and device information:** such as your IP address, browser type and pages visited, collected through cookies and similar technologies. Please see our [Cookie Policy](cookies.html) for more information."
     },
     {
       "id": "how-we-use-your-information",
       "heading": "3. How we use your information",
-      "body": "Under UK GDPR, we must have a lawful reason for using your personal data. We use your information to:\n\n- **Manage your bookings, memberships and payments.** Lawful basis: performance of a contract.\n- **Help keep you safe in class** using any health information you choose to share. Lawful basis: your explicit consent and, where appropriate, protection of your vital interests (see Section 4).\n- **Respond to your enquiries.** Lawful basis: legitimate interests.\n- **Operate, maintain and improve our studio and website.** Lawful basis: legitimate interests.\n- **Send updates about classes, events and offers.** Lawful basis: your consent or, where permitted, our legitimate interests as described by UK marketing regulations. You can unsubscribe at any time. We may also send you news and offers via text message. You can opt out at any time by contacting us.\n- **Meet our legal, accounting and tax obligations.** Lawful basis: legal obligation.\n- **Measure website performance and advertising** through cookies. Lawful basis: your consent."
+      "body": "Under UK GDPR, we must have a lawful reason for using your personal data. We use your information to:\n\n- **Manage your bookings, memberships and payments.** Lawful basis: performance of a contract.\n- **Help keep you safe in class** using any health information you choose to share. Lawful basis: your explicit consent and, where appropriate, protection of your vital interests (see Section 5).\n- **Respond to your enquiries.** Lawful basis: legitimate interests.\n- **Operate, maintain and improve our studio and website.** Lawful basis: legitimate interests.\n- **Send updates about classes, events and offers.** Lawful basis: your consent or, where permitted, our legitimate interests as described by UK marketing regulations. You can unsubscribe at any time.\n- **Meet our legal, accounting and tax obligations.** Lawful basis: legal obligation.\n- **Measure website performance and advertising** through cookies. Lawful basis: your consent."
+    },
+    {
+      "id": "marketing",
+      "heading": "4. Marketing",
+      "body": "We may also send you news and offers via text message. You can opt out at any time by contacting us."
     },
     {
       "id": "health-information",
-      "heading": "4. Health information",
+      "heading": "5. Health information",
       "body": "Health information is treated as special category data under UK GDPR.\n\nWe only collect this information when you choose to share it with us so our teachers can adapt classes where appropriate and help keep you safe.\n\nWe won't use this information for any other purpose. You can ask us to update or delete it at any time, although we may retain a limited record where necessary to meet our legal responsibilities or defend a legal claim."
     },
     {
       "id": "who-we-share-with",
-      "heading": "5. Who we share your information with",
+      "heading": "6. Who we share your information with",
       "body": "We never sell your personal data. We only share it with trusted service providers who help us operate the studio and website, and only where it's necessary. These currently include:\n\n- **Momence:** our booking, scheduling and payment platform.\n- **Our email provider:** used to send booking confirmations, studio updates and marketing emails.\n- **Professional advisers or public authorities:** such as our accountant, legal advisers or regulators where we're legally required to do so."
     },
     {
@@ -34,22 +39,22 @@
     },
     {
       "id": "how-long-we-keep-it",
-      "heading": "6. How long we keep your information",
+      "heading": "7. How long we keep your information",
       "body": "We only keep your personal data for as long as necessary.\n\n- **Booking, membership and financial records:** up to 6 years after your last activity to meet legal and accounting requirements.\n- **Health information:** while you're an active customer and for a reasonable period afterwards, before being securely deleted.\n- **Marketing preferences:** until you unsubscribe or ask us to stop contacting you.\n- **General enquiries:** only for as long as needed to deal with your enquiry and for a short period afterwards."
     },
     {
       "id": "your-rights",
-      "heading": "7. Your rights",
+      "heading": "8. Your rights",
       "body": "Under UK GDPR, you have the right to:\n\n- Request a copy of the personal data we hold about you.\n- Ask us to correct inaccurate or incomplete information.\n- Ask us to delete your personal data where we're no longer required to keep it.\n- Ask us to restrict how we use your information in certain circumstances.\n- Object to processing based on legitimate interests or for direct marketing.\n- Request that we transfer your data to another provider.\n- Withdraw your consent at any time where we've relied on it.\n\nTo exercise any of these rights, please email [contact@vanessaflowyoga.co.uk](mailto:contact@vanessaflowyoga.co.uk). We'll respond within one month."
     },
     {
       "id": "complaints",
-      "heading": "8. Complaints",
+      "heading": "9. Complaints",
       "body": "If you're unhappy with how we've used your personal information, you have the right to complain to us. Email [contact@vanessaflowyoga.co.uk](mailto:contact@vanessaflowyoga.co.uk) with \"Data complaint\" in the subject line, or call [07519 677 644](tel:+447519677644). We'll confirm receipt of your complaint within 30 days, investigate it, keep you updated and inform you of the outcome without undue delay.\n\nYou also have the right to complain to the Information Commissioner's Office (ICO):\n\n- **Website:** [ico.org.uk](https://ico.org.uk)\n- **Telephone:** 0303 123 1113"
     },
     {
       "id": "changes-to-this-policy",
-      "heading": "9. Changes to this policy",
+      "heading": "10. Changes to this policy",
       "body": "We may update this Privacy Policy from time to time. Whenever we do, we'll update the \"Last updated\" date at the top of this page. We recommend checking this page occasionally to make sure you're viewing the latest version."
     }
   ]
