@@ -21,6 +21,8 @@ export const NAV = [
     {id: 'terms', label: 'Terms and conditions', blurb: 'Edit sections and the updated date.'},
     {id: 'cancellation', label: 'Cancellation policy', blurb: 'Notice periods and freeze rules.'},
     {id: 'retreat-terms', label: 'Retreat terms', blurb: 'Deposits, payments and cancellations for retreats.'},
+    {id: 'privacy', label: 'Privacy policy', blurb: 'How you collect, use and protect personal data.'},
+    {id: 'cookies', label: 'Cookie policy', blurb: 'The general cookie wording. The cookie list is set by the website.'},
   ]},
   {group: 'Tools', items: [
     {id: 'media', label: 'Photo library', blurb: 'Add photos and see where each one is used.'},

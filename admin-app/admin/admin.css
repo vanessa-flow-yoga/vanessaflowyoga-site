@@ -68,3 +68,4 @@
 .photo-field__thumb[hidden]{display:none}
 /* Timeline cards: Up and Down sit beside Remove; the heading keeps the space on the left. */
 .subpanel__head h3{margin-right:auto}.subpanel__head button:disabled{opacity:.35;cursor:default;text-decoration:none}
+.subpanel--locked{background:#f3f0f2;border-style:dashed}.subpanel--locked h3{color:#5b4f5e}

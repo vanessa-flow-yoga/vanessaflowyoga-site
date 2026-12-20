@@ -38,8 +38,10 @@ export function validateContent(path, text) {
   if (/^content\/retreats\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(path)) return retreatPage.validate(value)
   // Membership options and prices use their own schema (2.0); see shared/prices.cjs.
   if (path === 'content/prices.json') return prices.validate(value)
+  // Legal documents accept schema 1.0 and 1.1 (website-set sections); see shared/legal.cjs.
+  const legalDoc = /^content\/legal\/(cancellation|terms|retreat-terms|privacy|cookies)\.json$/.exec(path)?.[1]
+  if (legalDoc) return legal.validate(value, legalDoc)
   if (value?.schema_version !== '1.0') return 'The content version is missing.'
-  if (['content/legal/cancellation.json','content/legal/terms.json','content/legal/retreat-terms.json'].includes(path)) return legal.validate(value)
   if (path === 'content/popup.json') return popup.validate(value)
   if (pageLimits[path]) {
     for (const [key, max] of Object.entries(pageLimits[path])) {

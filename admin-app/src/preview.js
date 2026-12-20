@@ -57,7 +57,7 @@ async function views(section, data, body) {
   const id = section.id
   if (PAGES[id]) return [{label: section.title, html: withBase(serialise(await copyPage(PAGES[id], data)))}]
   if (section.legal) {
-    const html = region(await page(`/${id}.html`), '<!-- editor:legal:start -->', '<!-- editor:legal:end -->', legal.render(data))
+    const html = region(await page(`/${id}.html`), '<!-- editor:legal:start -->', '<!-- editor:legal:end -->', legal.render(data, id))
     return [{label: section.title, html: withBase(html)}]
   }
   if (id === 'retreats-general') {

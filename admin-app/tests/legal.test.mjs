@@ -32,3 +32,18 @@ test('publish succeeds without a previous preview',async()=>{
  vm.runInNewContext(save,context);await context.saveEntry({id:'terms',legal:true},false);
  assert.equal(request.path,'content/legal/terms.json');assert.equal(feedback.error,undefined);assert.equal(feedback.text,'Published.');
 })
+test('privacy and cookie policies keep their website-set sections',()=>{
+ for(const [page,locks] of [['privacy',['website-services']],['cookies',['cookie-choices','cookie-list']]]){
+  const path='content/legal/'+page+'.json',data=read(page);
+  assert.equal(allowedPath(path),true);assert.equal(validateContent(path,JSON.stringify(data)),null);
+  const output=legal.render(data,page);for(const key of locks)assert.ok(output.includes(legal.LOCKED[key].html));
+  const removed=structuredClone(data);removed.sections=removed.sections.filter(s=>s.locked!==locks[0]);
+  assert.ok(validateContent(path,JSON.stringify(removed)));
+  const edited=structuredClone(data);edited.sections.find(s=>s.locked).body='<p>changed</p>';assert.ok(!legal.render(edited,page).includes('changed'));
+  const foreign=read('terms');foreign.schema_version='1.1';foreign.sections.push({id:'x',heading:'X',locked:locks[0]});
+  assert.ok(validateContent('content/legal/terms.json',JSON.stringify(foreign)));
+ }
+ const privacy=legal.render(read('privacy'),'privacy');
+ assert.match(privacy,/Data complaint/);assert.match(privacy,/via text message/);assert.match(privacy,/Last updated: 20 December 2026/);
+ assert.match(legal.render(read('cookies'),'cookies'),/vfyOpenCookieSettings/);
+})
