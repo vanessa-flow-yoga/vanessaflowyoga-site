@@ -53,13 +53,8 @@ jobs:
       - name: Show the browser results in the admin's Site health page
         if: always() && hashFiles('browser-report.json') != ''
         run: node scripts/send-browser-report.mjs browser-report.json
-      - name: Email Charlie and Vanessa when anything fails
-        if: steps.check.outcome == 'failure' || steps.browser.outcome == 'failure'
-        env:
-          HEALTH_REPORT_PATH: health-report.json
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          HEALTH_ALERT_FROM: ${{ secrets.HEALTH_ALERT_FROM }}
-        run: node scripts/send-health-alert.cjs
+      # No email from here: the admin's hourly and daily monitors email these
+      # browser results once per new problem, instead of repeating them every run.
       - name: Keep the failing check visible in GitHub
         if: steps.check.outcome == 'failure' || steps.browser.outcome == 'failure'
         run: exit 1

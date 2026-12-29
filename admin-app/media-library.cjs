@@ -111,7 +111,9 @@ function buildMediaLibrary(siteOutput) {
     }
     visit(data)
   }
-  const pages = filesIn(siteOutput).filter(file => file.endsWith('.html') && path.basename(file) !== '404.html' && !file.includes(`${path.sep}admin${path.sep}`))
+  // Not public pages: the retreat template (deliberately 404) and the quiz draft.
+  const notPublic = new Set(['404.html', 'retreat-layout.html', 'quiz-preview.html'])
+  const pages = filesIn(siteOutput).filter(file => file.endsWith('.html') && !notPublic.has(path.basename(file)) && !file.includes(`${path.sep}admin${path.sep}`))
     .map(file => `/${path.relative(siteOutput, file).split(path.sep).join('/')}`)
   return {generatedAt: new Date().toISOString(), pages, assets: assets.sort((a, b) => a.path.localeCompare(b.path))}
 }

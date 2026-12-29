@@ -15,7 +15,7 @@
  * early bird form was hidden from anyone who had not accepted cookies.
  *
  * Results are appended to HEALTH_REPORT_PATH in the same shape as
- * health-check.cjs, so the existing alert step emails both together.
+ * health-check.cjs, and sent to the admin, whose monitors email new failures.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -54,7 +54,7 @@ const LIVE_CONTENT = {
 // Any page that has these containers must fill them.
 const SHARED_CONTENT = [
   { selector: '#reviewsGrid', name: 'Reviews strip filled', ready: () => { const g = document.getElementById('reviewsGrid'); return !!g && g.querySelectorAll('*').length > 3 && g.innerText.trim().length > 40 } },
-  { selector: '[data-behold-url]', name: 'Instagram feed filled', ready: () => { const g = document.querySelector('[data-behold-url]'); return !!g && g.querySelectorAll('img').length > 0 } },
+  { selector: '[data-behold-url]', name: 'Instagram feed filled', ready: () => { const g = document.querySelector('[data-behold-url]'); return !!g && g.classList.contains('is-loaded') && g.querySelectorAll('img').length > 0 } },
 ]
 // Every form must be visible and usable without accepting cookies.
 const FORMS = {
@@ -101,9 +101,23 @@ async function pagesFromSitemap() {
   return [...new Set(pages)]
 }
 
+// Polls with evaluate, not Playwright's waitForFunction: that re-checks with
+// eval, which the site's security policy blocks, so it gave up after the first
+// look and sometimes reported its own error as a fault on the page.
 async function waitFor(page, fn, timeout = 15000) {
-  try { await page.waitForFunction(fn, null, { timeout }); return true } catch { return false }
+  const end = Date.now() + timeout
+  for (;;) {
+    if (await page.evaluate(fn).catch(() => false)) return true
+    if (Date.now() >= end) return false
+    await page.waitForTimeout(250)
+  }
 }
+
+// Behold's free plan allows 1,200 feed requests a month and one run opens about
+// 50 pages, so these visits get a sample feed. That still proves the strip
+// draws. The real feed is requested once per run by health-check.cjs.
+const SAMPLE_FEED = JSON.stringify({ posts: Array.from({ length: 12 }, () => ({ mediaType: 'IMAGE', mediaUrl: 'https://vanessaflowyoga.co.uk/images/4.webp', permalink: 'https://instagram.com/vanessaflow_yoga' })) })
+const stubBehold = context => context.route(/^https:\/\/feeds\.behold\.so\//, route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: SAMPLE_FEED }))
 
 async function checkPage(context, url, visitor, label) {
   const page = await context.newPage()
@@ -144,6 +158,8 @@ async function checkPage(context, url, visitor, label) {
     }
     for (const item of SHARED_CONTENT) {
       if (!(await page.$(item.selector))) continue
+      // Some content only loads as a visitor scrolls near it.
+      await page.evaluate(sel => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), item.selector)
       const ok = await waitFor(page, item.ready)
       record(`${item.name} ${where}`, ok, ok ? '' : 'Still empty after 15 seconds')
     }
@@ -261,6 +277,7 @@ async function run() {
       // Blog posts share one template: check all of them once, a sample otherwise.
       const list = label === 'no cookie choice, desktop' ? [...main, ...posts] : [...main, ...posts.slice(0, 2)]
       const context = await browser.newContext({ viewport: visitor.viewport, isMobile: visitor.isMobile, hasTouch: visitor.hasTouch, userAgent: visitor.userAgent })
+      await stubBehold(context)
       // Keep the marketing popup out of the way; it is checked by eye, not here.
       await context.addInitScript(() => { try { sessionStorage.setItem('vfy-popup-seen', '1') } catch {} })
       let next = 0

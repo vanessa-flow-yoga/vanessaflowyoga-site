@@ -67,3 +67,8 @@ test('expiry escalates at two weeks, one week, one day and expired without daily
  }
  assert.equal(messages.length,4)
 })
+
+test('scheduled emails include the real browser check results',async()=>{
+  const fs=await import('node:fs')
+  for(const name of ['health-scheduled','health-essential-scheduled'])assert.match(fs.readFileSync(new URL(`../netlify/functions/${name}.mjs`,import.meta.url),'utf8'),/withBrowser\([^\n]*await readBrowserReport\(\)\)/)
+})

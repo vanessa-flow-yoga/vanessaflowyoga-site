@@ -1,13 +1,8 @@
 # Site health check
 
-The site health workflow runs daily at 08:17 UTC after this branch is approved and merged to `main`. It can also be run manually from GitHub Actions. It emails hello@charlie-harris.com and vanessa@vanessaflowyoga.co.uk **only when a check fails**.
+The site health workflow runs daily (scheduled 08:17 UTC; GitHub often starts it hours late) and after every push to `main`. It can also be run manually from GitHub Actions. Since 29 Dec 2026 it sends **no email itself**: it passes the browser results to the admin, whose hourly and daily monitors email the recipients saved in Site health, once per new or cleared problem, plus a weekly report. `RESEND_API_KEY` and `HEALTH_ALERT_FROM` are needed only on the admin Netlify project, not in GitHub. The sender must be on the domain verified in Vanessa's Resend account (`alert.vanessaflowyoga.co.uk`).
 
-Before merging, create a Resend account with a verified sending domain and add these GitHub Actions repository secrets:
-
-- `RESEND_API_KEY`: a sending API key.
-- `HEALTH_ALERT_FROM`: a verified sender, for example `Website Health <alerts@vanessaflowyoga.co.uk>`.
-
-Run one manual workflow after merging to verify that the audit executes. To test email delivery safely, use a temporary local JSON report with a deliberate failure and run `node scripts/send-health-alert.cjs` with the two secrets set; do not add either secret to the repository. This setup is not active until the branch is merged and the secrets are configured.
+`scripts/send-health-alert.cjs` is no longer called by the workflow.
 
 The audit checks the sitemap and every listed public page, the separate admin sign-in and Identity service, thank-you page, internal links, the four Netlify form declarations, the Behold Instagram feed, Momence purchase links and reviews feed, and the GitHub repository. It writes a JSON report and exits non-zero on failures. It is read-only: it does **not** submit a form, confirm an email reached an inbox, click through checkout, or prove a consent-gated map is visible in every browser. Those require separate manual or synthetic browser testing. A third-party HTTP error can be a real outage or a block on automated requests; inspect before making site changes.
 
@@ -20,3 +15,7 @@ Run locally with `node scripts/health-check.cjs`. To save a report, set `HEALTH_
 From GitHub's machines Google's tag sends the Google Ads and Meta page views but, almost always, no GA4 page view. Diagnosed in a run (f86a731): the GA4 script loads (HTTP 200), `config G-YW7F61L016` is in the data layer, consent is granted, the page is visible. The same tag, consent and automated browser send GA4 every time from an ordinary connection, so Google decides by network. The browser check therefore passes GA4 on GitHub when its script loaded and it was configured after Accept all, and still counts a real page view when one arrives. Google Ads and Meta stay strict. If GA4 numbers ever look wrong, check GA4 Realtime from a normal browser.
 
 Failed page loads now say who refused and how (status, `server` header, start of the body). One run on 9 Dec saw 16 pages answer 403 partway through; it did not recur in the next run.
+
+## Instagram feed and Behold's view limit (29 Dec 2026)
+
+Behold's free plan allows 1,200 feed requests a month, then returns HTTP 402 until the start of the next month. The browser check was making about 47 of them per run, enough to use the allowance on its own. It now uses a sample feed, so only `health-check.cjs` and the admin's daily audit request the real one (once each per run). On the website, `instagram-grid.js` requests the feed only when the strip is about to scroll into view, and shows six studio photos if Behold is paused or unreachable. The admin still reports the pause as "Instagram feed (Behold)".

@@ -89,7 +89,7 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
       if(parsed.origin===new URL(site).origin)internal.add(parsed.origin+parsed.pathname+parsed.search)
       else if(parsed.protocol==='https:'||parsed.protocol==='http:')external.add(parsed.href)
     }
-    for(const image of urls(html,url,/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi))if(image.startsWith(site+'/'))images.add(image)
+    for(const image of urls(html,url,/<img\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/gi))if(image.startsWith(site+'/'))images.add(image)
     for(const match of html.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)){
       const name=/\bname=["']([^"']+)["']/i.exec(match[1])?.[1]
       if(name&&/\bmethod=["']POST["']/i.test(match[1]))forms.set(name,{pathname,markup:match[0]})

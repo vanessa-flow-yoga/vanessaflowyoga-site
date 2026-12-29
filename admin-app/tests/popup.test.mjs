@@ -9,7 +9,7 @@ const data=JSON.parse(fs.readFileSync(new URL('../../content/popup.json',import.
 test('popup settings reject unsafe links, invalid dates and partial buttons',()=>{
  assert.equal(allowedPath('content/popup.json'),true)
  assert.equal(validateContent('content/popup.json',JSON.stringify(data)),null)
- for(const change of [{button_url:'javascript:alert(1)'},{button_url:'//evil.example'},{button_url:'/\\evil.example'},{button_text:''},{start_date:'2026-02-30'},{schedule_enabled:true},{schedule_enabled:true,start_date:'2026-10-20',end_date:'2026-10-01'},{image:'/images/../secret'},{delay_seconds:61}])assert.ok(popup.validate({...data,...change}),JSON.stringify(change))
+ for(const change of [{button_url:'javascript:alert(1)'},{button_url:'//evil.example'},{button_url:'/\\evil.example'},{button_text:''},{start_date:'2026-02-30'},{schedule_enabled:true,start_date:'',end_date:''},{schedule_enabled:true,start_date:'2026-10-20',end_date:'2026-10-01'},{image:'/images/../secret'},{delay_seconds:61}])assert.ok(popup.validate({...data,...change}),JSON.stringify(change))
  assert.equal(popup.validate({...data,button_text:'',button_url:'',image:'',schedule_enabled:true,start_date:'2026-10-16',end_date:'2026-10-20'}),null)
 })
 const source=fs.readFileSync(new URL('../../site-popup.js',import.meta.url),'utf8')
