@@ -6,7 +6,7 @@
       "classes": [
         {
           "time": "07:00",
-          "name": "Sculpt",
+          "name": "HOT Sculpt",
           "style": "sweat"
         },
         {
@@ -26,7 +26,7 @@
         },
         {
           "time": "19:15",
-          "name": "Hot Sequence",
+          "name": "HOT Sequence",
           "style": "flow"
         }
       ]
@@ -91,8 +91,8 @@
         },
         {
           "time": "19:00",
-          "name": "Warm Mandala",
-          "style": "flow"
+          "name": "HOT Sequence",
+          "style": "sweat"
         }
       ]
     },
@@ -121,12 +121,12 @@
         },
         {
           "time": "18:30",
-          "name": "Warm Forrest",
-          "style": "found"
+          "name": "Warm Flow",
+          "style": "flow"
         },
         {
           "time": "19:45",
-          "name": "Relax & Nidra",
+          "name": "Yin & Yoga Nidra",
           "style": "calm"
         }
       ]
@@ -136,8 +136,8 @@
       "classes": [
         {
           "time": "07:00",
-          "name": "Hot Sculpt",
-          "style": "sweat"
+          "name": "Sculpt",
+          "style": "found"
         },
         {
           "time": "10:00",
@@ -151,7 +151,7 @@
         },
         {
           "time": "17:30",
-          "name": "TGIF Hot Flow",
+          "name": "HOT Flow",
           "style": "flow"
         },
         {
@@ -171,12 +171,12 @@
         },
         {
           "time": "10:00",
-          "name": "Hot Sequence",
+          "name": "HOT Sequence",
           "style": "flow"
         },
         {
           "time": "11:15",
-          "name": "Hot Pilates",
+          "name": "HOT Pilates",
           "style": "sweat"
         }
       ]
@@ -191,8 +191,13 @@
         },
         {
           "time": "10:15",
-          "name": "Hot Sculpt",
+          "name": "HOT Sculpt",
           "style": "sweat"
+        },
+        {
+          "time": "11:15",
+          "name": "Forrest/ Mandala Immersion",
+          "style": "flow"
         },
         {
           "time": "17:00",
