@@ -22,4 +22,4 @@ Behold's free plan allows 1,200 feed requests a month, then returns HTTP 402 unt
 
 ## Confirming links by hand (29 Dec 2026)
 
-Site health lists failures first, then manual checks, then passes. Outside links that refuse automatic visits (HTTP 401, 403 or 429, such as TikTok and the ICO) have an "I checked: it's fine" button. It is saved in the private `vfy-health` settings as the optional field `reviewed: {<url>: {checkedAt, by}}` (additive), lasts 180 days, can be undone, and never hides a link that fails outright. Rules: `admin-app/lib/health-review.mjs`.
+Site health lists failures first, then manual checks, then passes. Outside links that refuse automatic visits (HTTP 401, 403 or 429, such as TikTok and the ICO) have an "I checked: it's fine" button. It is saved in the private `vfy-health` settings as the optional field `reviewed: {<url>: {checkedAt, by}}` (additive), lasts six weeks, can be undone, and never hides a link that fails outright. Rules: `admin-app/lib/health-review.mjs`.

@@ -12,7 +12,8 @@ test('a blocked outside link can be confirmed, and the summary follows',()=>{
   assert.deepEqual(addManualChecks({results:[link]},settings).summary,{pass:1,fail:0,warn:0})
 })
 test('a confirmation expires and never hides a failure or another warning',()=>{
-  assert.equal(applyReviews([link],saved,new Date('2027-07-29T00:00:00Z'))[0].status,'warn')
+  assert.equal(applyReviews([link],saved,new Date('2027-02-08T15:00:00Z'))[0].status,'pass')
+  assert.equal(applyReviews([link],saved,new Date('2027-02-10T15:00:00Z'))[0].status,'warn')
   assert.equal(applyReviews([{...link,status:'fail',detail:'HTTP 404'}],saved,now)[0].status,'fail')
   assert.equal(reviewable({category:'availability',name:'Email sender records (SPF)',status:'warn',detail:'There are 2 SPF records.'}),false)
 })

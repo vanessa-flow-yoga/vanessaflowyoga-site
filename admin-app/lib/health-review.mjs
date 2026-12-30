@@ -3,8 +3,8 @@
  * Some sites (TikTok, the ICO) refuse automated visits with 401, 403 or 429, so
  * their links stay on "Check manually". An editor can open the link and confirm
  * it works. Saved in the private settings as reviewed:{<url>:{checkedAt,by}}
- * (optional field). It lasts 180 days and never hides a failure. */
-const REVIEW_DAYS = 180
+ * (optional field). It lasts six weeks and never hides a failure. */
+const REVIEW_DAYS = 42
 const RANK = {fail: 0, warn: 1, pass: 2}
 
 export function reviewable(item) {
