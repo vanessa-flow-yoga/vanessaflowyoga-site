@@ -26,7 +26,7 @@ export const NAV = [
   ]},
   {group: 'Tools', items: [
     {id: 'media', label: 'Photo library', blurb: 'Add photos and see where each one is used.'},
-    {id: 'marketing', label: 'Website stats', blurb: 'Visits, where people come from and what they book.'},
+    {id: 'marketing', label: 'Website stats', blurb: 'Visits, Google searches and what people book.'},
     {id: 'health', label: 'Site health', blurb: 'What is working and what needs attention.'},
   ]},
 ]

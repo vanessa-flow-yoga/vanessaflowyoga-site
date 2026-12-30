@@ -1,83 +1,22 @@
-// Website stats screen: shows the stored Google Analytics report.
-// Data comes from /.netlify/functions/admin-marketing (lib/marketing-report.mjs).
+// Website stats screen: visitors, Google search and month by month.
+// Data comes from /.netlify/functions/admin-marketing (lib/marketing-report.mjs,
+// lib/search-report.mjs, lib/stats-history.mjs).
 import {PERIODS, validReport} from '../lib/marketing-contract.mjs'
 import {sampleReport} from '../lib/marketing-sample.mjs'
+import {sampleHistory, sampleSearch} from '../lib/search-sample.mjs'
+import {day, dailyChart, el, money, number, panel, percent, rate, table, tile} from './stats-ui.js'
+import {renderHistory, renderSearch} from './stats-search.js'
 
 const API = '/.netlify/functions/admin-marketing'
+const VIEWS = [['visitors', 'Visitors'], ['search', 'Google search'], ['history', 'Month by month']]
 let chosenDays = 28
-
-function el(tag, className, text) {const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node}
-const number = (value) => Math.round(value || 0).toLocaleString('en-GB')
-const money = (value) => '£' + (value || 0).toLocaleString('en-GB', {minimumFractionDigits: 0, maximumFractionDigits: 2})
-const percent = (value) => Math.round((value || 0) * 100) + '%'
-const rate = (part, whole) => whole ? percent(part / whole) : '–'
-const day = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})
+let chosenView = 'visitors'
 
 async function call(options) {
   const response = await fetch(API + (options ? '?refresh=1' : ''), {credentials: 'same-origin', ...options})
   const data = await response.json().catch(() => ({}))
   if (!response.ok) throw Error(data.error || 'Website stats are unavailable.')
   return data
-}
-
-function change(now, before, days) {
-  const node = el('small', 'stat-change')
-  if (!before) {node.textContent = `None in the ${days} days before`; return node}
-  const diff = (now - before) / before
-  node.textContent = `${diff >= 0 ? 'Up' : 'Down'} ${Math.abs(Math.round(diff * 100))}% on the ${days} days before`
-  node.classList.add(diff >= 0 ? 'stat-change--up' : 'stat-change--down')
-  return node
-}
-
-function tile(label, value, now, before, days, hint) {
-  const card = el('div', 'stat-tile')
-  card.append(el('span', '', label), el('strong', '', value), change(now, before, days))
-  if (hint) card.append(el('small', 'muted', hint))
-  return card
-}
-
-function panel(title, intro) {
-  const section = el('section', 'panel stats-panel')
-  section.appendChild(el('h2', '', title))
-  if (intro) section.appendChild(el('p', 'muted', intro))
-  return section
-}
-
-// columns: [heading, row => text, numeric?]
-function table(columns, rows, empty = 'Nothing recorded in this period.') {
-  if (!rows.length) return el('p', 'muted', empty)
-  const wrap = el('div', 'stats-table-wrap')
-  const t = el('table', 'stats-table')
-  const head = el('tr')
-  for (const [label, , numeric] of columns) head.appendChild(el('th', numeric ? 'num' : '', label))
-  t.appendChild(el('thead')).appendChild(head)
-  const body = el('tbody')
-  for (const row of rows) {
-    const tr = el('tr')
-    for (const [, value, numeric] of columns) tr.appendChild(el('td', numeric ? 'num' : '', String(value(row))))
-    body.appendChild(tr)
-  }
-  t.appendChild(body)
-  wrap.appendChild(t)
-  return wrap
-}
-
-function dailyChart(daily) {
-  const max = Math.max(1, ...daily.map((d) => d.sessions))
-  const chart = el('div', 'stats-bars')
-  chart.setAttribute('role', 'img')
-  chart.setAttribute('aria-label', `Visits per day, highest ${number(max)}`)
-  for (const d of daily) {
-    const bar = el('span', 'stats-bar')
-    bar.style.height = Math.max(2, Math.round((d.sessions / max) * 100)) + '%'
-    bar.title = `${day(d.date)}: ${number(d.sessions)} visits`
-    chart.appendChild(bar)
-  }
-  const wrap = el('div', 'stats-chart')
-  const axis = el('div', 'stats-axis')
-  if (daily.length) axis.append(el('span', '', day(daily[0].date)), el('span', '', day(daily[daily.length - 1].date)))
-  wrap.append(chart, axis)
-  return wrap
 }
 
 function notConnected(content, data) {
@@ -90,11 +29,23 @@ function notConnected(content, data) {
 
 function render(content, data, demo, reload) {
   const report = data.report
+  const views = el('div', 'stats-views')
+  views.setAttribute('role', 'group')
+  views.setAttribute('aria-label', 'Stats to show')
+  for (const [id, label] of VIEWS) {
+    const b = el('button', 'stats-view' + (id === chosenView ? ' stats-view--on' : ''), label)
+    b.type = 'button'
+    b.setAttribute('aria-pressed', String(id === chosenView))
+    b.onclick = () => {chosenView = id; reload(data); content.querySelector('.stats-view--on')?.focus()}
+    views.appendChild(b)
+  }
+  content.appendChild(views)
   const toolbar = el('div', 'health-toolbar stats-toolbar')
   const tabs = el('div', 'stats-periods')
   tabs.setAttribute('role', 'group')
   tabs.setAttribute('aria-label', 'Time period')
-  for (const days of PERIODS) {
+  if (chosenView === 'history') tabs.hidden = true
+  else for (const days of PERIODS) {
     const b = el('button', 'btn ' + (days === chosenDays ? 'btn--primary' : 'btn--soft'), `Last ${days} days`)
     b.type = 'button'
     b.setAttribute('aria-pressed', String(days === chosenDays))
@@ -112,11 +63,16 @@ function render(content, data, demo, reload) {
     catch (error) {feedback.textContent = error.message; refresh.disabled = false; refresh.textContent = 'Update now'}
   }
   toolbar.append(tabs, refresh)
-  if (report?.fetchedAt) toolbar.appendChild(el('span', 'muted', `${demo ? 'Sample figures for the local preview. ' : ''}Updated ${new Date(report.fetchedAt).toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'})}`))
+  const updated = {visitors: report?.fetchedAt, search: data.search?.fetchedAt, history: data.history?.updatedAt}[chosenView]
+  if (updated) toolbar.appendChild(el('span', 'muted', `${demo ? 'Sample figures for the local preview. ' : ''}Updated ${new Date(updated).toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'})}`))
   content.append(toolbar, feedback)
 
   if (!data.configured && !demo) {notConnected(content, data); return}
-  if (data.lastError) content.appendChild(el('div', 'message message--error', `Last update failed (${new Date(data.lastError.at).toLocaleString('en-GB')}): ${data.lastError.message}`))
+  if (data.message) feedback.textContent = data.message
+  const failed = (error) => error && content.appendChild(el('div', 'message message--error', `Last update failed (${new Date(error.at).toLocaleString('en-GB')}): ${error.message}`))
+  if (chosenView === 'search') {failed(data.searchError); renderSearch(content, data.search, chosenDays); return}
+  if (chosenView === 'history') {failed(data.historyError); renderHistory(content, data.history); return}
+  failed(data.lastError)
   if (!validReport(report)) {content.appendChild(el('p', 'muted', 'No stats stored yet. They update every morning, or press Update now.')); return}
 
   const p = report.periods[chosenDays], d = chosenDays
@@ -183,6 +139,6 @@ function render(content, data, demo, reload) {
 export async function openMarketing(content, {demo}) {
   const head = content.firstElementChild
   const reload = (data) => {content.replaceChildren(head); render(content, data, demo, reload)}
-  const data = demo ? {configured: true, missing: [], report: sampleReport(), lastError: null} : await call()
+  const data = demo ? {configured: true, missing: [], report: sampleReport(), search: sampleSearch(), history: sampleHistory()} : await call()
   reload(data)
 }

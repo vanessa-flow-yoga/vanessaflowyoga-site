@@ -31,6 +31,10 @@ export function ranges(days) {
   }
 }
 
+// Totals and action counts, also used for each month in lib/stats-history.mjs.
+export const totalsRequest = (dateRanges) => ({dateRanges, metrics: mets('sessions', 'totalUsers', 'newUsers', 'screenPageViews', 'engagementRate')})
+export const actionTotalsRequest = (dateRanges) => ({dateRanges, dimensions: dims('eventName'), metrics: mets('eventCount', 'eventValue'), dimensionFilter: inList('eventName', ACTION_EVENTS)})
+
 // The 16 reports for one period, in the order shapePeriod reads them.
 export function periodRequests(days) {
   const {current, previous} = ranges(days)
@@ -38,8 +42,8 @@ export function periodRequests(days) {
   const actions = inList('eventName', ACTION_EVENTS)
   const actionMetrics = mets('eventCount', 'eventValue')
   return [
-    {dateRanges: [current, previous], metrics: mets('sessions', 'totalUsers', 'newUsers', 'screenPageViews', 'engagementRate')},
-    {dateRanges: [current, previous], dimensions: dims('eventName'), metrics: actionMetrics, dimensionFilter: actions},
+    totalsRequest([current, previous]),
+    actionTotalsRequest([current, previous]),
     one({dimensions: dims('date'), metrics: mets('sessions'), orderBys: [{dimension: {dimensionName: 'date'}}], limit: 100}),
     one({dimensions: dims('sessionDefaultChannelGroup'), metrics: mets('sessions', 'engagedSessions'), orderBys: byMetric('sessions'), limit: 20}),
     one({dimensions: dims('sessionDefaultChannelGroup', 'eventName'), metrics: actionMetrics, dimensionFilter: actions, limit: 100}),
@@ -113,7 +117,7 @@ export const channelLabel = (name) => CHANNELS[name] || name || 'Not known'
 
 // ---------- shaping ----------
 const sum = (rows, key) => rows.reduce((total, row) => total + (row[key] || 0), 0)
-function actionSummary(rows) {
+export function actionSummary(rows) {
   const of = (name) => rows.filter((r) => r.eventName === name)
   return {bookingClicks: sum(of('booking_click'), 'eventCount'), leads: sum(of('generate_lead'), 'eventCount'), purchases: sum(of('purchase'), 'eventCount'), purchaseValue: Math.round(sum(of('purchase'), 'eventValue') * 100) / 100}
 }
@@ -123,7 +127,7 @@ function withActions(baseRows, actionRows, keyOf) {
   for (const row of actionRows) { const key = keyOf(row); if (!grouped.has(key)) grouped.set(key, []); grouped.get(key).push(row) }
   return baseRows.map((row) => ({...row, ...actionSummary(grouped.get(keyOf(row)) || [])}))
 }
-function totalsFrom(row = {}) {
+export function totalsFrom(row = {}) {
   return {sessions: row.sessions || 0, users: row.totalUsers || 0, newUsers: row.newUsers || 0, views: row.screenPageViews || 0, engagementRate: Math.round((row.engagementRate || 0) * 1000) / 1000}
 }
 function combine(rows, keyOf, valueKey) {

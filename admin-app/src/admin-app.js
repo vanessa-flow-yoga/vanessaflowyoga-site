@@ -46,7 +46,7 @@ const sections = [
   {id:'retreats',title:'Upcoming retreats',intro:'Build a retreat landing page. Each retreat has its own address from its first publish. Tick it live and the Retreats menu link goes to it.',collection:'retreats'},
   {id:'posts',title:'Blog posts',intro:'Newest publication date first. Write a new post or update an existing article.',collection:'posts'},
   {id:'media',title:'Photo library',intro:'Browse site photos and videos, see file details, and check how each one is described on the website.'},
-  {id:'marketing',title:'Website stats',intro:'Visits, where people come from, and where they click to book. From Google Analytics, updated every morning.'},
+  {id:'marketing',title:'Website stats',intro:'Visits, what people search on Google, and how each month compares. Updated every morning.'},
   {id:'health',title:'Site health',intro:'See what is working, what needs attention, and when hands-on checks were last completed.'},
 ]
 

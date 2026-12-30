@@ -1,8 +1,8 @@
-// Website stats for signed-in admins: GET returns the stored GA4 report,
-// POST ?refresh=1 fetches a fresh one. Read-only towards Google.
+// Website stats for signed-in admins: GET returns the stored visitor,
+// Google search and monthly figures, POST ?refresh=1 fetches fresh ones. Read-only towards Google.
 import {getUser, verifyRequestOrigin} from '@netlify/identity'
 import {ga4Config} from '../../lib/ga4.mjs'
-import {readMarketing, readMarketingError, refreshMarketing} from './marketing-store.mjs'
+import {readStats, refreshStats} from './marketing-store.mjs'
 
 const response = (value, status = 200) => Response.json(value, {status, headers: {'Cache-Control': 'no-store'}})
 
@@ -13,13 +13,12 @@ export default async function handler(req) {
   try {
     const config = ga4Config()
     if (req.method === 'GET') {
-      const [report, lastError] = await Promise.all([readMarketing(), readMarketingError()])
-      return response({configured: config.configured, missing: config.missing, report: report || null, lastError: lastError || null})
+      return response({configured: config.configured, missing: config.missing, ...await readStats()})
     }
     verifyRequestOrigin(req)
     if (req.method === 'POST' && new URL(req.url).searchParams.get('refresh') === '1') {
-      const report = await refreshMarketing()
-      return response({configured: true, missing: [], report, lastError: null, message: 'Stats updated from Google Analytics.'})
+      const {ok, any} = await refreshStats()
+      return response({configured: true, missing: [], ...await readStats(), message: ok ? 'Stats updated from Google.' : any ? 'Some stats updated. See the note below for what failed.' : 'Nothing could be updated. See the note below.'})
     }
     return response({error: 'Method not allowed.'}, 405)
   } catch (error) {

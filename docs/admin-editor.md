@@ -297,3 +297,23 @@ Nobody could find the Google login that owns the original property (`G-YW7F61L01
 `consent.js` now sends to both: `GA4_ID` is the new property (the health monitor reads this name) and `GA4_OLD_ID` is the original, kept running so its history has no gap if the login is recovered. To drop the old one, set `GA4_OLD_ID` to `''`. No Tag Manager.
 
 Verified locally with tracking calls captured, not sent: nothing loads before a cookie choice; with analytics consent both properties get `page_view` and `booking_click`.
+
+## Google search and monthly history in Website stats (30 December 2026)
+
+Website stats now has three views: **Visitors** (unchanged), **Google search** and **Month by month**. Nothing on the public site changed.
+
+**Google search** (last 7, 28 or 90 days against the same number before): clicks, times seen, clicked when seen and average position; searches we want to win (`TARGET_SEARCHES` in `lib/search-contract.mjs`); easy wins (position 4 to 15, not her name); missed clicks (page 1, clicked less than half as often as is usual for that position); clicks per day; what people searched; pages and blog posts found. Rows need a minimum number of views before they count as an easy win or missed click (`LEAST_SEEN` in `lib/search-report.mjs`). The usual click rates are a rough guide of ours, not Google figures.
+
+**Month by month** keeps one row per calendar month from December 2026 (a part month). A month is fetched daily until five days after it ends and both sources have been read, then never again. A failed source keeps the figures already saved and is retried. If the saved history is in an unknown format the update stops rather than replace it. Each month also stores its top 25 searches and pages, for later comparisons.
+
+**How it works:** the same daily job and **Update now** button. `lib/search-console.mjs` uses the same service account with the read-only `webmasters.readonly` scope. Visitors, search and history are fetched and stored separately, so one failing does not affect the others; each view shows its own error.
+
+**Setup:** no new key. As well as the GA4 steps above, add the service account as a **Restricted** user on `https://vanessaflowyoga.co.uk/` in Search Console. Only if a different Search Console entry is used, set `GSC_SITE_URL` (for example `sc-domain:vanessaflowyoga.co.uk`).
+
+**Limits, shown on the screen:** search figures end three days ago, exclude the map listing, and Google leaves out rare searches.
+
+**Contracts:** store `vfy-marketing`, new keys `search` and `history` (each `schema_version` 1.0, field lists in the headers of `lib/search-report.mjs` and `lib/stats-history.mjs`), plus `search-error` and `history-error`. The existing `report` contract is unchanged at 1.0. The `admin-marketing` response gains optional fields only.
+
+**Rollback:** revert the commit. The saved months stay in the store; do not delete the `history` key, as old months cannot be rebuilt once Google's 16-month limit passes.
+
+Verified 30 Dec: admin tests 121/121, site and admin builds pass, all three views checked in local preview with sample figures on desktop and phone. **Not verified:** a real pull from Google, which needs the service account access and key.

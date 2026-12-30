@@ -21,20 +21,20 @@ export function ga4Config(env = process.env) {
 
 const b64url = (value) => Buffer.from(value).toString('base64url')
 
-export function signedAssertion({clientEmail, privateKey}, now = Date.now()) {
+export function signedAssertion({clientEmail, privateKey}, now = Date.now(), scope = SCOPE) {
   const iat = Math.floor(now / 1000)
   const head = b64url(JSON.stringify({alg: 'RS256', typ: 'JWT'}))
-  const claims = b64url(JSON.stringify({iss: clientEmail, scope: SCOPE, aud: TOKEN_URL, iat, exp: iat + 3600}))
+  const claims = b64url(JSON.stringify({iss: clientEmail, scope, aud: TOKEN_URL, iat, exp: iat + 3600}))
   const signer = createSign('RSA-SHA256')
   signer.update(`${head}.${claims}`)
   return `${head}.${claims}.${signer.sign(privateKey).toString('base64url')}`
 }
 
-export async function accessToken(config, fetchImpl = fetch) {
+export async function accessToken(config, fetchImpl = fetch, scope = SCOPE) {
   const response = await fetchImpl(TOKEN_URL, {
     method: 'POST',
     headers: {'content-type': 'application/x-www-form-urlencoded'},
-    body: new URLSearchParams({grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: signedAssertion(config)}),
+    body: new URLSearchParams({grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: signedAssertion(config, Date.now(), scope)}),
     signal: AbortSignal.timeout(15000),
   })
   const data = await response.json().catch(() => ({}))
