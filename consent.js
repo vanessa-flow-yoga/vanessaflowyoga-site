@@ -14,7 +14,8 @@
 
   /* ----- third-party config (edit here) ----- */
   var META_PIXEL_ID = '656441771645242'; // Meta Pixel (marketing)
-  var GA4_ID        = 'G-YW7F61L016';    // Google Analytics 4 (analytics)
+  var GA4_ID        = 'G-QWKMW3X8MS';    // Google Analytics 4 (analytics). The admin's Website stats reads this one
+  var GA4_OLD_ID    = 'G-YW7F61L016';    // Original GA4 property, login lost. Kept running so its history has no gap if it is recovered
   var GOOGLE_ADS_ID = 'AW-16566090144';  // Google Ads (marketing)
 
   // Momence webchat (functional). Loaded only after functional consent.
@@ -167,6 +168,7 @@
       if (GA4_ID) {
         loadGtagBase();
         window.gtag('config', GA4_ID);
+        if (GA4_OLD_ID) window.gtag('config', GA4_OLD_ID);
       }
       markReady('analytics');
     }

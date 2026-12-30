@@ -281,11 +281,19 @@ New admin screen **Tools > Website stats** (`#/marketing`). Owner decision 13 De
 **Stored report contract:** `schema_version` 1.0, defined in `lib/marketing-contract.mjs` with the field list in the `lib/marketing-report.mjs` header. Change it per the schema-versioning rule.
 
 **Owner setup (one-off; the screen says "not connected" until done):**
-1. In Google Cloud, using Vanessa Flow Yoga's Google account (not a BLC or other project's account), create a project, enable the **Google Analytics Data API**, create a **service account** and a JSON key for it.
-2. In GA4 (property for `G-YW7F61L016`), Admin > Property access management: add the service account's email as **Viewer**. Note the numeric **Property ID** (Admin > Property details).
+1. Google Cloud project `vfy-google` (ID `vanessa-flow-yoga-stats`) and service account `vfy-stats` exist as of 30 December, with the Analytics Data API and Search Console API on. Still to do: create a JSON key for the service account.
+2. In GA4 (property for `G-QWKMW3X8MS`, see the 29 December entry), Admin > Property access management: add the service account's email as **Viewer**. Note the numeric **Property ID** (Admin > Property details).
 3. On the **admin** Netlify project (not the public site), add environment variables scoped to Functions: `GA4_PROPERTY_ID` (numbers only), `GA4_CLIENT_EMAIL`, `GA4_PRIVATE_KEY` (the key's `private_key` value; `\n` escapes are fine). Netlify Functions have a 4 KB limit on all their environment variables together; the key is about 1.7 KB, so keep other variables scoped to Builds where they are not needed by Functions.
 4. Redeploy the admin, open Website stats and press **Update now**.
 
 **Rollback:** remove the three variables (the screen shows "not connected" and the daily job skips), or remove the `marketing-scheduled` schedule and the `vfy-marketing` store. The public site is unaffected apart from the `booking_click` listener in `consent.js`.
 
 Verified 13 Dec: admin tests 106/106 (8 new: settings, signed token, request batching, labels, report shaping, 403 message, contract); site and admin builds pass; screen checked in local preview with sample figures, desktop and phone, all three periods, no console errors; `booking_click` checked on a local copy with tracking IDs blanked: sent for a Momence link with analytics consent, not for an internal link, not without analytics consent. **Not verified:** a real GA4 pull (needs the owner setup above).
+
+## New Google Analytics property (29 December 2026)
+
+Nobody could find the Google login that owns the original property (`G-YW7F61L016`, Analytics account 149681680), so the owner created a new one: **`G-QWKMW3X8MS`**. Website stats reads the new one, so its figures start from the day this went live.
+
+`consent.js` now sends to both: `GA4_ID` is the new property (the health monitor reads this name) and `GA4_OLD_ID` is the original, kept running so its history has no gap if the login is recovered. To drop the old one, set `GA4_OLD_ID` to `''`. No Tag Manager.
+
+Verified locally with tracking calls captured, not sent: nothing loads before a cookie choice; with analytics consent both properties get `page_view` and `booking_click`.
