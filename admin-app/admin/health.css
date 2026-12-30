@@ -37,3 +37,4 @@
 .alert-choice input{width:18px;height:18px}
 @media(max-width:900px){.health-categories{grid-template-columns:1fr}}
 @media(max-width:700px){.manual-row{display:block}.manual-actions{justify-content:flex-start;margin-top:12px}.alert-choices{grid-template-columns:1fr}}
+.health-result .btn{font-size:12px;padding:7px 11px;min-height:34px;margin-top:5px}

@@ -7,6 +7,7 @@ import {manualItems,validSettings,readSettings,writeSettings,readReport,writeRep
 
 import {credentialStatus} from '../../lib/credential-health.mjs'
 import {withBrowser} from '../../lib/health-browser.mjs'
+import {reviewable} from '../../lib/health-review.mjs'
 export {credentialStatus} from '../../lib/credential-health.mjs'
 const response=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}})
 
@@ -53,6 +54,17 @@ export default async function handler(req){
       settings.manual={...settings.manual,[id]:{status:value.status,checkedAt:new Date().toISOString(),by:user.email||'admin'}}
       await writeSettings(settings)
       return response({settings,message:'Manual test result recorded.'})
+    }
+    if(req.method==='POST'&&url.searchParams.get('review')){
+      const link=url.searchParams.get('review'),value=await req.json(),settings=await readSettings()
+      if(typeof value.ok!=='boolean')return response({error:'Unknown check result.'},400)
+      const reviewed={...settings.reviewed}
+      if(value.ok){
+        if(!(await readReport())?.results.some(item=>item.url===link&&reviewable(item)))return response({error:'That link is no longer waiting for a manual check. Refresh the page.'},409)
+        reviewed[link]={checkedAt:new Date().toISOString(),by:user.email||'admin'}
+      }else delete reviewed[link]
+      await writeSettings({...settings,reviewed})
+      return response({message:value.ok?'Marked as working.':'Back on the list to check.'})
     }
     if(req.method==='POST'&&url.searchParams.get('run')==='1'){
       const report=await runAudit()

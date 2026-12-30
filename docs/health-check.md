@@ -19,3 +19,7 @@ Failed page loads now say who refused and how (status, `server` header, start of
 ## Instagram feed and Behold's view limit (29 Dec 2026)
 
 Behold's free plan allows 1,200 feed requests a month, then returns HTTP 402 until the start of the next month. The browser check was making about 47 of them per run, enough to use the allowance on its own. It now uses a sample feed, so only `health-check.cjs` and the admin's daily audit request the real one (once each per run). On the website, `instagram-grid.js` requests the feed only when the strip is about to scroll into view, and shows six studio photos if Behold is paused or unreachable. The admin still reports the pause as "Instagram feed (Behold)".
+
+## Confirming links by hand (29 Dec 2026)
+
+Site health lists failures first, then manual checks, then passes. Outside links that refuse automatic visits (HTTP 401, 403 or 429, such as TikTok and the ICO) have an "I checked: it's fine" button. It is saved in the private `vfy-health` settings as the optional field `reviewed: {<url>: {checkedAt, by}}` (additive), lasts 180 days, can be undone, and never hides a link that fails outright. Rules: `admin-app/lib/health-review.mjs`.

@@ -1,5 +1,6 @@
 import {getStore} from '@netlify/blobs'
 import {CATEGORIES,FORMS} from './health-audit.mjs'
+import {applyReviews} from '../../lib/health-review.mjs'
 
 const store = () => getStore({name:'vfy-health',consistency:'strong'})
 export const manualItems = [
@@ -26,7 +27,7 @@ export async function writeReport(value) {await store().setJSON('latest-report',
 export function addManualChecks(report,settings) {
   // Older saved reports pointed Instagram's action at the raw feed response.
   // Keep that historical result, but always send the editor to Behold.
-  const results=report.results.map(item=>item.category==='integrations'&&item.name.startsWith('Instagram feed')?{
+  const results=applyReviews(report.results,settings.reviewed).map(item=>item.category==='integrations'&&item.name.startsWith('Instagram feed')?{
     ...item,
     name:'Instagram feed (Behold)',
     detail:item.detail==='HTTP 402'?'Behold returned HTTP 402. Check feed usage and plan in your Behold account.':item.detail,
