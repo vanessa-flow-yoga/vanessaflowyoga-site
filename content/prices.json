@@ -140,6 +140,27 @@
       "momence_confirmed_amount": 52,
       "group": "membership",
       "classes": 4
+    },
+    {
+      "id": "custom-mybe2tc8",
+      "name": "1 Class Pass ",
+      "kicker": "Just the one",
+      "amount": 20,
+      "period": "4 weeks",
+      "points": [
+        "One class, any style",
+        "Mat rental included",
+        "Start within 6 weeks of buying",
+        "Ideal as a gift"
+      ],
+      "button": "Choose this option",
+      "group": "pass",
+      "featured": false,
+      "hidden": false,
+      "booking_url": "https://momence.com/m/998315",
+      "product_id": "998315",
+      "momence_confirmed_amount": 20,
+      "classes": 1
     }
   ]
 }
