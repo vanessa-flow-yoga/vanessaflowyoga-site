@@ -1,4 +1,5 @@
 import {credentialChecks} from '../../lib/credential-health.mjs'
+import {createRequester} from '../../lib/health-request.mjs'
 import {checkCertificate,checkDomain,checkMail,checkCheckouts,checkRetreatForms} from '../../lib/site-checks.mjs'
 const SITE = 'https://vanessaflowyoga.co.uk'
 const ADMIN = 'https://vanessa-flow-yoga-admin.netlify.app'
@@ -6,18 +7,18 @@ const BEHOLD_DASHBOARD = 'https://app.behold.so/sign-in'
 const FORMS = ['contact', 'membership', 'application']
 const CATEGORIES = ['availability', 'pages', 'links', 'security', 'seo', 'forms', 'cookies', 'media', 'speed', 'mobile', 'integrations', 'github']
 
-const timeLimit = 4000
-async function get(url, method = 'GET') {
-  return fetch(url, {method, redirect:'follow', headers:{'user-agent':'VanessaFlowYoga-Health/2.0'}, signal:AbortSignal.timeout(timeLimit)})
-}
-async function probe(url) {
-  try {
-    let response = await get(url, 'HEAD')
-    if (response.status === 405) {response.body?.cancel();response = await get(url)}
-    const status = response.status
-    response.body?.cancel()
-    return {status, ok:status>=200&&status<400, warning:status===401||status===403||status===429}
-  } catch (error) {return {status:0, ok:false, detail:error.message}}
+function requests() {
+  const request = createRequester()
+  const get = (url, method = 'GET') => request(url, {method, headers:{'user-agent':'VanessaFlowYoga-Health/2.0'}})
+  async function probe(url) {
+    try {
+      let response = await get(url, 'HEAD')
+      if (response.status === 405) response = await get(url)
+      const status = response.status
+      return {status, ok:status>=200&&status<400, warning:status===401||status===403||status===429}
+    } catch (error) {return {status:0, ok:false, detail:error.message}}
+  }
+  return {request, get, probe}
 }
 async function parallel(items, limit, task) {
   let next = 0
@@ -35,6 +36,11 @@ function result(category, name, status, detail = '', url = '') {return {category
 export function hasPrematureThirdParty(html){return /<(?:script|iframe)\b[^>]*\ssrc=["']https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|connect\.facebook\.net|www\.facebook\.com\/tr|maps\.google\.com|momence\.com\/plugin\/(?!lead-form\/))/i.test(html.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi,''))}
 
 export async function runAudit({site=SITE,admin=ADMIN}={}) {
+  const {request,get,probe}=requests()
+  // Certificate and domain expiry, email records, every checkout link in the
+  // published prices and the retreat forms. Started first so they add no time.
+  const siteChecks=Promise.all([checkCertificate(),checkDomain(),checkMail(),checkCheckouts(site),checkRetreatForms(site,request)])
+  siteChecks.catch(()=>{}) // still reported where it is awaited below
   const checkedAt=new Date().toISOString(), results=await credentialChecks()
   const add=(category,name,status,detail='',url='')=>results.push(result(category,name,status,detail,url))
   let home, sitemap,library
@@ -48,7 +54,6 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
     const headers=home.headers
     add('security','HTTPS and certificate',home.url.startsWith('https:')?'pass':'fail',home.url)
     for(const [name,header] of [['Content Security Policy','content-security-policy'],['Strict Transport Security','strict-transport-security'],['No MIME sniffing','x-content-type-options'],['Referrer Policy','referrer-policy']])add('security',name,headers.has(header)?'pass':'fail',headers.has(header)?'Present':'Missing')
-    home.body?.cancel()
   }
   const adminProbe=await probe(admin+'/admin/')
   add('availability','Admin sign-in page',adminProbe.ok?'pass':'fail',adminProbe.detail||`HTTP ${adminProbe.status}`,admin+'/admin/')
@@ -59,9 +64,9 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
   try {const response=await get(admin+'/admin/media-library.json');if(response.ok){library=await response.json();pagePaths=[...new Set([...pagePaths,...(library.pages||[])])]}else add('media','Media inventory','warn',`HTTP ${response.status}`)}catch(error){add('media','Media inventory','warn',error.message)}
   add('seo','Pages listed in sitemap',pagePaths.length?'pass':'fail',`${pagePaths.length} pages`)
   const pageData=[]
-  await parallel(pagePaths,20,async pathname=>{
+  await parallel(pagePaths,10,async pathname=>{
     const url=new URL(pathname,site).href
-    try {const response=await get(url);if(!response.ok){add('pages',pathname,'fail',`HTTP ${response.status}`,url);response.body?.cancel();return}
+    try {const response=await get(url);if(!response.ok){add('pages',pathname,'fail',`HTTP ${response.status}`,url);return}
       const html=await response.text();add('pages',pathname,/<html\b/i.test(html)?'pass':'fail',`HTTP ${response.status}`,url);pageData.push({url,pathname,html})
       const description=/<meta\s+name=["']description["'][^>]*content=["'][^"']+/i.test(html)
       const canonical=/<link\s+rel=["']canonical["'][^>]*href=["']https:\/\//i.test(html)
@@ -97,8 +102,8 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
   }
   const robots=await probe(site+'/robots.txt')
   add('seo','Robots file',robots.ok?'pass':'fail',robots.detail||`HTTP ${robots.status}`,site+'/robots.txt')
-  await parallel([...internal],25,async url=>{const check=await probe(url);add('links',`Internal ${new URL(url).pathname}`,(check.ok?'pass':'fail'),check.detail||`HTTP ${check.status}`,url)})
-  await parallel([...external],30,async url=>{const check=await probe(url);add('links',`External ${new URL(url).hostname}`,check.ok?'pass':check.warning||!check.status?'warn':'fail',check.detail||`HTTP ${check.status}`,url)})
+  await parallel([...internal],12,async url=>{const check=await probe(url);add('links',`Internal ${new URL(url).pathname}`,(check.ok?'pass':'fail'),check.detail||`HTTP ${check.status}`,url)})
+  await parallel([...external],12,async url=>{const check=await probe(url);add('links',`External ${new URL(url).hostname}`,check.ok?'pass':check.warning||!check.status?'warn':'fail',check.detail||`HTTP ${check.status}`,url)})
   for(const name of FORMS){const entry=forms.get(name);const found=!!entry&&new RegExp(`name=["']form-name["'][^>]*value=["']${name}["']`,'i').test(entry.markup);add('forms',`${name} form recognised`,found?'pass':'fail',entry?.pathname||'Not found')}
   const retreat=pageData.find(page=>page.pathname==='/retreats.html'||page.pathname==='/retreats');
   // /retreats carries either the teaser's Momence lead form or, while a retreat is live, the Save my spot form.
@@ -110,7 +115,7 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
   // can still be listed for a while.
   const onPages=new Set(images)
   for(const asset of library?.assets||[])images.add(site+asset.path)
-  await parallel([...images],30,async url=>{const check=await probe(url);const used=onPages.has(url);add('media',pagePath(url),check.ok?'pass':used?'fail':'warn',check.ok||used?check.detail||`HTTP ${check.status}`:`HTTP ${check.status}. In the photo library but not used on any page; probably deleted, and the list updates on the admin's next build.`,url)})
+  await parallel([...images],12,async url=>{const check=await probe(url);const used=onPages.has(url);add('media',pagePath(url),check.ok?'pass':used?'fail':'warn',check.ok||used?check.detail||`HTTP ${check.status}`:`HTTP ${check.status}. In the photo library but not used on any page; probably deleted, and the list updates on the admin's next build.`,url)})
   const behold=pageData.map(page=>/data-behold-url=["'](https:\/\/feeds\.behold\.so\/[^"']+)["']/i.exec(page.html)?.[1]).find(Boolean)
   if(behold){try{const response=await get(behold);const feed=await response.json().catch(()=>null);const overage=response.status===402&&feed?.errorCode==='pausedByOverage';add('integrations','Instagram feed (Behold)',response.ok&&Array.isArray(feed?.posts)?'pass':response.status===429?'warn':'fail',overage?'Monthly view allowance reached. Sign in to Behold to check usage; the feed is paused until the allowance resets or the plan changes.':response.ok?Array.isArray(feed?.posts)?`${feed.posts.length} posts available`:'Feed response has no posts list':feed?.message||`HTTP ${response.status}`,BEHOLD_DASHBOARD)}catch(error){add('integrations','Instagram feed (Behold)','warn',`Behold did not respond: ${error.message}`,BEHOLD_DASHBOARD)}}
   else add('integrations','Instagram feed (Behold)','warn','Feed address was not found in page links',BEHOLD_DASHBOARD)
@@ -125,9 +130,7 @@ export async function runAudit({site=SITE,admin=ADMIN}={}) {
     try{const response=await get(request.url);const data=await response.json().catch(()=>null);const verdict=judgeSchedule(response.status,data,{pregnancy:request.pregnancy});add('integrations',request.name,verdict.status,verdict.detail,request.url)}
     catch(error){add('integrations',request.name,'warn',`Momence did not respond: ${error.message}`,request.url)}
   })
-  // Added 9 Dec 2026: certificate and domain expiry, email records, every
-  // checkout link in the published prices, and the retreat Save my spot forms.
-  for(const rows of await Promise.all([checkCertificate(),checkDomain(),checkMail(),checkCheckouts(site),checkRetreatForms(site)]))results.push(...[rows].flat())
+  for(const rows of await siteChecks)results.push(...[rows].flat())
   return {checkedAt,site,results,summary:{pass:results.filter(r=>r.status==='pass').length,fail:results.filter(r=>r.status==='fail').length,warn:results.filter(r=>r.status==='warn').length},categories:CATEGORIES}
 }
 

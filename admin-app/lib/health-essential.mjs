@@ -1,10 +1,12 @@
 import {credentialChecks} from './credential-health.mjs'
 import {checkDeploy} from './site-checks.mjs'
+import {createRequester} from './health-request.mjs'
 export async function runEssential({request=fetch,now=new Date(),env=process.env}={}){
   const checks=[['Website live','https://vanessaflowyoga.co.uk/'],['Admin sign-in page','https://admin.vanessaflowyoga.co.uk/admin/'],['Admin login service','https://admin.vanessaflowyoga.co.uk/.netlify/identity/settings']]
+  const get=createRequester({fetchImpl:request})
   const results=await Promise.all(checks.map(async([name,url])=>{
     let status='fail',detail='Could not reach the service'
-    try{const response=await request(url,{redirect:'follow',signal:AbortSignal.timeout(4000)});status=response.ok?'pass':'fail';detail=`HTTP ${response.status}`;response.body?.cancel()}catch{}
+    try{const response=await get(url);status=response.ok?'pass':'fail';detail=`HTTP ${response.status}`}catch{}
     return {category:name==='Admin login service'?'security':'availability',name,status,detail,url}
   }))
   results.push(...await credentialChecks({request,now,env}))

@@ -23,3 +23,9 @@ Behold's free plan allows 1,200 feed requests a month, then returns HTTP 402 unt
 ## Confirming links by hand (29 Dec 2026)
 
 Site health lists failures first, then manual checks, then passes. Outside links that refuse automatic visits (HTTP 401, 403 or 429, such as TikTok and the ICO) have an "I checked: it's fine" button. It is saved in the private `vfy-health` settings as the optional field `reviewed: {<url>: {checkedAt, by}}` (additive), lasts six weeks, can be undone, and never hides a link that fails outright. Rules: `admin-app/lib/health-review.mjs`.
+
+## Slow moments and crashed runs (2 Jan 2027)
+
+The admin's daily, hourly and "Run checks now" audits make their website requests through `admin-app/lib/health-request.mjs`. A request that times out (4 seconds) or drops is tried once more (6 seconds) before it counts as failed; an HTTP error is reported straight away. Requests run 10 to 12 at a time (was 20 to 30). Retries stop 16 seconds into a run and no request goes past 25 seconds, so a slow site still produces a saved report.
+
+Before this, a response left unread when its timer ended crashed the function: the admin showed "Health checks are unavailable" (HTTP 502) and kept the previous results.

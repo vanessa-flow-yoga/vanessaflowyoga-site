@@ -143,7 +143,7 @@ export function formActionProblem(action) {
   if (!/^\/[a-z0-9/_-]+\.html(\?[a-z0-9=&_-]*)?$/i.test(action)) return `The thank-you address ${action} does not end in .html, so Netlify shows its plain page instead`
   return ''
 }
-async function checkFormAction(html, site, pathname) {
+async function checkFormAction(html, site, pathname, get) {
   const action = /<form\b[^>]*\bname=["']retreat-enquiry["'][^>]*>/i.exec(html)?.[0].match(/\baction=["']([^"']*)["']/i)?.[1] || ''
   const name = `Save my spot thank-you page for ${pathname}`
   const problem = formActionProblem(action)
@@ -151,11 +151,11 @@ async function checkFormAction(html, site, pathname) {
   try {const response = await get(site + action); response.body?.cancel(); return row('forms', name, response.ok ? 'pass' : 'fail', response.ok ? action : `${action} returns HTTP ${response.status}`, site + action)}
   catch (error) {return row('forms', name, 'warn', error.message, site + action)}
 }
-export async function checkRetreatForms(site = SITE) {
+export async function checkRetreatForms(site = SITE, request = get) {
   const rows = []
   let retreats = []
   try {
-    const list = await (await get(`${site}/content/retreat-list.json`, {cache: 'no-store'})).json()
+    const list = await (await request(`${site}/content/retreat-list.json`, {cache: 'no-store'})).json()
     retreats = (list.retreats || []).filter((retreat) => /^[a-z0-9-]+$/.test(retreat.slug || ''))
   } catch (error) {return [row('forms', 'Retreat page list', 'warn', `Could not read the retreat list: ${error.message}`)]}
   await Promise.all(retreats.map(async (retreat) => {
@@ -163,11 +163,11 @@ export async function checkRetreatForms(site = SITE) {
     const url = site + pathname
     const name = `Save my spot form on ${pathname}`
     try {
-      const response = await get(url)
+      const response = await request(url)
       const html = response.ok ? await response.text() : ''
       if (!response.ok) response.body?.cancel?.()
       rows.push(row('forms', name, response.ok && hasRetreatForm(html) ? 'pass' : 'fail', response.ok ? (hasRetreatForm(html) ? 'Submission and email receipt need a real test' : 'The form is missing from the page') : `HTTP ${response.status}`, url))
-      if (response.ok && hasRetreatForm(html)) rows.push(await checkFormAction(html, site, pathname))
+      if (response.ok && hasRetreatForm(html)) rows.push(await checkFormAction(html, site, pathname, request))
     } catch (error) {rows.push(row('forms', name, 'fail', error.message, url))}
   }))
   // With exactly one retreat live, the Retreats menu link goes straight to it.
@@ -175,7 +175,7 @@ export async function checkRetreatForms(site = SITE) {
   if (live.length === 1) {
     const to = `/retreats/${live[0].slug}`
     try {
-      const response = await get(site + '/')
+      const response = await request(site + '/')
       const html = response.ok ? await response.text() : ''
       const ok = html.includes(`<a href="${to}">Retreats<`)
       rows.push(row('forms', 'Retreats menu link goes to the live retreat', ok ? 'pass' : 'fail', ok ? to : `The home page menu does not link to ${to}`, site + '/'))
