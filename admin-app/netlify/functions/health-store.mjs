@@ -10,7 +10,7 @@ export const manualItems = [
 ]
 
 export function defaultSettings() {
-  return {recipients:['hello@charlie-harris.com','vanessa@vanessaflowyoga.co.uk'],alertCategories:[...CATEGORIES],manual:{}}
+  return {recipients:['hello@charlie-harris.com'],alertCategories:[...CATEGORIES],manual:{}}
 }
 
 export function validSettings(value) {
