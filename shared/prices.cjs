@@ -50,8 +50,8 @@ const checkout = require('./checkout.cjs');
 const SCHEMA_VERSION = '2.0';
 const CORE = ['intro', 'limited', 'unlimited', 'annual', 'ten-pack'];
 // shown: options besides the intro pass that can be on the website at once.
-// Both pages lay cards in rows by group (GROUPS), three across, part-filled
-// rows centred.
+// Both pages lay cards in rows by group (GROUPS), three across (a row of
+// exactly four fits on one line), part-filled rows centred.
 // Text limits are what a desktop card (281px wide) holds: names and labels
 // in two lines, the period on the price line (a four-figure price pushes it
 // whole onto the next line on narrow desktops), bullets in two lines, and the
